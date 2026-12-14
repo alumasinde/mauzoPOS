@@ -1,5 +1,6 @@
 import { ApiError } from '@mauzo/api-client';
 import type {
+  ReceiptAssignment,
   ReceiptMeta,
   ReceiptOutput,
   ReceiptPreview,
@@ -19,6 +20,8 @@ const BASE = '/api/v1/t/receipts';
 export class Designer {
   meta = $state<ReceiptMeta | null>(null);
   templates = $state<ReceiptTemplate[]>([]);
+  assignments = $state<ReceiptAssignment[]>([]);
+  applying = $state(false);
   loading = $state(true);
 
   // The layout being edited.
@@ -43,9 +46,10 @@ export class Designer {
 
   async load(): Promise<void> {
     try {
-      [this.meta, this.templates] = await Promise.all([
+      [this.meta, this.templates, this.assignments] = await Promise.all([
         api.get<ReceiptMeta>(`${BASE}/meta`),
         api.get<ReceiptTemplate[]>(`${BASE}/templates`),
+        api.get<ReceiptAssignment[]>(`${BASE}/assignments`).catch(() => []),
       ]);
       if (this.templates[0]) this.open(this.templates[0], true);
       api
@@ -90,6 +94,41 @@ export class Designer {
   created(t: ReceiptTemplate): void {
     this.templates = [t, ...this.templates];
     this.open(t, true);
+    // A first-ever layout almost always means "use this everywhere" — apply
+    // it to all branches so it isn't silently ignored.
+    if (this.assignments.length === 0) {
+      void this.applyTo(t.id, '').then((ok) => {
+        if (ok) toast.success(`"${t.name}" now prints on all branches — tills update on their next sync.`);
+      });
+    }
+  }
+
+  /** Where a layout is applied: 'all', a branch count, or 0 (nowhere). */
+  appliedTo(id: string): 'all' | number {
+    if (this.assignments.some((a) => a.template_id === id && a.branch_id === '')) return 'all';
+    return this.assignments.filter((a) => a.template_id === id).length;
+  }
+
+  /** Applies the open layout to all branches. */
+  async applyAll(): Promise<void> {
+    if (!this.currentId) return;
+    await this.applyTo(this.currentId, '');
+  }
+
+  private async applyTo(templateId: string, branchId: string): Promise<boolean> {
+    this.applying = true;
+    try {
+      this.assignments = await api.put<ReceiptAssignment[]>(`${BASE}/assignments`, {
+        branch_id: branchId,
+        template_id: templateId,
+      });
+      return true;
+    } catch (e) {
+      toast.error(e instanceof ApiError ? e.message : 'Could not apply the layout');
+      return false;
+    } finally {
+      this.applying = false;
+    }
   }
 
   schedulePreview(delay = 300): void {

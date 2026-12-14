@@ -113,7 +113,8 @@ func (h *Handler) Authorize(w http.ResponseWriter, r *http.Request) {
 		httpx.WriteError(w, r, err)
 		return
 	}
-	httpx.OK(w, map[string]any{"ok": true, "authorized_by": res.Name, "grant": res.Grant})
+	httpx.OK(w, map[string]any{"ok": true, "authorized_by": res.Name, "grant": res.Grant,
+		"supervisor_id": res.SupervisorID})
 }
 
 // Held handles GET /pos/held (list) and POST /pos/held (park).

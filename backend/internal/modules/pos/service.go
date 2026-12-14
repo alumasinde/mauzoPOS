@@ -70,6 +70,7 @@ func (s *Service) BindSales(v Sales) { s.sales = v }
 // Sales is the sale-recording surface the device endpoints use.
 type Sales interface {
 	Complete(ctx context.Context, in sales.CompleteInput) (sales.SaleDetail, bool, error)
+	FindByIdempotencyKey(ctx context.Context, tenantID uint64, key string) (*sales.SaleDetail, error)
 	GetByReceipt(ctx context.Context, tenantID, branchID uint64, ref string) (sales.SaleDetail, error)
 	Authz(ctx context.Context, tenantID, userID uint64) (*sales.CashierAuthz, error)
 }

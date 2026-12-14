@@ -98,8 +98,8 @@
   {#if cfg}
     {#if cfg.secrets_unreadable}
       <p class="warn">
-        Stored credentials can no longer be read (encryption key changed). Re-enter them below and
-        save — existing secrets will be replaced.
+        Stored credentials can no longer be read (encryption key changed). Re-enter them below and save —
+        existing secrets will be replaced.
       </p>
     {/if}
     <div class="cols">

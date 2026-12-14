@@ -12,7 +12,11 @@ import (
 type Bundle struct {
 	ServerTime time.Time `json:"server_time"`
 	Cursor     time.Time `json:"cursor"`
-	Categories []struct {
+	// Full: the bundle is the whole catalog — products missing from it are
+	// gone. RemovedProducts: archived since the cursor (delta bundles).
+	Full            bool     `json:"full"`
+	RemovedProducts []uint64 `json:"removed_products"`
+	Categories      []struct {
 		ID       uint64 `json:"id"`
 		PublicID string `json:"public_id"`
 		ParentID uint64 `json:"parent_id"`
@@ -110,13 +114,25 @@ type Bundle struct {
 	Receipt json.RawMessage `json:"receipt,omitempty"`
 }
 
+// ApplyResult reports how a bundle landed in the local mirror.
+type ApplyResult struct {
+	// Orphans counts variants/barcodes that referenced a product the mirror
+	// does not hold. A delta can only produce them when the mirror drifted
+	// from the server (e.g. a restored file): the caller then resyncs in full.
+	Orphans int
+	// Removed is how many archived products were dropped.
+	Removed int
+}
+
 // ApplySync writes a bundle into the local mirror in one transaction.
-// Products are upserted (incremental); the small reference tables are
+// Products are upserted (incremental) and archived ones deleted; a full
+// bundle replaces the product mirror outright. The small reference tables are
 // rebuilt so deletions propagate.
-func (d *DB) ApplySync(ctx context.Context, b Bundle) error {
+func (d *DB) ApplySync(ctx context.Context, b Bundle) (ApplyResult, error) {
+	var res ApplyResult
 	tx, err := d.BeginTxx(ctx, nil)
 	if err != nil {
-		return err
+		return res, err
 	}
 	defer func() { _ = tx.Rollback() }()
 
@@ -124,44 +140,59 @@ func (d *DB) ApplySync(ctx context.Context, b Bundle) error {
 		"categories", "units", "barcodes", "price_lists", "price_items",
 		"promotions", "promo_targets", "cashiers", "settings", "modules", "variants", "customers",
 	}
+	if b.Full {
+		rebuild = append(rebuild, "products")
+	}
 	for _, t := range rebuild {
 		if _, err := tx.ExecContext(ctx, `DELETE FROM `+t); err != nil {
-			return err
+			return res, err
 		}
 	}
-	if err := applyCatalog(ctx, tx, b); err != nil {
-		return err
+	for _, id := range b.RemovedProducts {
+		r, err := tx.ExecContext(ctx, `DELETE FROM products WHERE id = ?`, id)
+		if err != nil {
+			return res, err
+		}
+		if n, _ := r.RowsAffected(); n > 0 {
+			res.Removed++
+		}
+	}
+	if res.Orphans, err = applyCatalog(ctx, tx, b); err != nil {
+		return res, err
 	}
 	if err := applyPricing(ctx, tx, b); err != nil {
-		return err
+		return res, err
 	}
 	if err := applyAccess(ctx, tx, b); err != nil {
-		return err
+		return res, err
 	}
 	if len(b.Receipt) > 0 {
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO meta (key, value) VALUES ('receipt_kit', ?)
 			 ON CONFLICT(key) DO UPDATE SET value = excluded.value`, string(b.Receipt)); err != nil {
-			return err
+			return res, err
 		}
 	}
-	return tx.Commit()
+	return res, tx.Commit()
 }
 
 // applyCatalog mirrors categories, units, products, variants, and barcodes.
-func applyCatalog(ctx context.Context, tx *sqlx.Tx, b Bundle) error {
+// Variants and barcodes are only written for products the mirror holds (a
+// foreign-key failure would otherwise abort every sync from then on); the
+// skipped rows are returned as orphans.
+func applyCatalog(ctx context.Context, tx *sqlx.Tx, b Bundle) (int, error) {
 	for _, c := range b.Categories {
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO categories (id, public_id, parent_id, name, sort) VALUES (?,?,?,?,?)`,
 			c.ID, c.PublicID, c.ParentID, c.Name, c.Sort); err != nil {
-			return err
+			return 0, err
 		}
 	}
 	for _, u := range b.Units {
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO units (id, code, name, kind, factor) VALUES (?,?,?,?,?)`,
 			u.ID, u.Code, u.Name, u.Kind, u.Factor); err != nil {
-			return err
+			return 0, err
 		}
 	}
 	for _, p := range b.Products {
@@ -175,24 +206,35 @@ func applyCatalog(ctx context.Context, tx *sqlx.Tx, b Bundle) error {
 				vat_rate=excluded.vat_rate, track_stock=excluded.track_stock, updated_at=excluded.updated_at`,
 			p.ID, p.PublicID, p.SKU, p.Name, p.Kind, p.CategoryID, p.UnitCode,
 			p.SellBy, p.Price, p.VatRate, b2i(p.TrackStock), p.UpdatedAt.Format(time.RFC3339Nano)); err != nil {
-			return err
+			return 0, err
 		}
 	}
+	orphans := 0
 	for _, v := range b.Variants {
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO variants (id, product_id, public_id, sku, name, price) VALUES (?,?,?,?,?,?)`,
-			v.ID, v.ProductID, v.PublicID, v.SKU, v.Name, v.Price); err != nil {
-			return err
+		r, err := tx.ExecContext(ctx,
+			`INSERT INTO variants (id, product_id, public_id, sku, name, price)
+			 SELECT ?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM products WHERE id = ?)`,
+			v.ID, v.ProductID, v.PublicID, v.SKU, v.Name, v.Price, v.ProductID)
+		if err != nil {
+			return orphans, err
+		}
+		if n, _ := r.RowsAffected(); n == 0 {
+			orphans++
 		}
 	}
 	for _, bc := range b.Barcodes {
-		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO barcodes (barcode, product_id, variant_id, pack_qty) VALUES (?,?,?,?)`,
-			bc.Barcode, bc.ProductID, bc.VariantID, bc.PackQty); err != nil {
-			return err
+		r, err := tx.ExecContext(ctx,
+			`INSERT INTO barcodes (barcode, product_id, variant_id, pack_qty)
+			 SELECT ?,?,?,? WHERE EXISTS (SELECT 1 FROM products WHERE id = ?)`,
+			bc.Barcode, bc.ProductID, bc.VariantID, bc.PackQty, bc.ProductID)
+		if err != nil {
+			return orphans, err
+		}
+		if n, _ := r.RowsAffected(); n == 0 {
+			orphans++
 		}
 	}
-	return nil
+	return orphans, nil
 }
 
 // applyPricing mirrors price lists/tiers and promotions with their targets.
@@ -293,11 +335,18 @@ func u8Ptr(u *uint8) *int {
 // ResetForActivation wipes every tenant-scoped table so activating a device as
 // a new terminal (or a different tenant's till) never sees the previous
 // terminal's catalog, cashiers or parked work.
-func (d *DB) ResetForActivation(ctx context.Context) error {
+//
+// The sales outbox is the exception: those are completed sales — money
+// already taken — and deleting them would lose them. Each row is tagged with
+// the business it belongs to (prevTenant for rows written before tagging
+// existed) and only ever uploads to that business, so re-pairing the till to
+// the same business uploads them, and pairing it to another business never
+// sends one business's sales to another.
+func (d *DB) ResetForActivation(ctx context.Context, prevTenant string) error {
 	tables := []string{
 		"categories", "units", "products", "variants", "barcodes",
 		"price_lists", "price_items", "promotions", "promo_targets",
-		"cashiers", "settings", "modules", "held_carts", "pending_sales",
+		"cashiers", "settings", "modules", "held_carts",
 	}
 	tx, err := d.BeginTxx(ctx, nil)
 	if err != nil {
@@ -309,8 +358,14 @@ func (d *DB) ResetForActivation(ctx context.Context) error {
 			return err
 		}
 	}
+	if prevTenant != "" {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE pending_sales SET tenant = ? WHERE tenant = ''`, prevTenant); err != nil {
+			return err
+		}
+	}
 	if _, err := tx.ExecContext(ctx,
-		`DELETE FROM meta WHERE key IN ('sync_cursor','last_sync','device_token','device_id')`); err != nil {
+		`DELETE FROM meta WHERE key IN ('sync_cursor','last_sync','last_sync_at','device_token','device_id')`); err != nil {
 		return err
 	}
 	return tx.Commit()

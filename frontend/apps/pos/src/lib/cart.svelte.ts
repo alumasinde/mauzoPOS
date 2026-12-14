@@ -39,11 +39,15 @@ function newCart() {
     totals = EMPTY;
     if (!bridge || rows.length === 0) return;
     const q = await bridge.Quote(
+      // The override and manual discount are priced here too, so the total
+      // the cashier collects is exactly what the server records.
       rows.map((r) => ({
         product_id: r.product_id,
         variant_id: r.variant_id,
         category_id: r.category_id,
         qty: String(r.qty),
+        price_override: r.price_override || undefined,
+        line_discount: r.line_discount && r.line_discount !== '0' ? r.line_discount : undefined,
       })),
     );
     totals = q;

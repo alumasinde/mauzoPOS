@@ -103,6 +103,9 @@ type SaleDetail struct {
 	Items    []SaleItem
 	Payments []SalePayment
 	Returns  []SaleReturn
+	// Conflicts raised while recording an offline upload (only set on the
+	// Complete call that recorded the sale).
+	Conflicts []Conflict
 }
 
 // List pages sales under a filter (branch scope applied by the handler).

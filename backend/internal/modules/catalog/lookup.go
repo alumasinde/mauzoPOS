@@ -21,12 +21,12 @@ func (s *Service) Lookup(ctx context.Context, tenantID uint64, code string) (Loo
 	}
 
 	// 2. Scale label (EAN-13 with in-store prefix carrying price or weight).
-	if sc, ok := barcode.ParseScale(code, s.scale); ok {
+	if sc, ok := barcode.ParseScale(code, s.scaleFor(ctx, tenantID)); ok {
 		res, err := s.lookupScale(ctx, tenantID, sc)
 		if err != nil {
 			return LookupResult{}, err
 		}
-		res.Scale = &ScaleInfo{ItemCode: sc.Item, Embedded: string(s.scale.Embedded), Value: sc.Value.String()}
+		res.Scale = &ScaleInfo{ItemCode: sc.Item, Embedded: string(s.scaleFor(ctx, tenantID).Embedded), Value: sc.Value.String()}
 		return res, nil
 	}
 
@@ -40,13 +40,14 @@ func (s *Service) Lookup(ctx context.Context, tenantID uint64, code string) (Loo
 }
 
 func (s *Service) lookupScale(ctx context.Context, tenantID uint64, sc barcode.Scale) (LookupResult, error) {
+	cfg := s.scaleFor(ctx, tenantID)
 	// The 5-digit item code maps to a product barcode or SKU.
 	bc, err := s.repo.BarcodeByCode(ctx, tenantID, sc.Item)
 	if err != nil && !db.IsNotFound(err) {
 		return LookupResult{}, err
 	}
 	if err == nil {
-		if s.scale.Embedded == barcode.EmbeddedWeight {
+		if cfg.Embedded == barcode.EmbeddedWeight {
 			return s.lookupResult(ctx, tenantID, bc.ProductID, bc.VariantID, sc.Value, nil, "scale")
 		}
 		return s.lookupResult(ctx, tenantID, bc.ProductID, bc.VariantID, decimal.NewFromInt(1), &sc.Value, "scale")
@@ -58,7 +59,7 @@ func (s *Service) lookupScale(ctx context.Context, tenantID uint64, sc barcode.S
 	if err != nil {
 		return LookupResult{}, err
 	}
-	if s.scale.Embedded == barcode.EmbeddedWeight {
+	if cfg.Embedded == barcode.EmbeddedWeight {
 		return s.lookupResult(ctx, tenantID, p.ID, nil, sc.Value, nil, "scale")
 	}
 	return s.lookupResult(ctx, tenantID, p.ID, nil, decimal.NewFromInt(1), &sc.Value, "scale")

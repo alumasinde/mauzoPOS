@@ -158,9 +158,19 @@ CREATE TABLE IF NOT EXISTS pending_sales (
     payment    TEXT NOT NULL DEFAULT 'cash',
     cashier_id TEXT NOT NULL,
     created_at TEXT NOT NULL,
-    uploaded   INTEGER NOT NULL DEFAULT 0, -- 0 queued, 1 uploaded, 2 refused (see pending.go)
-    last_error TEXT NOT NULL DEFAULT ''
+    uploaded   INTEGER NOT NULL DEFAULT 0, -- 0 queued, 1 uploaded, 2 refused (see outbox.go)
+    last_error TEXT NOT NULL DEFAULT '',
+    tenant          TEXT NOT NULL DEFAULT '', -- business slug the sale belongs to
+    attempts        INTEGER NOT NULL DEFAULT 0,
+    next_attempt_at TEXT NOT NULL DEFAULT '', -- RFC3339 UTC; '' = now
+    last_attempt_at TEXT NOT NULL DEFAULT '',
+    probed_at       TEXT NOT NULL DEFAULT '', -- last re-check of a refused sale
+    uploaded_at     TEXT NOT NULL DEFAULT '',
+    sale_ref        TEXT NOT NULL DEFAULT '', -- server sale public id once accepted
+    receipt_no      INTEGER NOT NULL DEFAULT 0,
+    conflicts       TEXT NOT NULL DEFAULT '' -- comma-separated review flags
 );
+CREATE INDEX IF NOT EXISTS ix_pending_due ON pending_sales(tenant, uploaded, created_at);
 `
 
 // Open opens (and if needed creates) the local database at path.

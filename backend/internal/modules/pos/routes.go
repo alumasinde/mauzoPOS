@@ -41,6 +41,7 @@ func DeviceRoutes(r chi.Router, h *Handler) {
 	r.Get("/sales/{ref}", h.SaleLookup)
 	r.Post("/sales/{ref}/reprint", h.Reprint)
 	r.Get("/sync", h.Sync)
+	r.Post("/sync/upload", h.Upload)
 	r.Post("/signin", h.SignIn)
 	r.Post("/authorize", h.Authorize)
 	r.Get("/held", h.Held)

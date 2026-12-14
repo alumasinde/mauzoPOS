@@ -27,6 +27,7 @@ import (
 	_ "mauzo/internal/modules/sales"         // permissions (module pending)
 	_ "mauzo/internal/modules/settings"      // permissions + settings schemas
 	_ "mauzo/internal/modules/subscriptions" // permissions
+	_ "mauzo/internal/modules/syncmon"       // permissions
 	_ "mauzo/internal/modules/tenants"       // permissions
 	_ "mauzo/internal/modules/terminals"     // permissions
 	_ "mauzo/internal/modules/users"         // permissions

@@ -43,7 +43,7 @@ func newPrintApp(t *testing.T, apiURL string, autoPrint bool) (*App, string) {
 	if err := json.Unmarshal([]byte(bundle), &bd); err != nil {
 		t.Fatal(err)
 	}
-	if err := db.ApplySync(ctx, bd); err != nil {
+	if _, err := db.ApplySync(ctx, bd); err != nil {
 		t.Fatal(err)
 	}
 	out := filepath.Join(t.TempDir(), "printer.bin")

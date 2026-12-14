@@ -297,12 +297,14 @@
   .body {
     flex: 1;
     display: grid;
-    grid-template-columns: 400px 1fr;
+    /* minmax(0, …): a bare 1fr track can't shrink below the product pane's
+       min-content width, so the category row pushed the grid off-screen. */
+    grid-template-columns: 400px minmax(0, 1fr);
     min-height: 0;
   }
   @media (max-width: 1100px) {
     .body {
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 340px minmax(0, 1fr);
     }
   }
 </style>

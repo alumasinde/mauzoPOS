@@ -12,6 +12,9 @@ const (
 	PermTaxView       = "reports.tax.view"
 	PermFinancialView = "reports.financial.view"
 	PermExport        = "reports.any.export"
+
+	// PermPlatformAnalytics gates the cross-tenant usage stats (platform scope).
+	PermPlatformAnalytics = "platform.analytics.view"
 )
 
 func init() {
@@ -21,5 +24,6 @@ func init() {
 		authz.Permission{Code: PermTaxView, Module: "reports", Description: "View tax reports"},
 		authz.Permission{Code: PermFinancialView, Module: "reports", Description: "View financial reports"},
 		authz.Permission{Code: PermExport, Module: "reports", Description: "Export reports"},
+		authz.Permission{Code: PermPlatformAnalytics, Description: "View platform analytics and tenant usage"},
 	)
 }

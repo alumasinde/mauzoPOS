@@ -65,6 +65,7 @@ var RoleTemplates = []RoleTemplate{
 		Grants: []string{
 			"dashboard.view", "settings.business.view", "audit.log.view",
 			"users.employee.*", "branches.*", "terminals.terminal.view", "terminals.terminal.manage",
+			"terminals.sync.*",
 			"catalog.*", "pricing.*", "promotions.*", "inventory.*", "purchasing.*",
 			"sales.*", "customers.*", "payments.*", "shifts.*", "reports.*",
 			"mpesa.transaction.*", "pos.*",
@@ -98,6 +99,7 @@ var RoleTemplates = []RoleTemplate{
 		Grants: append([]string{
 			"dashboard.view", "sales.sale.view", "sales.sale.void", "sales.refund.create",
 			"shifts.shift.view", "reports.sales.view", "pos.*", "mpesa.transaction.*",
+			"terminals.sync.view",
 		}, posBasics...),
 	},
 	{

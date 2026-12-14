@@ -3,6 +3,7 @@ package bindings
 import (
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"mauzo/desktop/localdb"
@@ -40,8 +41,22 @@ type salePayload struct {
 	SupervisorGrant string      `json:"supervisor_grant,omitempty"`
 	DiscountNote    string      `json:"discount_note,omitempty"`
 	// Offline tells the server this sale already happened at the till: an
-	// M-Pesa code it cannot match is recorded as unverified, not refused.
+	// M-Pesa code it cannot match is recorded as unverified, not refused,
+	// and disagreements become review flags instead of refusals.
 	Offline bool `json:"offline,omitempty"`
+	// SupervisorID names the supervisor whose PIN approved the sale (used by
+	// the server only for offline uploads, when no live grant exists).
+	SupervisorID string `json:"supervisor_id,omitempty"`
+	// TillLines is how the till priced each line, so an offline sale is
+	// recorded at the price the customer paid even if prices changed since.
+	TillLines []TillLine `json:"till_lines,omitempty"`
+}
+
+// TillLine is the till's pricing of one line (see sales.TillLine).
+type TillLine struct {
+	UnitPrice string `json:"unit_price"`
+	Discount  string `json:"discount"`
+	Promotion string `json:"promotion,omitempty"`
 }
 
 // PayResult is what the UI shows after tendering.
@@ -96,7 +111,11 @@ func (a *App) buildPayload(cartJSON string, payments []PayMethod,
 	pl := salePayload{
 		IdempotencyKey: key, CashierID: a.cashierID(), CustomerID: customerID,
 		SoldAt: time.Now().UTC().Format(time.RFC3339), Payments: payments,
-		OrderDiscount: orderDiscount, SupervisorGrant: grant, DiscountNote: note,
+		OrderDiscount: orderDiscount, DiscountNote: note,
+		SupervisorID: a.grantSupervisor(grant),
+	}
+	if !strings.HasPrefix(grant, offlineGrantPrefix) {
+		pl.SupervisorGrant = grant // a till-minted grant means nothing to the server
 	}
 	for _, l := range lines {
 		pub, ok := refs.Products[l.ProductID]
@@ -143,18 +162,20 @@ func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note
 	if !errors.Is(err, ErrOffline) {
 		return PayResult{}, err // validation errors surface to the cashier
 	}
-	// Offline: queue the payload, flagged offline; the idempotency key makes
-	// replay safe.
-	queued, err := markOffline(payload)
+	// Offline: queue the payload, flagged offline and carrying the till's
+	// own pricing; the idempotency key makes replay safe.
+	var lines []CartLine
+	_ = json.Unmarshal([]byte(cartJSON), &lines)
+	queued, err := a.markOffline(payload, lines)
 	if err != nil {
 		return PayResult{}, err
 	}
-	if err := a.db.RecordPendingSale(a.ctx, key, string(queued), "{}", "", a.cashierID()); err != nil {
+	tenant, _ := a.db.Meta(a.ctx, "tenant_slug")
+	if err := a.db.RecordPendingSale(a.ctx, key, string(queued), "{}", "", a.cashierID(), tenant); err != nil {
 		return PayResult{}, err
 	}
 	res := PayResult{SaleID: key, Offline: true}
-	var lines []CartLine
-	if json.Unmarshal([]byte(cartJSON), &lines) == nil {
+	if len(lines) > 0 {
 		if rc, perr := a.provisionalReceipt(key, lines, payments, orderDiscount); perr == nil {
 			a.afterSale(&res, &rc, hasCash(payments))
 		} else {
@@ -162,44 +183,6 @@ func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note
 		}
 	}
 	return res, nil
-}
-
-// SyncPending uploads queued offline sales. Server idempotency keys make a
-// mid-batch crash safe — replayed rows deduplicate to the original sale.
-func (a *App) SyncPending() (int, error) {
-	if a.db == nil {
-		return 0, errors.New("local database not ready")
-	}
-	rows, err := a.db.PendingSales(a.ctx)
-	if err != nil {
-		return 0, err
-	}
-	uploaded := 0
-	var lastErr error
-	for _, row := range rows {
-		var res saleResponse
-		err := a.request("POST", "/api/v1/pos/sales", json.RawMessage(row.Payload), &res)
-		if err != nil {
-			if errors.Is(err, ErrOffline) {
-				break // keep order: retry the rest next sync
-			}
-			var apiErr *apiError
-			if errors.As(err, &apiErr) && apiErr.refused() {
-				// The server refused this sale (it will refuse it every
-				// time): park it for a person instead of retrying forever.
-				if merr := a.db.MarkSaleFailed(a.ctx, row.ID, apiErr.Error()); merr != nil {
-					return uploaded, merr
-				}
-			}
-			lastErr = err
-			continue
-		}
-		if err := a.db.MarkSaleUploaded(a.ctx, row.ID); err != nil {
-			return uploaded, err
-		}
-		uploaded++
-	}
-	return uploaded, lastErr
 }
 
 // SaleDetail fetches one sale for the transaction-lookup screen.
@@ -221,33 +204,47 @@ func (a *App) Customers(search string) (json.RawMessage, error) {
 	return json.Marshal(rows)
 }
 
-// markOffline sets the offline flag on a queued payload.
-func markOffline(payload []byte) ([]byte, error) {
+// markOffline flags a payload as an offline sale and attaches the till's
+// pricing of each line (the same quote the cashier saw).
+func (a *App) markOffline(payload []byte, lines []CartLine) ([]byte, error) {
 	var p salePayload
 	if err := json.Unmarshal(payload, &p); err != nil {
 		return nil, err
 	}
 	p.Offline = true
+	if till, err := a.tillLines(lines); err == nil && len(till) == len(p.Lines) {
+		p.TillLines = till
+	}
 	return json.Marshal(p)
 }
 
-// FailedSales lists offline sales the server refused (needs attention).
-func (a *App) FailedSales() ([]localdb.FailedSale, error) {
-	if a.db == nil {
-		return nil, errors.New("local database not ready")
+// tillLines prices the cart with the local mirror exactly as the cashier
+// saw it: the unit price charged (an override wins) and the line's promotion
+// + manual discount.
+func (a *App) tillLines(lines []CartLine) ([]TillLine, error) {
+	if len(lines) == 0 {
+		return nil, errors.New("empty cart")
 	}
-	return a.db.FailedSales(a.ctx)
+	q, err := a.db.QuoteCart(a.ctx, quoteLines(lines))
+	if err != nil {
+		return nil, err
+	}
+	out := make([]TillLine, len(lines))
+	for i := range lines {
+		pl := q.Lines[i]
+		out[i] = TillLine{UnitPrice: pl.UnitPrice, Discount: pl.Discount, Promotion: pl.PromoName}
+	}
+	return out, nil
 }
 
-// RetryFailedSale queues a refused sale again and tries to upload it now.
-func (a *App) RetryFailedSale(id string) (int, error) {
-	if a.db == nil {
-		return 0, errors.New("local database not ready")
+// quoteLines maps cart lines to the local pricing request.
+func quoteLines(lines []CartLine) []localdb.QuoteLine {
+	ql := make([]localdb.QuoteLine, len(lines))
+	for i, l := range lines {
+		ql[i] = localdb.QuoteLine{ProductID: l.ProductID, VariantID: l.VariantID, CategoryID: l.CategoryID,
+			Qty: l.Qty, PriceOverride: l.PriceOverride, LineDiscount: l.Discount}
 	}
-	if err := a.db.RequeueSale(a.ctx, id); err != nil {
-		return 0, err
-	}
-	return a.SyncPending()
+	return ql
 }
 
 // PaymentMethods returns the methods this business accepts, in display order

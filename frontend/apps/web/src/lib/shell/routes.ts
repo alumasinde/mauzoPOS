@@ -25,6 +25,7 @@ export const ROUTES = [
   '/pricing/history',
   '/receipts/designer',
   '/terminals',
+  '/sync',
   '/sales',
   '/sales/history',
   '/sales/returns',
@@ -33,6 +34,12 @@ export const ROUTES = [
   '/branches',
   '/shifts',
   '/mpesa',
+  '/purchasing/suppliers',
+  '/purchasing/orders',
+  '/purchasing/receiving',
+  '/reports/sales',
+  '/reports/inventory',
+  '/reports/tax',
   '/account',
 ] as const;
 

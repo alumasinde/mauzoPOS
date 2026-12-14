@@ -3,6 +3,7 @@
   import { Icon } from '@mauzo/ui';
   import { auth } from '#lib/auth.svelte.ts';
   import { branch } from '#lib/branch.svelte.ts';
+  import BellMenu from './BellMenu.svelte';
   import { onClickOutside } from './outside';
 
   interface Props {
@@ -78,6 +79,8 @@
     <span class="net" class:off={!online} role="status">
       <span class="dot" aria-hidden="true"></span>{online ? 'Online' : 'Offline'}
     </span>
+
+    <BellMenu />
 
     <div class="user" use:onClickOutside={() => (userOpen = false)}>
       <button

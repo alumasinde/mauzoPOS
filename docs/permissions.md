@@ -66,6 +66,8 @@ Platform roles: **Super Admin** (all), **Support** (view + impersonate), **Billi
 | branches | `branches.branch.view` / `.manage` | | Branches & locations |
 | terminals | `terminals.terminal.view` / `.manage` | | POS terminals |
 | terminals | `terminals.terminal.activate` | S | Issue an activation code |
+| terminals | `terminals.sync.view` ✅ | | Offline sync monitor: terminal health, conflicts, refused uploads |
+| terminals | `terminals.sync.manage` ✅ | S | Review conflicts, replay or dismiss refused offline sales |
 | catalog | `catalog.product.view` / `.create` / `.update` / `.delete` | | Products |
 | catalog | `catalog.product.import` / `.export` | | Bulk import/export |
 | catalog | `catalog.category.manage` | | Categories, brands, UoM, attributes |
@@ -135,6 +137,7 @@ Role-level limits (stored on the role and not encoded in the permission): `max_d
 | Settings / modules / roles | ✔ | ✔ | | | | | |
 | Employees | ✔ | ✔ | ✔ | | | | |
 | Branches / terminals | ✔ | ✔ | ✔ | | | | |
+| Offline sync monitor (`terminals.sync.*`) | ✔ | ✔ | ✔ | | | view | |
 | Catalog & categories | ✔ | ✔ | ✔ | | ✔ | | |
 | Price update / cost view | ✔ | ✔ | ✔ | view cost | view cost | | |
 | Inventory adjust / approve | ✔ | ✔ | ✔ approve | | ✔ create | | |

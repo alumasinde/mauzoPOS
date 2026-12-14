@@ -4,6 +4,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 
 	"github.com/jmoiron/sqlx"
@@ -23,21 +24,26 @@ import (
 	"mauzo/internal/modules/customers"
 	"mauzo/internal/modules/inventory"
 	"mauzo/internal/modules/mpesa"
+	"mauzo/internal/modules/notifications"
 	"mauzo/internal/modules/onboarding"
 	"mauzo/internal/modules/pos"
 	"mauzo/internal/modules/pricing"
+	"mauzo/internal/modules/purchasing"
 	"mauzo/internal/modules/receipts"
 	_ "mauzo/internal/modules/registerall" // complete permission registry
 	"mauzo/internal/modules/registry"
+	"mauzo/internal/modules/reports"
 	"mauzo/internal/modules/roles"
 	"mauzo/internal/modules/sales"
 	"mauzo/internal/modules/settings"
 	"mauzo/internal/modules/shifts"
 	"mauzo/internal/modules/subscriptions"
+	"mauzo/internal/modules/syncmon"
 	"mauzo/internal/modules/system"
 	"mauzo/internal/modules/tenants"
 	"mauzo/internal/modules/terminals"
 	"mauzo/internal/modules/users"
+	"mauzo/pkg/barcode"
 )
 
 // Version is overridden at build time: -ldflags "-X mauzo/internal/app.Version=1.2.3"
@@ -84,6 +90,10 @@ type Container struct {
 	Receipts      *receipts.Handler
 	MPesa         *mpesa.Handler
 	Shifts        *shifts.Handler
+	Purchasing    *purchasing.Handler
+	Reports       *reports.Handler
+	Notifications *notifications.Handler
+	Sync          *syncmon.Handler
 }
 
 // NewContainer builds the logger, database pool and module services.
@@ -118,6 +128,7 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 	if err != nil {
 		return nil, err
 	}
+	catalogSvc.SetScaleResolver(scaleResolver(settingsStore))
 	pricingSvc, promoSvc, invSvc := stockPricingStack(conn, catalogSvc, taxSvc, branchSvc)
 	customerSvc := customers.NewService(customers.NewRepo(conn))
 	salesSvc := sales.NewService(conn, sales.NewRepo(conn), catalogSvc, pricingSvc, promoSvc, invSvc, customerSvc)
@@ -127,6 +138,9 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 	}
 	userSvc := users.NewUserService(userRepo, params,
 		users.Deps{Roles: roleSvc, Branches: branchSvc, Sessions: authSvc, Seats: planSvc, Access: accessSvc})
+
+	onboardH := onboardingStack(tenantSvc, btSvc, planSvc, registrySvc, branchSvc, userSvc, settingsStore, terminalSvc)
+	purchasingH, reportsH, notifH := opsStack(conn, auditW, invSvc, catalogSvc, branchSvc)
 
 	return &Container{
 		Config:      cfg,
@@ -155,19 +169,17 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 		Inventory:     inventory.NewHandler(invSvc),
 		InventoryDocs: inventory.NewDocsHandler(invSvc),
 		Pricing:       pricing.NewHandler(pricingSvc, promoSvc, branchSvc),
-		Onboarding: onboarding.NewHandler(onboarding.NewService(onboarding.Deps{
-			Tenants: tenantSvc, Types: btSvc, Profile: btSvc, Plans: planSvc, Subs: planSvc,
-			Mods: registrySvc, Branch: branchSvc, Admins: userSvc, Prefs: settingsStore, Term: terminalSvc,
-		})),
-		Roles:     roles.NewHandler(roleSvc, auditW),
-		Modules:   registry.NewHandler(registrySvc, tenantSvc, auditW),
-		POS:       pos.NewHandler(posSvc, registrySvc),
-		POSSvc:    posSvc,
+		Onboarding:    onboardH,
+		Roles:         roles.NewHandler(roleSvc, auditW),
+		Modules:       registry.NewHandler(registrySvc, tenantSvc, auditW),
+		POS:           pos.NewHandler(posSvc, registrySvc), POSSvc: posSvc,
 		Customers: customers.NewHandler(customerSvc),
-		Sales:     sales.NewHandler(salesSvc, branchSvc),
-		Receipts:  receipts.NewHandler(receiptSvc, salesSvc),
-		MPesa:     mpesa.NewHandler(mpesaSvc),
-		Shifts:    shifts.NewHandler(shiftSvc),
+		Sales:     sales.NewHandler(salesSvc, branchSvc), Receipts: receipts.NewHandler(receiptSvc, salesSvc),
+		MPesa: mpesa.NewHandler(mpesaSvc), Shifts: shifts.NewHandler(shiftSvc),
+		Purchasing:    purchasingH,
+		Reports:       reportsH,
+		Notifications: notifH,
+		Sync:          syncHandler(conn, auditW, posSvc),
 	}, nil
 }
 
@@ -254,6 +266,24 @@ func catalogStack(conn *sqlx.DB, cfg config.Config) (*catalog.Service, *catalog.
 		catalog.NewTaxonomyService(taxRepo), nil
 }
 
+// scaleResolver reads the tenant's pos.scale_barcode_prefix setting so stores
+// can narrow the in-store scale range (e.g. only "21") and reuse the rest of
+// 20–29 for normal barcodes. Falls back to the full default on missing/bad data.
+func scaleResolver(settings *coresettings.Store) catalog.ScaleResolver {
+	return func(ctx context.Context, tenantID uint64) barcode.ScaleConfig {
+		cfg := barcode.DefaultScale()
+		e, err := settings.Get(ctx, tenantID, "pos.scale_barcode_prefix")
+		if err != nil {
+			return cfg
+		}
+		var prefixes []string
+		if json.Unmarshal(e.Value, &prefixes) == nil && len(prefixes) > 0 {
+			cfg.Prefixes = prefixes
+		}
+		return cfg
+	}
+}
+
 // stockPricingStack builds the inventory + pricing services (kept out of
 // NewContainer for readability).
 func stockPricingStack(conn *sqlx.DB, catalogSvc *catalog.Service, taxSvc *catalog.TaxonomyService,
@@ -265,6 +295,29 @@ func stockPricingStack(conn *sqlx.DB, catalogSvc *catalog.Service, taxSvc *catal
 	invSvc := inventory.NewService(conn, inventory.NewRepo(conn),
 		inventory.NewDocsRepo(conn), catalogSvc, branchSvc)
 	return pricingSvc, promoSvc, invSvc
+}
+
+// onboardingStack builds the setup-wizard handler (kept out of NewContainer
+// for readability).
+func onboardingStack(tenantSvc *tenants.Service, btSvc *businesstypes.Service,
+	planSvc *subscriptions.Service, registrySvc *registry.Service, branchSvc *branches.Service,
+	userSvc *users.UserService, settingsStore *coresettings.Store, terminalSvc *terminals.Service) *onboarding.Handler {
+	return onboarding.NewHandler(onboarding.NewService(onboarding.Deps{
+		Tenants: tenantSvc, Types: btSvc, Profile: btSvc, Plans: planSvc, Subs: planSvc,
+		Mods: registrySvc, Branch: branchSvc, Admins: userSvc, Prefs: settingsStore, Term: terminalSvc,
+	}))
+}
+
+// opsStack builds the Phase 11/13 handlers: purchasing reaches into inventory,
+// catalog and branches; reports and notifications are feed services.
+func opsStack(conn *sqlx.DB, auditW *audit.Writer, invSvc *inventory.Service,
+	catalogSvc *catalog.Service, branchSvc *branches.Service) (*purchasing.Handler, *reports.Handler, *notifications.Handler) {
+	p := purchasing.NewHandler(
+		purchasing.NewService(conn, purchasing.NewRepo(conn), purchasing.NewOrdersRepo(conn),
+			invSvc, catalogSvc, branchSvc), auditW)
+	r := reports.NewHandler(reports.NewService(conn, reports.NewRepo(conn), branchSvc))
+	n := notifications.NewHandler(notifications.NewService(conn, notifications.NewRepo(conn)))
+	return p, r, n
 }
 
 // Close releases container resources (the database pool).

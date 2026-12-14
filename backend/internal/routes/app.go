@@ -22,16 +22,20 @@ import (
 	"mauzo/internal/modules/dashboard"
 	"mauzo/internal/modules/inventory"
 	"mauzo/internal/modules/mpesa"
+	"mauzo/internal/modules/notifications"
 	"mauzo/internal/modules/onboarding"
 	"mauzo/internal/modules/pos"
 	"mauzo/internal/modules/pricing"
+	"mauzo/internal/modules/purchasing"
 	"mauzo/internal/modules/receipts"
 	"mauzo/internal/modules/registry"
+	"mauzo/internal/modules/reports"
 	"mauzo/internal/modules/roles"
 	"mauzo/internal/modules/sales"
 	"mauzo/internal/modules/settings"
 	"mauzo/internal/modules/shifts"
 	"mauzo/internal/modules/subscriptions"
+	"mauzo/internal/modules/syncmon"
 	"mauzo/internal/modules/system"
 	"mauzo/internal/modules/tenants"
 	"mauzo/internal/modules/terminals"
@@ -77,6 +81,7 @@ func platformRoutes(r chi.Router, c *app.Container) {
 		businesstypes.PlatformRoutes(r, c.BusinessTypes)
 		subscriptions.PlatformRoutes(r, c.Plans)
 		registry.PlatformRoutes(r, c.Modules)
+		reports.PlatformRoutes(r, c.Reports)
 	})
 }
 
@@ -104,6 +109,10 @@ func tenantRoutes(r chi.Router, c *app.Container) {
 		receipts.TenantRoutes(r, c.Receipts)
 		mpesa.TenantRoutes(r, c.MPesa)
 		shifts.TenantRoutes(r, c.Shifts)
+		purchasing.TenantRoutes(r, c.Purchasing)
+		reports.TenantRoutes(r, c.Reports)
+		notifications.TenantRoutes(r, c.Notifications)
+		syncmon.TenantRoutes(r, c.Sync)
 		onboarding.TenantRoutes(r, c.Onboarding)
 	})
 }

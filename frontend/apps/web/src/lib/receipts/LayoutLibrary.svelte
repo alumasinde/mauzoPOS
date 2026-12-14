@@ -7,10 +7,12 @@
   interface Props {
     templates: ReceiptTemplate[];
     currentId: string | null;
+    /** Where each layout is applied: 'all', a branch count, or 0. */
+    appliedFor: (id: string) => 'all' | number;
     onopen: (t: ReceiptTemplate) => void;
     onnew: () => void;
   }
-  let { templates, currentId, onopen, onnew }: Props = $props();
+  let { templates, currentId, appliedFor, onopen, onnew }: Props = $props();
 </script>
 
 <div class="head">
@@ -24,10 +26,18 @@
 {/if}
 <ul>
   {#each templates as t (t.id)}
+    {@const applied = appliedFor(t.id)}
     <li>
       <button class:on={t.id === currentId} onclick={() => onopen(t)}>
         <strong>{t.name}</strong>
         <small>{t.paper_width} mm · v{t.version} · {formatDate(t.updated_at)}</small>
+        <small class="use" class:off={applied === 0}>
+          {applied === 'all'
+            ? 'Prints on all branches'
+            : applied === 0
+              ? 'Not applied — tills print the default'
+              : `Prints on ${applied} branch${applied === 1 ? '' : 'es'}`}
+        </small>
       </button>
     </li>
   {/each}
@@ -77,5 +87,11 @@
   small {
     color: var(--color-text-muted);
     font-size: var(--text-xs);
+  }
+  .use {
+    color: var(--color-success);
+  }
+  .use.off {
+    color: var(--color-warning);
   }
 </style>

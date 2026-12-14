@@ -37,12 +37,13 @@ export const pulse = {
     layout = await bridge!.Layout().catch(() => null);
   },
 
-  // One beat: refresh last_seen server-side, then flush queued offline
-  // sales when the till is back online.
+  // One beat: refresh last_seen server-side (reporting the outbox), then
+  // flush queued offline sales. The Go side applies the retry backoff and
+  // re-checks refused sales now and then, so calling it every beat is cheap.
   async heartbeat() {
     if (!bridge || !info?.activated) return;
     const online = await bridge.Heartbeat();
-    if (online && (status?.pending_sales ?? 0) > 0) {
+    if (online && ((status?.pending_sales ?? 0) > 0 || (status?.failed_sales ?? 0) > 0)) {
       const sent = await bridge.SyncPending().catch(() => 0);
       if (sent > 0) toast.success(`Uploaded ${sent} queued sale${sent === 1 ? '' : 's'}.`);
     }
@@ -65,8 +66,9 @@ export const pulse = {
       }
       const sent = await bridge.SyncPending().catch(() => 0);
       void paymethods.load(); // the shop may have switched methods on/off
+      const removed = r.removed ? `, removed ${r.removed} archived` : '';
       toast.success(
-        `Synced ${r.products} products, ${r.cashiers} cashiers.${sent ? ` Uploaded ${sent} queued sales.` : ''}`,
+        `Synced ${r.products} products${removed}, ${r.cashiers} cashiers.${sent ? ` Uploaded ${sent} queued sales.` : ''}`,
       );
       await this.refresh();
     } finally {

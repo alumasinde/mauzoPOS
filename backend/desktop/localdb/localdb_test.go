@@ -58,7 +58,7 @@ func TestSyncAndLookup(t *testing.T) {
 	}{Key: "business.currency", Value: `"KES"`})
 	b.Modules = []string{"catalog", "inventory"}
 
-	if err := db.ApplySync(ctx, b); err != nil {
+	if _, err := db.ApplySync(ctx, b); err != nil {
 		t.Fatal(err)
 	}
 
@@ -133,7 +133,7 @@ func TestQuoteTiersAndPromos(t *testing.T) {
 		Priority int        `json:"priority"`
 	}{ID: 9, Name: "10% off", Kind: "percent", Config: `{"percent":10}`, Priority: 0})
 
-	if err := db.ApplySync(ctx, b); err != nil {
+	if _, err := db.ApplySync(ctx, b); err != nil {
 		t.Fatal(err)
 	}
 
@@ -163,7 +163,7 @@ func TestHeldAndPending(t *testing.T) {
 	if len(held) != 1 || held[0].Label != "table 4" {
 		t.Fatalf("held %+v", held)
 	}
-	if err := db.RecordPendingSale(ctx, "s1", "[]", `{"total":"100"}`, "cash", "u1"); err != nil {
+	if err := db.RecordPendingSale(ctx, "s1", "[]", `{"total":"100"}`, "cash", "u1", "shop"); err != nil {
 		t.Fatal(err)
 	}
 	var n int

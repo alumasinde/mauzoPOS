@@ -29,6 +29,7 @@
     <LayoutLibrary
       templates={d.templates}
       currentId={d.currentId}
+      appliedFor={(id) => d.appliedTo(id)}
       onopen={(t) => d.open(t)}
       onnew={startNew}
     />
@@ -68,9 +69,18 @@
         <Button onclick={() => d.save()} loading={d.saving} disabled={!d.dirty || d.problems.length > 0}>
           {d.dirty ? 'Save layout' : 'Saved'}
         </Button>
+        {#if d.currentId && d.appliedTo(d.currentId) !== 'all'}
+          <Button variant="secondary" onclick={() => d.applyAll()} loading={d.applying}>
+            Apply to all branches
+          </Button>
+        {/if}
         <Button variant="secondary" onclick={showHistory}>History</Button>
         <Button variant="ghost" onclick={() => d.archive()}>Delete</Button>
-        {#if d.dirty}<span class="unsaved">Unsaved changes</span>{/if}
+        {#if d.dirty}
+          <span class="unsaved">Unsaved changes</span>
+        {:else if d.currentId && d.appliedTo(d.currentId) === 0}
+          <span class="unsaved">Not applied — tills print the default layout</span>
+        {/if}
       </div>
     </section>
     <section class="card preview">

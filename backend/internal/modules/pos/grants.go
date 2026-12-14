@@ -31,6 +31,10 @@ var ErrGrantInvalid = httpx.NewError(403, "grant_invalid",
 type AuthorizeResult struct {
 	Name  string `json:"name"`
 	Grant string `json:"grant"`
+	// SupervisorID is the authorizing user's public id. The till keeps it
+	// with a sale it then has to queue offline, so the upload can still be
+	// attributed after the in-memory grant expired.
+	SupervisorID string `json:"supervisor_id"`
 }
 
 // Authorize verifies a supervisor PIN for perm and mints a grant token.
@@ -56,7 +60,7 @@ func (s *Service) Authorize(ctx context.Context, d Device, perm, pin string) (Au
 			s.mu.Lock()
 			s.grants[tok] = grant{tenantID: d.TenantID, userID: u.ID, permission: perm, expires: time.Now().Add(grantTTL)}
 			s.mu.Unlock()
-			return AuthorizeResult{Name: u.Name, Grant: tok}, nil
+			return AuthorizeResult{Name: u.Name, Grant: tok, SupervisorID: u.PublicID}, nil
 		}
 		s.recordFail(u.ID)
 	}

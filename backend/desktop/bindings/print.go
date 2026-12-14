@@ -11,7 +11,6 @@ import (
 
 	"github.com/shopspring/decimal"
 
-	"mauzo/desktop/localdb"
 	"mauzo/desktop/printing"
 	"mauzo/pkg/receiptfmt"
 )
@@ -345,11 +344,7 @@ func (a *App) receiptFromDetail(d saleDetailWire) receiptfmt.Output {
 // is marked PROVISIONAL: the server prices the sale again when it uploads and
 // issues the real receipt number.
 func (a *App) provisionalReceipt(ref string, lines []CartLine, payments []PayMethod, orderDiscount string) (receiptfmt.Output, error) {
-	ql := make([]localdb.QuoteLine, len(lines))
-	for i, l := range lines {
-		ql[i] = localdb.QuoteLine{ProductID: l.ProductID, VariantID: l.VariantID, CategoryID: l.CategoryID, Qty: l.Qty}
-	}
-	q, err := a.db.QuoteCart(a.ctx, ql)
+	q, err := a.db.QuoteCart(a.ctx, quoteLines(lines))
 	if err != nil {
 		return receiptfmt.Output{}, err
 	}
@@ -358,14 +353,8 @@ func (a *App) provisionalReceipt(ref string, lines []CartLine, payments []PayMet
 	subtotal, total := decimal.Zero, decimal.Zero
 	for i, l := range lines {
 		qty := num(l.Qty)
-		unit := num(q.Lines[i].UnitPrice)
-		lineTotal := num(q.Lines[i].Total)
-		if l.PriceOverride != "" {
-			unit = num(l.PriceOverride)
-			lineTotal = unit.Mul(qty)
-		}
-		lineDisc := num(l.Discount)
-		lineTotal = lineTotal.Sub(lineDisc)
+		unit := num(q.Lines[i].UnitPrice)  // override-aware
+		lineTotal := num(q.Lines[i].Total) // after promotion + manual discount
 		subtotal = subtotal.Add(unit.Mul(qty))
 		total = total.Add(lineTotal)
 		doc.Items = append(doc.Items, receiptfmt.Item{

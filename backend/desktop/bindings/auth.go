@@ -3,6 +3,8 @@ package bindings
 import (
 	"errors"
 	"time"
+
+	"mauzo/internal/core/security"
 )
 
 const (
@@ -100,16 +102,20 @@ func (a *App) CurrentSession() *Session {
 	return a.session
 }
 
-// AuthorizeResult carries the supervisor's name and — online — a one-time
-// grant token the next /pos/sales call can attach for above-limit actions.
+// AuthorizeResult carries the supervisor's name and a grant token the next
+// Pay call attaches for above-limit actions. Online the grant is the
+// server's one-time token; offline it is a local reference to the supervisor
+// whose PIN the till checked (the upload names them; the server flags it).
 type AuthorizeResult struct {
 	Name  string `json:"name"`
 	Grant string `json:"grant"`
 }
 
+// offlineGrantPrefix marks a grant minted by the till without the server.
+const offlineGrantPrefix = "offline-"
+
 // Authorize checks a supervisor PIN for a sensitive action. Online it asks
-// the server; offline it scans synced cashiers holding the permission (no
-// grant is minted — offline above-limit actions are refused server-side anyway).
+// the server; offline it scans synced cashiers holding the permission.
 func (a *App) Authorize(permission, pin string) (AuthorizeResult, error) {
 	if a.db == nil {
 		return AuthorizeResult{}, errors.New("local database not ready")
@@ -118,20 +124,45 @@ func (a *App) Authorize(permission, pin string) (AuthorizeResult, error) {
 		OK           bool   `json:"ok"`
 		AuthorizedBy string `json:"authorized_by"`
 		Grant        string `json:"grant"`
+		SupervisorID string `json:"supervisor_id"`
 	}
 	err := a.request("POST", "/api/v1/pos/authorize",
 		map[string]string{"permission": permission, "pin": pin}, &out)
 	if err == nil {
+		a.rememberGrant(out.Grant, out.SupervisorID)
 		return AuthorizeResult{Name: out.AuthorizedBy, Grant: out.Grant}, nil
 	}
 	if !errors.Is(err, ErrOffline) {
 		return AuthorizeResult{}, err
 	}
-	name, lerr := a.db.AuthorizePIN(a.ctx, permission, pin)
+	sup, lerr := a.db.AuthorizePIN(a.ctx, permission, pin)
 	if lerr != nil {
 		return AuthorizeResult{}, errors.New("wrong PIN")
 	}
-	return AuthorizeResult{Name: name}, nil
+	grant := offlineGrantPrefix + security.NewPublicID()
+	a.rememberGrant(grant, sup.ID)
+	return AuthorizeResult{Name: sup.Name, Grant: grant}, nil
+}
+
+// rememberGrant keeps which supervisor a grant stands for, so a sale that
+// ends up queued offline can still name its authoriser on upload.
+func (a *App) rememberGrant(grant, supervisorID string) {
+	if grant == "" || supervisorID == "" {
+		return
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.grants == nil || len(a.grants) > 256 {
+		a.grants = map[string]string{} // bounded: grants are short-lived
+	}
+	a.grants[grant] = supervisorID
+}
+
+// grantSupervisor returns the supervisor a grant stands for ("" if unknown).
+func (a *App) grantSupervisor(grant string) string {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	return a.grants[grant]
 }
 
 // Can reports whether the signed-in cashier holds a permission (UI hint —

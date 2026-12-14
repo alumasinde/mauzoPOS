@@ -2,10 +2,25 @@ import { chromium } from 'playwright-core';
 
 const BASE = 'http://localhost:5173';
 const routes = [
-  '/sales', '/sales/history', '/sales/held', '/sales/returns',
-  '/shifts', '/branches', '/mpesa', '/customers', '/employees',
-  '/catalog', '/inventory', '/pricing', '/receipts/designer',
-  '/terminals', '/audit', '/roles', '/modules', '/settings', '/account',
+  '/sales',
+  '/sales/history',
+  '/sales/held',
+  '/sales/returns',
+  '/shifts',
+  '/branches',
+  '/mpesa',
+  '/customers',
+  '/employees',
+  '/catalog',
+  '/inventory',
+  '/pricing',
+  '/receipts/designer',
+  '/terminals',
+  '/audit',
+  '/roles',
+  '/modules',
+  '/settings',
+  '/account',
 ];
 
 const login = await fetch(`${BASE}/api/v1/t/auth/login`, {
@@ -26,10 +41,13 @@ const collect = () => {
 collect();
 
 await page.goto(`${BASE}/login`);
-await page.evaluate(([t]) => {
-  localStorage.setItem('mauzo_web_token', t);
-  localStorage.setItem('mauzo_tenant_slug', 'demo');
-}, [login.data.token]);
+await page.evaluate(
+  ([t]) => {
+    localStorage.setItem('mauzo_web_token', t);
+    localStorage.setItem('mauzo_tenant_slug', 'demo');
+  },
+  [login.data.token],
+);
 
 for (const route of routes) {
   failures = [];

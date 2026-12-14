@@ -26,11 +26,14 @@ type App struct {
 	http     *http.Client
 
 	mu      sync.Mutex // guards session + fails
+	syncMu  sync.Mutex // one catalog sync at a time
+	pushMu  sync.Mutex // one outbox upload pass at a time
 	db      *localdb.DB
 	token   string // device bearer token
 	session *Session
 	scale   barcode.ScaleConfig
 	fails   map[string]*pinFail
+	grants  map[string]string // supervisor grant → supervisor public id
 	print   printState
 }
 

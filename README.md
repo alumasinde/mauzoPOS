@@ -321,6 +321,31 @@ GRANT ALL ON mauzo.* TO 'mauzo'@'localhost';
 GRANT ALL ON mauzo_test.* TO 'mauzo'@'localhost';
 ```
 
+### Run everything (one command)
+
+```powershell
+.\dev.cmd                   # Windows (from the repo root)   — ./dev.sh on macOS/Linux
+```
+
+It creates `backend/.env` from `.env.example` if needed, creates the database if it is
+missing, applies migrations, seeds a new database, builds the API and worker to
+`backend/bin`, stops anything a previous run left on its ports, runs `pnpm install` when
+needed, then starts the API (8080), worker, back office (5173), platform admin (5174) and the
+POS (`wails dev`, windowed) with one prefixed log. **Ctrl+C stops all of them.**
+
+```powershell
+.\dev.cmd -skip pos,platform   # run only some services (or: -only api,web)
+.\dev.cmd -seed                # re-run the seeders
+.\dev.cmd -pos exe             # run the built MauzoPOS.exe instead of wails dev
+.\dev.cmd build                # build everything: binaries, web apps, MauzoPOS.exe
+.\dev.cmd doctor               # check tools, database and ports without changing anything
+.\dev.cmd -h                   # all options
+```
+
+Demo login: company `demo` · `owner@demo.local` · `ChangeMe123!`
+
+The manual steps below still work if you need to run a single piece.
+
 ### Backend
 
 ```powershell

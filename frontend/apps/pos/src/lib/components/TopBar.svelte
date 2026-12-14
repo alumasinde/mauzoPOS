@@ -4,6 +4,7 @@
   import type { Status, TerminalInfo, Session } from '../desktop';
   import { mpesafeed } from '../mpesafeed.svelte';
   import { pulse } from '../pulse.svelte';
+  import SyncState from './SyncState.svelte';
 
   let {
     info,
@@ -40,22 +41,7 @@
     <span>Till: <b>{info?.terminal ?? '—'}</b></span>
     <span class="sep">|</span>
     <span>Cashier: <b>{session.name}</b></span>
-    <button
-      class="dot"
-      class:on={status?.online}
-      title={status?.online
-        ? `Online · synced ${status?.last_sync || 'never'}`
-        : 'Offline — sales queue locally'}
-      onclick={onsync}
-    >
-      <i></i>{status?.online ? 'Online' : 'Offline'}
-      {#if status && status.pending_sales > 0}<em class="pend">{status.pending_sales}</em>{/if}
-      {#if status && status.failed_sales > 0}
-        <em class="pend bad" title="Offline sales refused by the server — open More → Needs attention">
-          {status.failed_sales} need attention
-        </em>
-      {/if}
-    </button>
+    <SyncState {status} {now} {onsync} />
     <span
       class="printer"
       class:warn={status?.printer !== 'ready'}
@@ -134,33 +120,6 @@
   }
   .sep {
     opacity: 0.4;
-  }
-  .dot {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: none;
-    border: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-  .dot i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--color-danger);
-  }
-  .dot.on i {
-    background: #3ddc74;
-  }
-  .pend {
-    font-style: normal;
-    background: var(--color-danger);
-    color: #fff;
-    font-size: 0.65rem;
-    border-radius: 8px;
-    padding: 0 5px;
   }
   .printer {
     display: inline-flex;

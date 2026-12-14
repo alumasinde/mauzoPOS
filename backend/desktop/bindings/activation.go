@@ -55,7 +55,9 @@ func (a *App) Activate(req ActivateRequest) (ActivateResult, error) {
 	}
 	// A device may have run a different terminal (or tenant) before — wipe the
 	// previous working set so nothing stale survives into the new identity.
-	if err := a.db.ResetForActivation(a.ctx); err != nil {
+	// Unsent sales survive, tagged with the business they belong to.
+	prevTenant, _ := a.db.Meta(a.ctx, "tenant_slug")
+	if err := a.db.ResetForActivation(a.ctx, prevTenant); err != nil {
 		return out, err
 	}
 	a.token = out.Token

@@ -66,11 +66,11 @@ func (d *DB) VerifyPIN(ctx context.Context, cashierID, pin string) (Cashier, err
 }
 
 // AuthorizePIN finds any cashier holding perm whose PIN matches — the offline
-// supervisor-override check.
-func (d *DB) AuthorizePIN(ctx context.Context, perm, pin string) (string, error) {
+// supervisor-override check. Returns the supervisor (id = user public id).
+func (d *DB) AuthorizePIN(ctx context.Context, perm, pin string) (Cashier, error) {
 	cashiers, err := d.Cashiers(ctx)
 	if err != nil {
-		return "", err
+		return Cashier{}, err
 	}
 	for _, c := range cashiers {
 		ok := false
@@ -89,10 +89,10 @@ func (d *DB) AuthorizePIN(ctx context.Context, perm, pin string) (string, error)
 			continue
 		}
 		if security.VerifyPassword(pin, hash) == nil {
-			return c.Name, nil
+			return c, nil
 		}
 	}
-	return "", errors.New("bad_pin")
+	return Cashier{}, errors.New("bad_pin")
 }
 
 // HeldCart is a locally parked cart.
@@ -127,14 +127,6 @@ func (d *DB) DeleteHeldCart(ctx context.Context, id string) error {
 	return err
 }
 
-// RecordPendingSale stores a completed sale for Phase 7 upload.
-func (d *DB) RecordPendingSale(ctx context.Context, id, cart, totals, payment, cashierID string) error {
-	_, err := d.ExecContext(ctx,
-		`INSERT INTO pending_sales (id, cart, totals, payment, cashier_id, created_at) VALUES (?,?,?,?,?,?)`,
-		id, cart, totals, payment, cashierID, time.Now().UTC().Format(time.RFC3339))
-	return err
-}
-
 // Customer is a synced customer account for the credit-payment picker.
 type Customer struct {
 	ID            uint64  `db:"id" json:"id"`
@@ -159,35 +151,4 @@ func (d *DB) Customers(ctx context.Context, search string, limit int) ([]Custome
 	args = append(args, limit)
 	out := []Customer{}
 	return out, d.SelectContext(ctx, &out, q, args...)
-}
-
-// PendingSale is a queued offline sale awaiting upload.
-type PendingSale struct {
-	ID        string `db:"id" json:"id"`
-	Payload   string `db:"cart" json:"cart"`
-	Totals    string `db:"totals" json:"totals"`
-	Payment   string `db:"payment" json:"payment"`
-	CashierID string `db:"cashier_id" json:"cashier_id"`
-	CreatedAt string `db:"created_at" json:"created_at"`
-}
-
-// PendingSales lists unuploaded sales oldest-first.
-func (d *DB) PendingSales(ctx context.Context) ([]PendingSale, error) {
-	out := []PendingSale{}
-	return out, d.SelectContext(ctx, &out,
-		`SELECT id, cart, totals, payment, cashier_id, created_at FROM pending_sales
-		 WHERE uploaded = 0 ORDER BY created_at`)
-}
-
-// MarkSaleUploaded clears a pending sale after a successful POST.
-func (d *DB) MarkSaleUploaded(ctx context.Context, id string) error {
-	_, err := d.ExecContext(ctx, `UPDATE pending_sales SET uploaded = 1 WHERE id = ?`, id)
-	return err
-}
-
-// PendingCount is the status-bar badge.
-func (d *DB) PendingCount(ctx context.Context) (int, error) {
-	var n int
-	err := d.GetContext(ctx, &n, `SELECT COUNT(*) FROM pending_sales WHERE uploaded = 0`)
-	return n, err
 }

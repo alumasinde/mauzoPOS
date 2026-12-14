@@ -201,7 +201,7 @@ func TestVariantsPackBarcodesAndLookup(t *testing.T) {
 	if _, err = svc.Create(ctx, tenantID, catalog.ProductRequest{
 		SKU: "SC", Name: "s", Price: "1",
 		Barcodes: []catalog.BarcodeRequest{{Code: scaleCode}},
-	}); !errors.Is(err, catalog.ErrBadBarcode) {
+	}); !errors.Is(err, catalog.ErrScaleBarcode) {
 		t.Fatalf("scale-prefixed code must be rejected, got %v", err)
 	}
 }

@@ -27,10 +27,10 @@ column is ✅ and docs are updated).
 | 8 | Receipt printing & designer | 🟡 (built + tested; designer and printing not yet verified by hand / on a printer) |
 | 9 | M-Pesa integrations | ✅ |
 | 10 | Tax engine & eTIMS | ⬜ |
-| 11 | Purchasing & suppliers | ⬜ |
+| 11 | Purchasing & suppliers | ✅ |
 | 12 | Branches & cashier shifts | ✅ |
-| 13 | Reports & analytics | ⬜ |
-| 14 | Offline synchronization | ⬜ |
+| 13 | Reports & analytics | 🟡 (all reports + CSV/XLSX live; PDF export + platform analytics UI pending) |
+| 14 | Offline synchronization | 🟡 (built + tested; platform-wide sync view pending; scale-label price needs a decision) |
 | 15 | Production deployment & monitoring (Docker) | ⬜ |
 | 16 | Industry modules (restaurant, butchery, loyalty…) | ⬜ |
 
@@ -254,11 +254,11 @@ column is ✅ and docs are updated).
 
 | Feature | DB | API | UI | Tests | Status |
 |---|---|---|---|---|---|
-| Suppliers | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Purchase orders (draft → approved → received / partial) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Goods received notes (stock in + cost update + batches) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Supplier returns | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Supplier invoices & balances | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Suppliers | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Purchase orders (draft → approved → received / partial) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Goods received notes (stock in + cost update + batches) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Supplier returns | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Supplier invoices & balances | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ## Phase 12 — Branches & cashier shifts
 
@@ -280,27 +280,27 @@ column is ✅ and docs are updated).
 | Dashboard layout + widget registry (`GET /t/dashboard`: module × permission; period picker; KPI row + panel grid) | ➖ | ✅ | ✅ | ✅ | ✅ |
 | Dashboard widgets live: inventory alerts (low stock + expiry), terminal registration status | ➖ | ✅ | ✅ | ➖ | ✅ |
 | Dashboard widgets live: sales KPIs, sales overview, recent transactions, held sales, cash collections + payment methods (Phase 7); M-Pesa collections (Phase 9); terminal online/offline (Phase 6 heartbeat) | ➖ | ✅ | ✅ | ➖ | ✅ |
-| Notifications (top-bar bell) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Sales reports (by day, product, category, cashier, branch, payment) | ➖ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Tax / VAT report | ➖ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Inventory reports (valuation, movement, expiry, dead stock) | ➖ | ⬜ | ⬜ | ⬜ | ⬜ |
-| M-Pesa reconciliation report | ➖ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Consolidated multi-branch reports | ➖ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Export (CSV / XLSX / PDF) | ➖ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Platform analytics & tenant usage stats | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Notifications (top-bar bell) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Sales reports (by day, product, category, cashier, branch, payment) | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Tax / VAT report | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Inventory reports (valuation, movement, expiry, dead stock) | ➖ | ✅ | ✅ | ✅ | ✅ |
+| M-Pesa reconciliation report | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Consolidated multi-branch reports | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Export (CSV / XLSX / PDF) | ➖ | ✅ | ✅ | ✅ | 🟡 (CSV + XLSX done; PDF pending) |
+| Platform analytics & tenant usage stats | ➖ | ✅ | ⬜ | ⬜ | 🟡 (API done; platform UI pending) |
 
 ## Phase 14 — Offline synchronization
 
 | Feature | DB | API | UI | Tests | Status |
 |---|---|---|---|---|---|
-| Local transactional outbox (SQLite) | ⬜ | ➖ | ➖ | ⬜ | ⬜ |
-| Offline cash sales with client UUIDs | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Upload endpoint: idempotent, acknowledgements | ⬜ | ⬜ | ➖ | ⬜ | ⬜ |
-| Delta download (catalog, prices, tax, cashiers, config) by version cursor | ⬜ | ⬜ | ➖ | ⬜ | ⬜ |
-| Retry with backoff + dead-letter view | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Conflict detection (stock oversell, price change) + review | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Offline M-Pesa never marked confirmed | ➖ | ⬜ | ⬜ | ⬜ | ⬜ |
-| Sync status indicator (POS) + monitoring (back-office/platform) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ |
+| Local transactional outbox (SQLite) | ✅ | ➖ | ➖ | ✅ | ✅ |
+| Offline cash sales with client UUIDs | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Upload endpoint: idempotent, acknowledgements | ✅ | ✅ | ➖ | ✅ | ✅ |
+| Delta download (catalog, prices, tax, cashiers, config) by version cursor | ✅ | ✅ | ➖ | ✅ | ✅ |
+| Retry with backoff + dead-letter view | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Conflict detection (stock oversell, price change) + review | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Offline M-Pesa never marked confirmed | ➖ | ✅ | ✅ | ✅ | ✅ |
+| Sync status indicator (POS) + monitoring (back-office/platform) | ✅ | ✅ | 🟡 | ✅ | 🟡 (POS + back office done; platform view pending) |
 
 ## Phase 15 — Production deployment & monitoring
 
@@ -365,3 +365,6 @@ column is ✅ and docs are updated).
 | 2026-11-24 | Till sale-complete + PDF receipts. **Bug:** the payment drawer never closed after a sale and "Done" did nothing visible — the pay modal's `onpaid` cleared the cart but nobody closed the modal. Now completing closes the drawer at once and the empty cart shows a "Sale complete" card (big change due, receipt #, print/open/reprint) until the next item is scanned. **Bug:** with the till's printer set to "Microsoft Print to PDF", receipts came out as 0 KB files — raw ESC/POS cannot go through a document printer. New `receiptfmt.EncodePDF` (receipt-width Courier PDF, Code 128 bars) and printer kind `pdf` ("No receipt printer — save receipts as PDF"); Windows PDF/XPS/OneNote/Fax printers are detected and also save PDF. Files go to Documents\Mauzo Receipts (`MAUZO_RECEIPTS_DIR` overrides) and open in the default viewer; `OpenReceiptFile` reopens them (receipts folder only). **UI:** STK prompt redone (`pay/PhoneForm.svelte`): formatted phone field (0712 345 678) with validation, one-tap picked-customer number, optional keypad, amount with KSh prefix (part payments), info note, big green Send; waiting state shows seconds and "Stop waiting". Tests: `pdf_test.go` (receiptfmt, printing). |
 | 2026-11-24 | Phase 12 — branches & cashier shifts. Migration 00019: `cash_shifts` (one open shift per till via partial unique key), `cash_movements` (float/cash in/out/drawer opens), `sales.shift_id`. `modules/shifts`: open with float, manual cash in/out (role `max_cash_out_amount` cap, `pos.cash.in_out`), audited no-sale drawer opens, blind-count close (declared vs expected → variance, `shifts.variance.approve` for over-limit, `shifts.shift.close_others`), expected-cash = float + cash sales − refunds + in − out, X-report (running totals) and Z-report (close), summary + detail + payments + movement timeline for back office. `modules/sales`: `sale.shift_id` stamped inside Complete's tx — terminal's open shift, else the `[opened_at, closed_at)` window a late offline upload falls into. `modules/pos`: device-auth `/pos/shift/*` (status, open, close, cash-in-out, drawer, report) with `cashierCan` checks (`pos.shift.open/close`, `pos.drawer.open`, `pos.report.x/z`). Desktop: `ShiftStatus/Open/Close/CashInOut/DrawerOpen/ShiftReport` bindings + `PrintShiftReport` rendering X/Z on the receipt kit. POS: `shift.svelte.ts` store, `ShiftModal` (float / cash i/o / blind count), `ShiftReportModal`, `ShiftFlow` host, soft shift-gate after unlock, More-menu actions, `UnknownBarcode`+`PriceCheck` extracted. Web: `/shifts` page (StatCards, filters, detail drawer: payments + movements + variance + approve/close-others), `/branches` CRUD page + `PATCH /t/branches/{id}` (status, close-time shift guard). Tests: 7 integration tests (open/float dedupe, movements, expected math incl. no float double-count, blind close + variance, window attribution, drawer-without-shift, review). **Bugs the tests caught:** `InsertMovement` FK deadlock (autocommit conn vs uncommitted shift row → `sqlx.ExtContext`), float double-counted into expected (1,850 vs 1,350), fixture FK truncation order. Also: `testutil.EnsurePermissions` — fixtures self-seed granted perms instead of relying on whichever package's `rbactest.Setup` ran last (mpesa suite failed that way). `go test -p 1 ./...` all green, `golangci-lint` 0 issues, svelte-check web+POS 0/0, eslint+prettier clean, builds clean, `MauzoPOS.exe` rebuilt. |
 | 2026-11-24 | Back-office fixes. **Sidebar:** `lib/shell/routes.ts` ROUTES list was stale — `/branches`, `/shifts`, `/mpesa` (and `/account`) pages existed but rendered as 'Coming Soon'; added to ROUTES. `/payments/cash` (Cash management) and `/reports/*` remain genuinely unbuilt. **Stale API:** the running API was a `go run` binary from mid-development (16:52) without Phase 12 routes — restarted on the rebuilt `api.exe`; `shifts` module enabled for the demo tenant via `PUT /t/modules/shifts` (it predated Phase 12, so `/t/shifts` 404'd). **Tests:** `testutil.EnsurePermissions` — fixtures self-seed granted permissions instead of relying on ambient rows (mpesa suite failed when `modules/auth`'s `rbactest.Setup` synced a partial registry and deleted `mpesa.*`/`pos.*` codes first). POS: `ShiftFlow`/`UnknownBarcode`/`PriceCheck` extracted from `Modals.svelte` (300-line rule), wire DTOs moved to `lib/types.ts` (re-exported from `desktop.ts`), MoreModal's 4 shift callbacks collapsed into `onshift(m)`. Verified: `go test -p 1 ./...` all green, `golangci-lint` 0 issues, svelte-check web+POS 0/0, eslint+prettier clean, all builds clean, `api.exe` + `MauzoPOS.exe` rebuilt, `/t/sales` + `/t/shifts` + `/t/branches` live-verified 200. |
+| 2026-12-12 | Phase 11 - purchasing & suppliers. Migration 00020: `suppliers`, `purchase_orders` + `purchase_order_items`, `grns` + `grn_items`, `supplier_returns` + `supplier_return_items`, `supplier_invoices`, `supplier_payments` (doc numbers via `tenant_counters`). `modules/purchasing`: supplier CRUD + archive (blocked by open POs/unpaid invoices) with hydrated invoiced/paid/return-credit/balance summary; PO lifecycle draft -> approve -> receive with draft edits, approval stamp and guarded cancel (no received goods); GRN receiving per line with qty-vs-ordered cap, optional batch no/expiry and stock-location pick - posts `inventory.Service.PostStockInTx` inside one tx so stock, WAC and batches land atomically, order flips to partially_received/received; supplier returns post negative stock + a credit note total; supplier invoices (per-PO link, due dates, paid derived from allocated payments, void) and payments (invoice allocation or on-account, payment methods). Branch-scoped lists; audit entries on every mutation. List responses carry `line_count`/ordered/received aggregates for the receiving desk. Integration test walks supplier -> PO -> approve -> partial + full GRN (stock balance asserted) -> return -> invoice -> payment -> balance against `mauzo_test`. |
+| 2026-12-12 | Phase 13 - reports + notifications bell. `modules/reports` under `/t/reports`: sales grouped by day/product/category/cashier/branch/payment-method with a KPI summary (count, subtotal, discount, tax, total, refunds); VAT report per rate band; inventory valuation (per product+branch at WAC), movement totals, expiry exposure and dead stock (look-back window); M-Pesa reconciliation (collected vs allocated vs unallocated per day + pending/reversed); consolidated per-branch view (sales, tax, M-Pesa, stock value, low-stock count). Every report is date-window + branch filtered and scoped to the actor's visible branches inside the service. `GET /t/reports/export/{name}?format=csv|xlsx` streams the same rows (excelize for XLSX) and also demands the report's own view permission. `GET /platform/analytics/overview` (new `platform.analytics.view` perm) returns tenant counts by status, user/terminal totals, 30-day active tenants + sales volume and top tenants. Web: `/reports/sales` (group-by switcher, KPI cards, M-Pesa + branch-comparison tabs), `/reports/inventory` (4 report tabs + expiry window picker), `/reports/tax`; shared `FilterBar` (date range, branch, CSV/Excel download with bearer-token fetch); `/purchasing/suppliers` (search + balances + detail modal with invoice/payment recording, void), `/purchasing/orders` (status/supplier filters, create/edit modal with priced lines, detail with approve/cancel/edit), `/purchasing/receiving` (to-receive list with progress + late flag, ReceiveModal posting per-line qty/cost/batch/expiry into a location, GRN history, supplier-return form). All six paths added to the ROUTES whitelist. `modules/notifications`: derived feed (no stored rows) - low stock vs reorder levels, expiring batches (14-day window), unallocated M-Pesa, pending shift variances, overdue supplier invoices - permission-filtered per source, `notification_dismissals` (migration 00021) for read state; `BellMenu` in the top bar polls 60 s, badge + mark-read/-all, links into the pages. Integration tests: reports (grouping, tax bands, valuation math, M-Pesa recon, branch scoping) and notifications (3 sources, dismiss + permission-blind actor). **Bugs tests caught:** `created_by` FK needed a real user, `db` tags missing on `MpesaReport`, truncate order, decimal string compares, blank `registerall` import for the feed's `actor.Can` gates. `go test -p 1 ./...` all green, svelte-check 0/0, eslint+prettier clean, `pnpm -r build` clean. Pending: PDF export, platform analytics UI. |
+| 2026-12-14 | Phase 14 — offline synchronization. Migration 00022: `sync_conflicts`, `sync_dead_letters` (unique per tenant + idempotency key), sync telemetry columns on `pos_terminals`. **Catalog delta:** the cursor now comes from the DB clock (`CURRENT_TIMESTAMP(3)`) with a 2-minute overlap, so late commits and app-server clock skew can't drop rows; archived products go out as `removed_products`; a `full` flag replaces the catalog; variants and barcodes whose product is missing are skipped and trigger one full re-pull (before, one FK failure broke sync for good). **Till outbox:** `pending_sales` gained tenant, attempts, `next_attempt_at` (backoff 15 s doubling to 15 min, with jitter), probe and upload stamps, sale ref, receipt no and conflicts. Uploads go in batches (`POST /pos/sync/upload`, ≤50 items, 20 per chunk / 600 KB) with one acknowledgement per sale (accepted / duplicate / refused / retry), with a one-by-one fallback for older APIs. Refused sales are re-checked every 30 min; uploaded rows are pruned after 14 days. Re-activating a till no longer wipes unsent sales; they are tagged with their business. **Server:** the dedupe check runs before authz/grant checks; offline sales are recorded with conflicts instead of being refused, for `price_mismatch` (the till's prices are applied), `oversold`, `offline_authorization` (supervisor PIN checked on the till, supervisor holds `pos.discount.override`), `credit_limit`, `mpesa_unverified` (never confirmed) and `product_archived`. Sales still refused are kept as dead letters and can be replayed. Heartbeat reports pending/failed counts, oldest pending, last catalog/upload and last error. **Back office:** `modules/syncmon` + `/sync` page (terminal health, conflict review with notes, refused uploads with replay/dismiss), permissions `terminals.sync.view` / `terminals.sync.manage` (manager: both; supervisor: view). **POS:** quote prices the line `price_override` and `line_discount` like the server does (before, the amount collected differed and the upload was refused as overpaid); `SyncState` in the top bar (online, N waiting, next retry, failed). **Dev runner:** `dev.cmd` / `./dev.sh` (`backend/cmd/dev`): creates `.env`, creates + migrates the DB, seeds a new DB, builds api/worker to `backend/bin`, frees ports held by a previous run, installs frontend deps, runs api + worker + web + platform + POS with prefixed logs, and Ctrl+C stops the whole tree; `dev build`, `dev doctor`. Tests: localdb delta/quote, outbox upload (fake server), pos delta + sales offline + syncmon integration. `go test -p 1 ./...` all green, migration 00022 down/up, svelte-check web+POS 0/0, eslint 0 errors, prettier clean, web + POS builds clean. **Known gap:** a scale-label (price-embedded barcode) price is sent as `price_override`, which needs `pos.price.override` on the server. |

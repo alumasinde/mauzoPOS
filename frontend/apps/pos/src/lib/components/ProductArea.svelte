@@ -7,9 +7,15 @@
 
   let { currency = 'KSh', layout = null }: { currency?: string; layout?: POSLayout | null } = $props();
 
-  const gridStyle = $derived(
-    layout?.grid_columns ? `grid-template-columns: repeat(${layout.grid_columns}, 1fr);` : '',
-  );
+  // grid_columns is a density hint, not a literal count: on a wide fullscreen
+  // till 4 fixed columns would make each tile ~350px wide. Translate it to a
+  // minimum tile width and let auto-fill use the space — tiles stay roughly
+  // finger-sized on any display.
+  const gridStyle = $derived.by(() => {
+    const cols = layout?.grid_columns ?? 0;
+    const min = cols > 0 ? Math.max(96, Math.round(640 / cols)) : 150;
+    return `grid-template-columns: repeat(auto-fill, minmax(${min}px, 1fr));`;
+  });
 
   const bridge = desktop();
   let categories = $state<Category[]>([]);
@@ -143,6 +149,7 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
+    min-width: 0; /* let the grid column shrink so .tiles scrolls internally */
     background: var(--color-surface-muted);
   }
   .search {
@@ -180,6 +187,7 @@
     padding: 0 var(--space-3) var(--space-2);
     overflow-x: auto;
     flex-shrink: 0;
+    scrollbar-width: thin;
   }
   .tile {
     display: flex;
@@ -187,7 +195,9 @@
     align-items: center;
     justify-content: center;
     min-width: 108px;
+    max-width: 160px;
     height: 76px;
+    flex-shrink: 0;
     border: none;
     border-radius: var(--radius-md);
     background: var(--color-header);
@@ -217,6 +227,11 @@
   .tn {
     font-size: var(--text-sm);
     font-weight: 600;
+    max-width: 100%;
+    padding: 0 var(--space-1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .tc {
     position: absolute;
@@ -273,6 +288,13 @@
     font-size: var(--text-sm);
     text-align: center;
     line-height: 1.2;
+    /* Two lines max so long names can't stretch one tile taller than the rest. */
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.4em;
   }
   .pp {
     font-size: var(--text-sm);

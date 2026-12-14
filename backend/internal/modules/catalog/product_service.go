@@ -28,6 +28,7 @@ type Service struct {
 	repo    *ProductRepo
 	tax     *TaxonomyRepo
 	scale   barcode.ScaleConfig
+	scaleOf ScaleResolver // optional tenant override (pos.scale_barcode_prefix)
 	images  ImageStore
 	publics map[uint64]string // public-id cache for child rows (per service)
 	prices  PriceWatcher      // optional price-change hook
@@ -35,6 +36,23 @@ type Service struct {
 
 // WatchPrices registers the price-change hook (pricing module).
 func (s *Service) WatchPrices(w PriceWatcher) { s.prices = w }
+
+// ScaleResolver supplies the tenant's scale-label config (prefixes come from
+// the pos.scale_barcode_prefix setting; Embedded stays the DefaultScale kind).
+type ScaleResolver func(ctx context.Context, tenantID uint64) barcode.ScaleConfig
+
+// SetScaleResolver wires tenant-configured scale prefixes. Without one the
+// service uses DefaultScale (all of 20–29 reserved).
+func (s *Service) SetScaleResolver(r ScaleResolver) { s.scaleOf = r }
+
+func (s *Service) scaleFor(ctx context.Context, tenantID uint64) barcode.ScaleConfig {
+	if s.scaleOf != nil {
+		if cfg := s.scaleOf(ctx, tenantID); len(cfg.Prefixes) > 0 {
+			return cfg
+		}
+	}
+	return s.scale
+}
 
 // NewService builds a Service.
 func NewService(conn *sqlx.DB, repo *ProductRepo, tax *TaxonomyRepo, images ImageStore) *Service {
@@ -432,8 +450,8 @@ func (s *Service) buildBarcodes(ctx context.Context, tenantID, selfID uint64, re
 		if isGTIN(code) && !barcode.Valid(code) {
 			return nil, ErrBadBarcode
 		}
-		if barcode.IsScalePrefix(code, s.scale) {
-			return nil, ErrBadBarcode
+		if barcode.IsScalePrefix(code, s.scaleFor(ctx, tenantID)) {
+			return nil, ErrScaleBarcode
 		}
 		if seen[code] {
 			return nil, ErrBadBarcode

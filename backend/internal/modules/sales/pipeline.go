@@ -2,6 +2,7 @@ package sales
 
 import (
 	"context"
+	"errors"
 	"strconv"
 	"time"
 
@@ -221,8 +222,63 @@ func (s *Service) resolveCustomer(ctx context.Context, in CompleteInput) (*custo
 
 // validatePayments checks method rules, sums payments against the total and
 // computes change. Split payments are multiple rows summing to the total.
+// For an offline upload a credit sale over the customer's limit already
+// happened: it is accepted and the amount over the limit is returned
+// (creditOver) so the caller can flag it; online it is refused.
 func (s *Service) validatePayments(ctx context.Context, tenantID uint64, customer *customers.Customer,
+	total decimal.Decimal, in []PaymentInput, offline bool) (
+	out []SalePayment, change decimal.Decimal, creditOver *decimal.Decimal, err error) {
+	out, change, err = s.checkPayments(ctx, tenantID, customer, total, in)
+	if !errors.Is(err, ErrCreditExceeded) || !offline {
+		return out, change, nil, err
+	}
+	over, oerr := s.creditOverLimit(ctx, tenantID, customer, in)
+	if oerr != nil {
+		return nil, change, nil, oerr
+	}
+	// Re-run without the limit check to get the payment rows.
+	out, change, err = s.checkPaymentsNoLimit(ctx, tenantID, customer, total, in)
+	return out, change, &over, err
+}
+
+// checkPayments is validatePayments' strict path (credit limit enforced).
+func (s *Service) checkPayments(ctx context.Context, tenantID uint64, customer *customers.Customer,
 	total decimal.Decimal, in []PaymentInput) ([]SalePayment, decimal.Decimal, error) {
+	return s.paymentRows(ctx, tenantID, customer, total, in, true)
+}
+
+// checkPaymentsNoLimit validates payments without the credit-limit check.
+func (s *Service) checkPaymentsNoLimit(ctx context.Context, tenantID uint64, customer *customers.Customer,
+	total decimal.Decimal, in []PaymentInput) ([]SalePayment, decimal.Decimal, error) {
+	return s.paymentRows(ctx, tenantID, customer, total, in, false)
+}
+
+// creditOverLimit is how far the sale's credit payments take the customer
+// past their limit.
+func (s *Service) creditOverLimit(ctx context.Context, tenantID uint64, customer *customers.Customer,
+	in []PaymentInput) (decimal.Decimal, error) {
+	credit := decimal.Zero
+	for _, pi := range in {
+		if methods[pi.Method].RequiresCustomer {
+			if amt, err := decimal.NewFromString(pi.Amount); err == nil {
+				credit = credit.Add(amt)
+			}
+		}
+	}
+	if customer == nil || customer.CreditLimit == nil {
+		return decimal.Zero, nil
+	}
+	owed, err := s.customers.OutstandingCredit(ctx, tenantID, customer.ID)
+	if err != nil {
+		return decimal.Zero, err
+	}
+	return owed.Add(credit).Sub(*customer.CreditLimit), nil
+}
+
+// paymentRows validates method rules and sums; enforceLimit applies the
+// customer credit limit.
+func (s *Service) paymentRows(ctx context.Context, tenantID uint64, customer *customers.Customer,
+	total decimal.Decimal, in []PaymentInput, enforceLimit bool) ([]SalePayment, decimal.Decimal, error) {
 	out := make([]SalePayment, 0, len(in))
 	sum := decimal.Zero
 	change := decimal.Zero
@@ -278,7 +334,7 @@ func (s *Service) validatePayments(ctx context.Context, tenantID uint64, custome
 	if sum.GreaterThan(total) {
 		return nil, change, ErrOverpaid
 	}
-	if credit.Sign() > 0 && customer.CreditLimit != nil {
+	if enforceLimit && credit.Sign() > 0 && customer.CreditLimit != nil {
 		out5, err := s.customers.OutstandingCredit(ctx, tenantID, customer.ID)
 		if err != nil {
 			return nil, change, err

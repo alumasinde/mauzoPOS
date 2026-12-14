@@ -95,6 +95,23 @@ func (r *Repo) Touch(ctx context.Context, terminalID uint64) {
 
 // ---- sync bundle ------------------------------------------------------------
 
+// DBNow reads the database clock (the session runs in UTC), the clock that
+// stamps updated_at — so sync cursors compare like with like.
+func (r *Repo) DBNow(ctx context.Context) (time.Time, error) {
+	var t time.Time
+	err := r.conn.GetContext(ctx, &t, `SELECT CURRENT_TIMESTAMP(3)`)
+	return t.UTC(), err
+}
+
+// RemovedProducts returns products archived (no longer sellable) since t.
+func (r *Repo) RemovedProducts(ctx context.Context, tenantID uint64, since time.Time) ([]uint64, error) {
+	out := []uint64{}
+	err := r.conn.SelectContext(ctx, &out,
+		`SELECT id FROM products WHERE tenant_id = ? AND status <> 'active' AND updated_at > ?`,
+		tenantID, since)
+	return out, err
+}
+
 // Categories returns every category.
 func (r *Repo) Categories(ctx context.Context, tenantID uint64) ([]SyncCategory, error) {
 	var out []SyncCategory

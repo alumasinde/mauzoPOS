@@ -292,7 +292,7 @@ func TestSyncSignInAndHeld(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer func() { _ = ldb.Close() }()
-	if err := ldb.ApplySync(f.ctx, local); err != nil {
+	if _, err := ldb.ApplySync(f.ctx, local); err != nil {
 		t.Fatalf("bundle does not apply to the terminal DB: %v", err)
 	}
 	cashiers, err := ldb.Cashiers(f.ctx)

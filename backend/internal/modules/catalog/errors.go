@@ -9,6 +9,7 @@ var (
 	ErrBarcodeTaken  = httpx.NewError(409, "barcode_taken", "That barcode is already assigned to another product.")
 	ErrNameTaken     = httpx.NewError(409, "name_taken", "That name is already in use.")
 	ErrBadBarcode    = httpx.NewError(422, "invalid_barcode", "That barcode is not valid (check digit mismatch or reserved prefix).")
+	ErrScaleBarcode  = httpx.NewError(422, "scale_barcode", "This barcode starts with a prefix reserved for scale (weighed-item) labels on this till — use another prefix, the SKU, or a manufacturer barcode.")
 	ErrCategoryInUse = httpx.NewError(409, "category_in_use", "Remove sub-categories and products from the category first.")
 	ErrBadVariant    = httpx.NewError(422, "invalid_variant", "A variant is invalid for this product.")
 	ErrBadComposite  = httpx.NewError(422, "invalid_composite", "Composite products need at least one existing, non-composite component.")

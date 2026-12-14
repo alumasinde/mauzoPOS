@@ -27,6 +27,14 @@ export interface Status {
   pending_sales: number;
   /** Offline sales the server refused — need a supervisor. */
   failed_sales: number;
+  /** RFC3339 UTC of the oldest sale waiting to upload ('' when none). */
+  oldest_pending_at?: string;
+  /** RFC3339 UTC of the next upload retry ('' = next pass). */
+  next_attempt_at?: string;
+  last_upload_at?: string;
+  last_error?: string;
+  /** Sales kept for a business this till is no longer paired with. */
+  other_business?: number;
 }
 
 export interface Cashier {
@@ -79,6 +87,10 @@ export interface QuoteLine {
   variant_id: number;
   category_id: number;
   qty: string;
+  /** Embedded/authorized price — replaces the resolved price. */
+  price_override?: string;
+  /** Cashier's manual amount off the line. */
+  line_discount?: string;
 }
 
 export interface PricedLine extends QuoteLine {
@@ -109,6 +121,10 @@ export interface Held {
 export interface SyncResult {
   ok: boolean;
   at: string;
+  /** The whole catalog was replaced (first sync, or the mirror had drifted). */
+  full?: boolean;
+  /** Products archived since the last sync, removed from this till. */
+  removed?: number;
   products: number;
   categories: number;
   cashiers: number;

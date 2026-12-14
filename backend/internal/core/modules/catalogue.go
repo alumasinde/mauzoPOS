@@ -39,8 +39,11 @@ var coreModules = []Module{
 var operationsModules = []Module{
 	{Code: "terminals", Name: "POS terminals", Group: GroupOperations, Depends: []string{"branches"},
 		Description: "Windows POS terminals, registration and licensing.",
-		Nav:         []NavItem{{Key: "terminals", Label: "POS terminals", Path: "/terminals", Icon: "monitor", Section: SectionTeam, Permission: "terminals.terminal.view", Order: 4}},
-		Widgets:     []Widget{{Key: "terminal_status", Title: "Terminal status", Size: WidgetNarrow, Permission: "terminals.terminal.view", Order: 31}},
+		Nav: []NavItem{
+			{Key: "terminals", Label: "POS terminals", Path: "/terminals", Icon: "monitor", Section: SectionTeam, Permission: "terminals.terminal.view", Order: 4},
+			{Key: "sync", Label: "Offline sync", Path: "/sync", Icon: "refresh", Section: SectionTeam, Permission: "terminals.sync.view", Order: 5},
+		},
+		Widgets: []Widget{{Key: "terminal_status", Title: "Terminal status", Size: WidgetNarrow, Permission: "terminals.terminal.view", Order: 31}},
 	},
 	{Code: "catalog", Name: "Products & catalog", Group: GroupOperations,
 		Description: "Products, categories, brands, units and barcodes.",

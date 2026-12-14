@@ -11,21 +11,28 @@ import (
 // promotions, cashiers and tenant settings. The terminal stores it in local
 // SQLite so checkout keeps working offline.
 type SyncBundle struct {
-	ServerTime   time.Time         `json:"server_time"`
-	Cursor       time.Time         `json:"cursor"` // pass back as ?since= next sync
-	Categories   []SyncCategory    `json:"categories"`
-	Units        []SyncUnit        `json:"units"`
-	Products     []SyncProduct     `json:"products"`
-	Variants     []SyncVariant     `json:"variants"`
-	Barcodes     []SyncBarcode     `json:"barcodes"`
-	PriceLists   []SyncPriceList   `json:"price_lists"`
-	PriceItems   []SyncPriceItem   `json:"price_items"`
-	Promotions   []SyncPromotion   `json:"promotions"`
-	PromoTargets []SyncPromoTarget `json:"promotion_targets"`
-	Cashiers     []Cashier         `json:"cashiers"`
-	Customers    []SyncCustomer    `json:"customers"`
-	Settings     []SyncSetting     `json:"settings"`
-	Modules      []string          `json:"modules"`
+	ServerTime time.Time `json:"server_time"`
+	Cursor     time.Time `json:"cursor"` // pass back as ?since= next sync
+	// Full is true when the bundle is the whole catalog (no ?since=): the
+	// till replaces its product mirror instead of merging into it.
+	Full bool `json:"full"`
+	// RemovedProducts are products archived since the cursor. The till
+	// deletes them so it stops selling them (a delta of active rows alone
+	// can never tell it a product went away).
+	RemovedProducts []uint64          `json:"removed_products"`
+	Categories      []SyncCategory    `json:"categories"`
+	Units           []SyncUnit        `json:"units"`
+	Products        []SyncProduct     `json:"products"`
+	Variants        []SyncVariant     `json:"variants"`
+	Barcodes        []SyncBarcode     `json:"barcodes"`
+	PriceLists      []SyncPriceList   `json:"price_lists"`
+	PriceItems      []SyncPriceItem   `json:"price_items"`
+	Promotions      []SyncPromotion   `json:"promotions"`
+	PromoTargets    []SyncPromoTarget `json:"promotion_targets"`
+	Cashiers        []Cashier         `json:"cashiers"`
+	Customers       []SyncCustomer    `json:"customers"`
+	Settings        []SyncSetting     `json:"settings"`
+	Modules         []string          `json:"modules"`
 	// Receipt is the branch's print kit (layout, header, logo, policy) so
 	// the till prints identically online and offline.
 	Receipt *receiptfmt.Kit `json:"receipt,omitempty"`
@@ -46,19 +53,39 @@ type ModuleLister interface {
 	EnabledModules(ctx context.Context, tenantID uint64) ([]string, error)
 }
 
-// Sync assembles the bundle. since filters products incrementally; reference
-// data (categories, units, cashiers, pricing) is small and always full.
+// syncOverlap re-sends products changed shortly before the cursor. The
+// cursor is read before the queries run, but a product saved in a
+// transaction that commits after that read carries an updated_at older than
+// the cursor: without the overlap the till would never receive it. Products
+// are upserted on the till, so re-sending a few is harmless.
+const syncOverlap = 2 * time.Minute
+
+// Sync assembles the bundle. since filters products incrementally (with
+// syncOverlap) and reports products archived since then; reference data
+// (categories, units, cashiers, pricing) is small and always full.
 func (s *Service) Sync(ctx context.Context, d Device, since time.Time, modules ModuleLister) (SyncBundle, error) {
 	now := time.Now()
-	b := SyncBundle{ServerTime: now, Cursor: now}
-	var err error
+	// The cursor comes from the database clock — products.updated_at is
+	// written by it — so an API host whose clock drifts cannot skip changes.
+	cursor, err := s.repo.DBNow(ctx)
+	if err != nil {
+		return SyncBundle{}, err
+	}
+	b := SyncBundle{ServerTime: now, Cursor: cursor, Full: since.IsZero(), RemovedProducts: []uint64{}}
+	from := since
+	if !since.IsZero() {
+		from = since.Add(-syncOverlap)
+		if b.RemovedProducts, err = s.repo.RemovedProducts(ctx, d.TenantID, from); err != nil {
+			return b, err
+		}
+	}
 	if b.Categories, err = s.repo.Categories(ctx, d.TenantID); err != nil {
 		return b, err
 	}
 	if b.Units, err = s.repo.Units(ctx, d.TenantID); err != nil {
 		return b, err
 	}
-	if b.Products, err = s.repo.Products(ctx, d.TenantID, since); err != nil {
+	if b.Products, err = s.repo.Products(ctx, d.TenantID, from); err != nil {
 		return b, err
 	}
 	if b.Variants, err = s.repo.Variants(ctx, d.TenantID); err != nil {

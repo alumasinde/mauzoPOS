@@ -16,16 +16,21 @@ type QuoteLine struct {
 	VariantID  uint64 `json:"variant_id"`
 	CategoryID uint64 `json:"category_id"`
 	Qty        string `json:"qty"`
+	// PriceOverride replaces the resolved price (price-embedded scale label
+	// or an authorized override); Discount is the cashier's manual amount
+	// off the line. Both are optional and priced exactly as the server does.
+	PriceOverride string `json:"price_override,omitempty"`
+	LineDiscount  string `json:"line_discount,omitempty"`
 }
 
 // PricedLine is the resolved result for one row.
 type PricedLine struct {
 	QuoteLine
 	UnitPrice string `json:"unit_price"`
-	Discount  string `json:"discount"`
+	Discount  string `json:"discount"` // promotion + manual, capped at the line value
 	Total     string `json:"total"`
 	PromoName string `json:"promo_name,omitempty"`
-	Source    string `json:"source"` // base | price_list
+	Source    string `json:"source"` // base | price_list | override
 }
 
 // Quote is the priced cart.
@@ -37,10 +42,12 @@ type Quote struct {
 	Lines    []PricedLine `json:"lines"`
 }
 
-// QuoteCart prices cart lines offline: branch price-list tiers first (same
-// rule as the server — highest priority list, largest applicable min_qty),
-// then synced promotions via the shared pricecalc engine. VAT is computed
-// per-line from each product's rate on the discounted amount.
+// QuoteCart prices cart lines offline with the server's rules, so the total
+// the cashier collects is the total the server records: unit price = override,
+// else the branch price-list tier (highest priority list, largest applicable
+// min_qty), else the base price; then the synced promotions via the shared
+// pricecalc engine; then the manual line discount; each line capped at zero.
+// VAT is the inclusive component of each line total.
 func (d *DB) QuoteCart(ctx context.Context, lines []QuoteLine) (Quote, error) {
 	resolved := make([]pricecalc.Line, 0, len(lines))
 	out := Quote{Lines: make([]PricedLine, len(lines))}
@@ -51,8 +58,11 @@ func (d *DB) QuoteCart(ctx context.Context, lines []QuoteLine) (Quote, error) {
 		if err != nil || qty.Sign() <= 0 {
 			qty = decimal.NewFromInt(1)
 		}
-		price, src, err := d.resolve(ctx, l.ProductID, l.VariantID, qty)
-		if err != nil {
+		var price decimal.Decimal
+		src := "override"
+		if ov, oerr := decimal.NewFromString(l.PriceOverride); l.PriceOverride != "" && oerr == nil && !ov.IsNegative() {
+			price = ov
+		} else if price, src, err = d.resolve(ctx, l.ProductID, l.VariantID, qty); err != nil {
 			return out, err
 		}
 		prices[i] = price
@@ -69,39 +79,42 @@ func (d *DB) QuoteCart(ctx context.Context, lines []QuoteLine) (Quote, error) {
 		return out, err
 	}
 	totals := pricecalc.Apply(resolved, promos, time.Now())
-
-	sub := decimal.Zero
-	vat := decimal.Zero
 	byLine := map[int]pricecalc.LineDiscount{}
 	for _, ld := range totals.Lines {
 		byLine[ld.LineIndex] = ld
 	}
+
+	sub, disc, vat, total := decimal.Zero, decimal.Zero, decimal.Zero, decimal.Zero
 	for i, l := range lines {
-		qty := resolved[i].Qty
-		eff := prices[i]
-		disc := decimal.Zero
+		gross := resolved[i].Qty.Mul(prices[i])
+		lineDisc := decimal.Zero
 		if ld, ok := byLine[i]; ok {
-			disc = ld.Amount
-			eff = ld.UnitPrice
+			lineDisc = ld.Amount
 			out.Lines[i].PromoName = ld.Name
 		}
-		lineTotal := qty.Mul(eff)
-		sub = sub.Add(qty.Mul(prices[i]))
+		if manual, merr := decimal.NewFromString(l.LineDiscount); l.LineDiscount != "" && merr == nil && manual.IsPositive() {
+			lineDisc = lineDisc.Add(manual)
+		}
+		if lineDisc.GreaterThan(gross) {
+			lineDisc = gross // promo + manual can never make a line negative
+		}
+		lineTotal := gross.Sub(lineDisc).Round(2)
 		rate, err := d.vatRate(ctx, l.ProductID)
 		if err != nil {
 			return out, err
 		}
-		if rate != nil {
-			vat = vat.Add(lineTotal.Mul(*rate).Div(decimal.NewFromInt(100).Add(*rate)))
+		if rate != nil && rate.Sign() > 0 {
+			vat = vat.Add(lineTotal.Mul(*rate).Div(decimal.NewFromInt(100).Add(*rate)).Round(2))
 		}
+		sub, disc, total = sub.Add(gross), disc.Add(lineDisc), total.Add(lineTotal)
 		out.Lines[i].UnitPrice = prices[i].StringFixed(2)
-		out.Lines[i].Discount = disc.StringFixed(2)
+		out.Lines[i].Discount = lineDisc.StringFixed(2)
 		out.Lines[i].Total = lineTotal.StringFixed(2)
 	}
 	out.Subtotal = sub.StringFixed(2)
-	out.Discount = totals.Discount.StringFixed(2)
+	out.Discount = disc.StringFixed(2)
 	out.Vat = vat.StringFixed(2)
-	out.Total = totals.Total.StringFixed(2)
+	out.Total = total.StringFixed(2)
 	return out, nil
 }
 

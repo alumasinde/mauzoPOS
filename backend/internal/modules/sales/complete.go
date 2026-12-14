@@ -59,7 +59,15 @@ type CompleteInput struct {
 	// Offline marks a sale the till completed without the server. Its M-Pesa
 	// codes are verified on upload; one that cannot be matched is recorded
 	// as unverified instead of rejecting a sale that already happened.
+	// Disagreements are recorded as sync conflicts (see offline.go).
 	Offline bool
+	// TillLines is how the till priced each line (offline uploads only):
+	// used when the server's current prices no longer match what the
+	// customer paid.
+	TillLines []TillLine
+	// Conflicts raised by the caller before Complete (e.g. a supervisor PIN
+	// verified only on the till). Recorded with the sale, offline only.
+	Conflicts []Conflict
 }
 
 // line is a resolved line mid-pipeline.
@@ -120,6 +128,12 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 		return SaleDetail{}, false, err
 	}
 
+	var conflicts []Conflict
+	if in.Offline {
+		conflicts = append(conflicts, in.Conflicts...)
+		conflicts = append(conflicts, archivedConflicts(lines)...)
+	}
+
 	customer, err := s.resolveCustomer(ctx, in)
 	if err != nil {
 		return SaleDetail{}, false, err
@@ -128,9 +142,43 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 	if customer != nil {
 		customerID = &customer.ID
 	}
-	payments, change, err := s.validatePayments(ctx, in.TenantID, customer, total, in.Payments)
+	payments, change, creditOver, err := s.validatePayments(ctx, in.TenantID, customer, total, in.Payments, in.Offline)
+	if in.Offline && (errors.Is(err, ErrUnderpaid) || errors.Is(err, ErrOverpaid)) {
+		// The server's prices differ from what the customer paid offline:
+		// record the sale at the till's prices and flag it for review.
+		serverTotal := total
+		serverUnits := make([]decimal.Decimal, len(lines))
+		for i := range lines {
+			serverUnits[i] = lines[i].unit
+		}
+		if applyTillPricing(in.TillLines, lines) {
+			subtotal, discount, tax, total, err = finalizeLines(in.OrderDiscount, lines, authz, in.SupervisorID != nil)
+			if err != nil {
+				return SaleDetail{}, false, err
+			}
+			payments, change, creditOver, err = s.validatePayments(ctx, in.TenantID, customer, total, in.Payments, in.Offline)
+			if err == nil {
+				conflicts = append(conflicts, Conflict{
+					Kind: ConflictPriceMismatch,
+					Summary: "Sold offline for KSh " + total.StringFixed(2) +
+						"; current prices total KSh " + serverTotal.StringFixed(2),
+					Details: map[string]any{
+						"server_total": serverTotal.StringFixed(2), "till_total": total.StringFixed(2),
+						"lines": priceDiffs(serverUnits, lines),
+					},
+				})
+			}
+		}
+	}
 	if err != nil {
 		return SaleDetail{}, false, err
+	}
+	if creditOver != nil {
+		conflicts = append(conflicts, Conflict{
+			Kind:    ConflictCreditLimit,
+			Summary: "Credit sale offline took the customer KSh " + creditOver.StringFixed(2) + " over their limit",
+			Details: map[string]any{"over_by": creditOver.StringFixed(2), "customer": customer.Name},
+		})
 	}
 
 	sale := Sale{
@@ -145,7 +193,7 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 	}
 	s.stampShift(ctx, in, &sale)
 
-	if err := s.insertSale(ctx, in, &sale, lines, payments); err != nil {
+	if err := s.insertSale(ctx, in, &sale, lines, payments, &conflicts); err != nil {
 		if errors.Is(err, ErrDuplicateSale) && in.IdempotencyKey != "" {
 			// Concurrent retry won the insert — return its sale.
 			dup, derr := s.repo.ByIdempotencyKey(ctx, in.TenantID, in.IdempotencyKey)
@@ -157,6 +205,7 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 		return SaleDetail{}, false, err
 	}
 	d, err := s.detail(ctx, sale)
+	d.Conflicts = conflicts
 	return d, false, err
 }
 
@@ -175,7 +224,8 @@ func (s *Service) cashierAuthz(ctx context.Context, in CompleteInput) (*CashierA
 
 // insertSale is the transactional half of Complete.
 func (s *Service) insertSale(ctx context.Context, in CompleteInput, sale *Sale,
-	lines []line, payments []SalePayment) error {
+	lines []line, payments []SalePayment, conflicts *[]Conflict) error {
+	pre := len(*conflicts)
 	return db.WithTx(ctx, s.conn, func(tx *sqlx.Tx) error {
 		no, err := s.repo.NextCounter(ctx, tx, sale.TenantID, counterReceipt)
 		if err != nil {
@@ -225,6 +275,19 @@ func (s *Service) insertSale(ctx context.Context, in CompleteInput, sale *Sale,
 		if len(stockItems) > 0 {
 			if err := s.stock.PostStockInTx(ctx, tx, sale.TenantID, in.ActorID, sale.BranchID,
 				"sale", "sale", sale.PublicID, "", "", stockItems, -1); err != nil {
+				return err
+			}
+		}
+		if in.Offline {
+			// A retried transaction must not double the in-tx conflicts.
+			*conflicts = (*conflicts)[:pre]
+			*conflicts = append(*conflicts, mpesaConflicts(payments)...)
+			over, err := s.oversoldConflicts(ctx, tx, sale.TenantID, sale.BranchID, lines)
+			if err != nil {
+				return err
+			}
+			*conflicts = append(*conflicts, over...)
+			if err := s.recordConflicts(ctx, tx, in, sale.ID, *conflicts); err != nil {
 				return err
 			}
 		}

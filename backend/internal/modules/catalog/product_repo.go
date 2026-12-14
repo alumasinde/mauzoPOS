@@ -340,7 +340,10 @@ func (r *ProductRepo) ExportRows(ctx context.Context, tenantID uint64) ([]Export
 		`SELECT p.sku, p.name, p.kind, p.sell_by, p.price, p.cost, p.vat_rate, p.deposit,
 				p.track_stock, p.status, c.name AS category, b.name AS brand, u.code AS unit,
 				(SELECT GROUP_CONCAT(bc.barcode ORDER BY bc.id SEPARATOR '|')
-				 FROM product_barcodes bc WHERE bc.product_id = p.id) AS barcodes
+				 FROM product_barcodes bc WHERE bc.product_id = p.id) AS barcodes,
+				(SELECT GROUP_CONCAT(CONCAT(cp.sku, ':', c.qty + 0) ORDER BY c.id SEPARATOR '|')
+				 FROM product_components c JOIN products cp ON cp.id = c.component_id
+				 WHERE c.product_id = p.id) AS components
 		 FROM products p
 		 LEFT JOIN categories c ON c.id = p.category_id
 		 LEFT JOIN brands b ON b.id = p.brand_id
@@ -366,4 +369,5 @@ type ExportRow struct {
 	Brand      *string `db:"brand"`
 	Unit       *string `db:"unit"`
 	Barcodes   *string `db:"barcodes"`
+	Components *string `db:"components"`
 }
