@@ -14,6 +14,7 @@ import (
 	"mauzo/internal/core/identity"
 	"mauzo/internal/core/security"
 	"mauzo/pkg/barcode"
+	"mauzo/pkg/taxcalc"
 )
 
 // PriceWatcher records a price change (the pricing module plugs in for
@@ -32,7 +33,15 @@ type Service struct {
 	images  ImageStore
 	publics map[uint64]string // public-id cache for child rows (per service)
 	prices  PriceWatcher      // optional price-change hook
+	rateOf  RateResolver      // optional: VAT rate in force for a tax type
 }
+
+// RateResolver returns the VAT rate in force today for a KRA tax type.
+type RateResolver func(ctx context.Context, code string) (decimal.Decimal, error)
+
+// SetTaxRates wires the tax engine, so a product given a tax type is priced
+// at the rate in force (not the statutory default) from the moment it saves.
+func (s *Service) SetTaxRates(r RateResolver) { s.rateOf = r }
 
 // WatchPrices registers the price-change hook (pricing module).
 func (s *Service) WatchPrices(w PriceWatcher) { s.prices = w }
@@ -173,6 +182,7 @@ func (s *Service) Update(ctx context.Context, tenantID uint64, publicID string, 
 	p.TenantID = tenantID
 	p.PublicID = existing.PublicID
 	p.Status = existing.Status
+	keepTaxFields(&p, existing, req)
 	err = db.WithTx(ctx, s.db, func(tx *sqlx.Tx) error {
 		if err := s.repo.Update(ctx, tx, &p); err != nil {
 			return err
@@ -335,6 +345,12 @@ func (s *Service) buildScalars(ctx context.Context, tenantID uint64, req Product
 	}
 	if p.VatRate, err = optDec(req.VatRate); err != nil {
 		fields["vat_rate"] = "must be a number"
+	}
+	applyTaxFields(&p, req, fields)
+	if p.TaxCode != nil && taxcalc.Charges(*p.TaxCode) && s.rateOf != nil {
+		if r, rerr := s.rateOf(ctx, *p.TaxCode); rerr == nil {
+			p.VatRate = &r
+		}
 	}
 	if p.Deposit, err = optDec(req.Deposit); err != nil {
 		fields["deposit"] = "must be a number"

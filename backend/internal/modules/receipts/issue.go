@@ -54,6 +54,7 @@ func (s *Service) Issue(ctx context.Context, sd sales.SaleDetail, in IssueInput)
 		return Receipt{}, err
 	}
 	fillSale(&doc, sd)
+	doc.Fiscal = s.fiscalFor(ctx, tenantID, sd.Sale.BranchID, sd.Sale.ID)
 	out := receiptfmt.Render(res.tpl, doc)
 	content, err := json.Marshal(out)
 	if err != nil {
@@ -166,6 +167,9 @@ func (s *Service) receipt(ctx context.Context, iss Issued, saleStatus string) (R
 	if err := json.Unmarshal(iss.Content, &out); err != nil {
 		return Receipt{}, err
 	}
+	if receiptfmt.IsFiscalPending(out) { // KRA signed after the receipt was printed
+		out = receiptfmt.FillFiscal(out, s.fiscalFor(ctx, iss.TenantID, iss.BranchID, iss.SaleID))
+	}
 	if iss.CopyNo > 0 {
 		out = receiptfmt.Mark(out, receiptfmt.ReprintBanner(iss.CopyNo))
 	}
@@ -275,6 +279,7 @@ func (s *Service) InvoiceDoc(ctx context.Context, sd sales.SaleDetail) (receiptf
 		return receiptfmt.Doc{}, err
 	}
 	fillSale(&doc, sd)
+	doc.Fiscal = s.fiscalFor(ctx, sd.Sale.TenantID, sd.Sale.BranchID, sd.Sale.ID)
 	doc.Taxes = receiptfmt.TaxBreakdown(doc.Items, doc.Sale.PricesIncludeVAT)
 	return doc, nil
 }

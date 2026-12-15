@@ -3,6 +3,7 @@ package bindings
 import (
 	"encoding/json"
 	"errors"
+	"regexp"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ type PayLine struct {
 	Qty           string `json:"qty"`
 	PriceOverride string `json:"price_override,omitempty"`
 	Discount      string `json:"discount,omitempty"`
+	ScaleCode     string `json:"scale_code,omitempty"`
 }
 
 // PayMethod is one tendered payment in the request.
@@ -50,6 +52,10 @@ type salePayload struct {
 	// TillLines is how the till priced each line, so an offline sale is
 	// recorded at the price the customer paid even if prices changed since.
 	TillLines []TillLine `json:"till_lines,omitempty"`
+	// BuyerPIN / BuyerName put a business customer's KRA PIN on the eTIMS
+	// invoice (so they can claim the input VAT).
+	BuyerPIN  string `json:"buyer_pin,omitempty"`
+	BuyerName string `json:"buyer_name,omitempty"`
 }
 
 // TillLine is the till's pricing of one line (see sales.TillLine).
@@ -88,7 +94,7 @@ type saleResponse struct {
 // buildPayload converts the local cart into the server request. Public ids
 // are resolved from the local mirror — never trusted from the UI.
 func (a *App) buildPayload(cartJSON string, payments []PayMethod,
-	orderDiscount, customerID, grant, note string) ([]byte, string, error) {
+	orderDiscount, customerID, grant, note string, buyer Buyer) ([]byte, string, error) {
 	var lines []CartLine
 	if err := json.Unmarshal([]byte(cartJSON), &lines); err != nil {
 		return nil, "", errors.New("bad cart")
@@ -113,6 +119,7 @@ func (a *App) buildPayload(cartJSON string, payments []PayMethod,
 		SoldAt: time.Now().UTC().Format(time.RFC3339), Payments: payments,
 		OrderDiscount: orderDiscount, DiscountNote: note,
 		SupervisorID: a.grantSupervisor(grant),
+		BuyerPIN:     buyer.PIN, BuyerName: buyer.Name,
 	}
 	if !strings.HasPrefix(grant, offlineGrantPrefix) {
 		pl.SupervisorGrant = grant // a till-minted grant means nothing to the server
@@ -124,6 +131,9 @@ func (a *App) buildPayload(cartJSON string, payments []PayMethod,
 		}
 		line := PayLine{ProductID: pub, VariantID: refs.Variants[l.VariantID],
 			Qty: l.Qty, PriceOverride: l.PriceOverride, Discount: l.Discount}
+		if l.PriceOverride != "" {
+			line.ScaleCode = l.ScaleCode
+		}
 		pl.Lines = append(pl.Lines, line)
 	}
 	raw, err := json.Marshal(pl)
@@ -133,7 +143,11 @@ func (a *App) buildPayload(cartJSON string, payments []PayMethod,
 // Pay completes a sale: online it posts straight to the API (server recomputes
 // pricing, decrements stock, writes the audit row in one transaction);
 // offline it queues the same payload in pending_sales for the sync pipeline.
-func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note string) (PayResult, error) {
+//
+// buyerPIN / buyerName (optional) print a business customer's KRA PIN on the
+// eTIMS invoice.
+func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note,
+	buyerPIN, buyerName string) (PayResult, error) {
 	if a.db == nil {
 		return PayResult{}, errors.New("local database not ready")
 	}
@@ -141,7 +155,11 @@ func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note
 	if err := json.Unmarshal([]byte(paymentsJSON), &payments); err != nil || len(payments) == 0 {
 		return PayResult{}, errors.New("at least one payment is required")
 	}
-	payload, key, err := a.buildPayload(cartJSON, payments, orderDiscount, customerID, grant, note)
+	buyer, err := NormalizeBuyer(buyerPIN, buyerName)
+	if err != nil {
+		return PayResult{}, err
+	}
+	payload, key, err := a.buildPayload(cartJSON, payments, orderDiscount, customerID, grant, note, buyer)
 	if err != nil {
 		return PayResult{}, err
 	}
@@ -160,12 +178,17 @@ func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note
 		return res, nil
 	}
 	if !errors.Is(err, ErrOffline) {
-		return PayResult{}, err // validation errors surface to the cashier
+		return PayResult{}, supervisorError(err) // validation errors surface to the cashier
 	}
 	// Offline: queue the payload, flagged offline and carrying the till's
 	// own pricing; the idempotency key makes replay safe.
 	var lines []CartLine
 	_ = json.Unmarshal([]byte(cartJSON), &lines)
+	// The server will judge this sale by the same limits later; a sale it is
+	// bound to refuse is stopped now, while the supervisor is still here.
+	if err := a.checkLimits(lines, grant); err != nil {
+		return PayResult{}, err
+	}
 	queued, err := a.markOffline(payload, lines)
 	if err != nil {
 		return PayResult{}, err
@@ -270,4 +293,29 @@ func (a *App) PaymentMethods() []string {
 		}
 	}
 	return out
+}
+
+// Buyer is the customer named on the eTIMS invoice.
+type Buyer struct {
+	PIN  string
+	Name string
+}
+
+var kraPIN = regexp.MustCompile(`^[AP][0-9]{9}[A-Z]$`)
+
+// NormalizeBuyer checks a buyer KRA PIN at the till, so a typo is fixed
+// while the customer is still at the counter (the server checks it again).
+func NormalizeBuyer(pin, name string) (Buyer, error) {
+	pin = strings.ToUpper(strings.TrimSpace(pin))
+	name = strings.TrimSpace(name)
+	if pin == "" {
+		return Buyer{}, nil
+	}
+	if !kraPIN.MatchString(pin) {
+		return Buyer{}, errors.New("the buyer's KRA PIN looks wrong — it is 11 characters, e.g. P051234567X")
+	}
+	if r := []rune(name); len(r) > 60 {
+		name = string(r[:60])
+	}
+	return Buyer{PIN: pin, Name: name}, nil
 }

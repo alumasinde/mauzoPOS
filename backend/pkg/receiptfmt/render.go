@@ -353,27 +353,87 @@ func (r *renderer) taxSummary() {
 	}
 }
 
+// FiscalPendingText marks a receipt printed before KRA signed the invoice.
+// FillFiscal swaps it for the stamp once the signature arrives.
+const FiscalPendingText = "eTIMS: awaiting KRA signature"
+
 func (r *renderer) fiscal() {
-	f := r.d.Fiscal
+	r.out = append(r.out, fiscalLines(r.d.Fiscal, r.w)...)
+}
+
+// fiscalLines is the KRA SCU block (TIS spec layout).
+func fiscalLines(f *Fiscal, w int) []Line {
 	if f == nil {
-		return
+		return nil
+	}
+	txt := func(s string, bold bool) Line { return Line{Kind: LineText, Text: s, Bold: bold} }
+	if f.Pending {
+		return []Line{txt(center(FiscalPendingText, w), true)}
+	}
+	out := []Line{txt(center("SCU INFORMATION", w), true)}
+	date, clock := f.SignedAt, ""
+	if i := strings.IndexByte(f.SignedAt, ' '); i > 0 {
+		date, clock = f.SignedAt[:i], f.SignedAt[i+1:]
 	}
 	rows := [][2]string{
-		{"CU Serial", f.CUSerial}, {"CU Invoice No", f.InvoiceNo},
-		{"Internal data", f.Internal}, {"Signature", f.Signature}, {"Signed", f.SignedAt},
+		{"Date", date}, {"Time", clock}, {"SCU ID", f.CUSerial}, {"CU Invoice No", f.InvoiceNo},
+		{"Receipt No", f.Counter},
 	}
-	r.text(center("eTIMS", r.w), true, "")
 	for _, kv := range rows {
 		if kv[1] == "" {
 			continue
 		}
-		for _, ln := range pair(kv[0], kv[1], r.w) {
-			r.text(ln, false, "")
+		for _, ln := range pair(kv[0], kv[1], w) {
+			out = append(out, txt(ln, false))
 		}
 	}
-	if f.QRData != "" {
-		r.out = append(r.out, Line{Kind: LineQR, Data: f.QRData, QR: 5, Align: "center"})
+	for _, kv := range [][2]string{{"Internal Data:", f.Internal}, {"Receipt Signature:", f.Signature}} {
+		if kv[1] == "" {
+			continue
+		}
+		out = append(out, txt(center(kv[0], w), false), txt(center(kv[1], w), false))
 	}
+	if f.QRData != "" {
+		out = append(out, Line{Kind: LineQR, Data: f.QRData, QR: 5, Align: "center"})
+	}
+	return out
+}
+
+// IsFiscalPending reports whether o was printed before KRA signed it.
+func IsFiscalPending(o Output) bool {
+	for _, l := range o.Lines {
+		if l.Kind == LineText && strings.TrimSpace(l.Text) == FiscalPendingText {
+			return true
+		}
+	}
+	return false
+}
+
+// FillFiscal replaces the pending marker of o with the signed stamp. o is
+// returned unchanged when it has no marker or f is not signed.
+func FillFiscal(o Output, f *Fiscal) Output {
+	if f == nil || f.Pending {
+		return o
+	}
+	w := o.Width
+	if w <= 0 {
+		w = 48
+	}
+	lines := make([]Line, 0, len(o.Lines)+12)
+	done := false
+	for _, l := range o.Lines {
+		if !done && l.Kind == LineText && strings.TrimSpace(l.Text) == FiscalPendingText {
+			lines = append(lines, fiscalLines(f, w)...)
+			done = true
+			continue
+		}
+		lines = append(lines, l)
+	}
+	if !done {
+		return o
+	}
+	o.Lines = lines
+	return o
 }
 
 // TaxBreakdown groups VAT by rate. Taxable is the net amount: line total

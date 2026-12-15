@@ -22,12 +22,13 @@ func (c *CartLine) UnmarshalJSON(data []byte) error {
 		PriceOverride json.RawMessage `json:"price_override"`
 		Discount      json.RawMessage `json:"discount"`
 		LineDiscount  json.RawMessage `json:"line_discount"`
+		ScaleCode     string          `json:"scale_code"`
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
 	}
 	*c = CartLine{ProductID: raw.ProductID, VariantID: raw.VariantID, CategoryID: raw.CategoryID,
-		Name: raw.Name, SKU: raw.SKU, Unit: raw.Unit}
+		Name: raw.Name, SKU: raw.SKU, Unit: raw.Unit, ScaleCode: strings.TrimSpace(raw.ScaleCode)}
 	var err error
 	if c.Qty, err = numText(raw.Qty); err != nil {
 		return err

@@ -140,7 +140,7 @@
   }
 
   async function openDetail(s: Supplier) {
-    detail = s;
+    detail = rows.find((r) => r.id === s.id) ?? s;
     detailBusy = true;
     try {
       const [inv, pay] = await Promise.all([
@@ -173,12 +173,12 @@
         invoice_no: invForm.invoice_no,
         invoice_date: invForm.invoice_date,
         due_date: invForm.due_date || undefined,
-        amount: invForm.amount,
+        amount: String(invForm.amount),
         note: invForm.note,
       });
       toast.success('Invoice recorded');
-      await openDetail(detail);
       await load();
+      if (detail) await openDetail(detail);
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'Could not record the invoice');
       detailBusy = false;
@@ -193,12 +193,12 @@
         supplier_id: detail.id,
         invoice_id: payForm.invoice_id || undefined,
         method: payForm.method,
-        amount: payForm.amount,
+        amount: String(payForm.amount),
         reference: payForm.reference,
       });
       toast.success('Payment recorded');
-      await openDetail(detail);
       await load();
+      if (detail) await openDetail(detail);
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'Could not record the payment');
       detailBusy = false;
@@ -210,8 +210,8 @@
     try {
       await purchasingApi.voidInvoice(inv.id);
       toast.success(`Invoice ${inv.invoice_no} voided`);
-      if (detail) await openDetail(detail);
       await load();
+      if (detail) await openDetail(detail);
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'Could not void the invoice');
       detailBusy = false;

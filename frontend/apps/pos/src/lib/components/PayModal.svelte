@@ -1,8 +1,12 @@
 <script lang="ts">
+  import { errMsg, supervisorReason } from '../errors';
+  import { access, APPROVE } from '../access.svelte';
   // Payment drawer from the right, over the product grid, so the cart stays in
   // view: amount due (big), method cards, the method's panel, Complete.
-  // Cash is one tap on the note given; M-Pesa opens on the payments that just
-  // reached this till. Keys: F1–F4 method, Enter complete, Esc back.
+  // Cash is one tap on the note given and the sale completes; M-Pesa opens on
+  // the payments that just reached this till. A refusal a supervisor can
+  // clear asks for the PIN and pays again. Keys: F1–F4 method, Enter
+  // complete, Esc back.
   import { Icon } from '@mauzo/ui';
   import { onMount, untrack } from 'svelte';
   import { cart } from '../cart.svelte';
@@ -23,11 +27,14 @@
   let {
     currency = 'KSh',
     method = 'cash',
+    exact = false,
     onclose,
     onpaid,
   }: {
     currency?: string;
     method?: string;
+    /** Take the exact amount in cash and complete straight away (F9). */
+    exact?: boolean;
     onclose: () => void;
     onpaid: (r: PayResult) => void;
   } = $props();
@@ -54,30 +61,51 @@
       active = 'mpesa';
     }
     cart.mpesaRef = '';
+    if (untrack(() => exact) && !t && tender.remaining > 0) {
+      active = 'cash';
+      tender.take('cash', tender.remaining);
+      void complete();
+    }
   });
 
   async function complete() {
     if (!bridge || busy || !tender.settled || needsCustomer) return;
     busy = true;
     error = '';
-    try {
-      const result = await bridge.Pay(
-        JSON.stringify(tender.payload()),
-        cart.payload(),
-        '0',
-        cart.customerID,
-        cart.grant,
-        '',
-      );
-      for (const l of tender.lines)
-        if (l.method === 'mpesa' && l.reference) mpesafeed.dropByTrans(l.reference);
-      // The drawer closes; the change and receipt show in the empty cart.
-      onpaid(result);
-    } catch (e) {
-      error = e instanceof Error ? e.message : 'Payment failed';
-    } finally {
-      busy = false;
+    // At most one supervisor round per press: approve, then pay again.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const result = await bridge.Pay(
+          JSON.stringify(tender.payload()),
+          cart.payload(),
+          '0',
+          cart.customerID,
+          cart.grant,
+          '',
+          cart.buyerPIN,
+          cart.buyerName,
+        );
+        for (const l of tender.lines)
+          if (l.method === 'mpesa' && l.reference) mpesafeed.dropByTrans(l.reference);
+        busy = false;
+        // The drawer closes; the change and receipt show in the empty cart.
+        onpaid(result);
+        return;
+      } catch (e) {
+        const reason = supervisorReason(e);
+        if (!reason || attempt > 0) {
+          error = reason || errMsg(e, 'Payment failed');
+          break;
+        }
+        const grant = await access.approve({ perm: APPROVE.sale, reason, title: 'Approve this sale' });
+        if (grant === null) {
+          error = reason;
+          break;
+        }
+        cart.grant = grant;
+      }
     }
+    busy = false;
   }
 
   function close() {
@@ -87,6 +115,7 @@
   // Capture phase so the checkout's own shortcuts (Esc = cancel sale) never
   // fire underneath this screen.
   function onkey(e: KeyboardEvent) {
+    if (access.pending) return; // the supervisor PIN pad has the keyboard
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
     const fkeys: Record<string, number> = { F1: 0, F2: 1, F3: 2, F4: 3 };
     if (e.key in fkeys) {
@@ -129,7 +158,7 @@
         <MethodTabs {methods} bind:active />
         <div class="panel">
           {#if active === 'cash'}
-            <CashPanel bind:this={cash} {tender} {currency} />
+            <CashPanel bind:this={cash} {tender} {currency} onsettle={() => void complete()} />
           {:else if active === 'mpesa'}
             <MpesaPanel {tender} {currency} {online} />
           {:else}

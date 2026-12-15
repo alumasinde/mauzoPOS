@@ -79,7 +79,7 @@ func pipe(prefix string, r io.Reader) {
 }
 
 func start(s spec, color string) (*proc, error) {
-	c := exec.Command(s.cmd, s.args...) //nolint:gosec // developer tool: fixed commands
+	c := exec.CommandContext(context.Background(), s.cmd, s.args...) //nolint:gosec // developer tool: fixed commands; stopped by stopAll
 	c.Dir = s.dir
 	c.Env = append(os.Environ(), s.env...)
 	c.Stdin = nil

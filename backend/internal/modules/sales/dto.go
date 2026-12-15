@@ -12,6 +12,8 @@ type SaleResponse struct {
 	Terminal   string     `json:"terminal"`
 	Cashier    string     `json:"cashier"`
 	Customer   string     `json:"customer"`
+	BuyerPIN   string     `json:"buyer_pin,omitempty"`
+	BuyerName  string     `json:"buyer_name,omitempty"`
 	Subtotal   string     `json:"subtotal"`
 	Discount   string     `json:"discount"`
 	Tax        string     `json:"tax"`
@@ -32,6 +34,8 @@ type ItemResponse struct {
 	UnitPrice     string `json:"unit_price"`
 	Discount      string `json:"discount"`
 	Tax           string `json:"tax"`
+	TaxCode       string `json:"tax_code,omitempty"`
+	TaxRate       string `json:"tax_rate,omitempty"`
 	Total         string `json:"total"`
 	ReturnedQty   string `json:"returned_qty"`
 	PriceOverride bool   `json:"price_override"`
@@ -74,7 +78,7 @@ func ToResponse(s Sale) SaleResponse {
 	return SaleResponse{
 		ID: s.PublicID, ReceiptNo: s.ReceiptNo, Status: s.Status, Source: s.Source,
 		Branch: s.BranchName, Terminal: s.TerminalName, Cashier: s.CashierName,
-		Customer: s.CustomerName,
+		Customer: s.CustomerName, BuyerPIN: s.BuyerPIN, BuyerName: s.BuyerName,
 		Subtotal: s.Subtotal.String(), Discount: s.Discount.String(), Tax: s.Tax.String(),
 		Total: s.Total.String(), Paid: s.Paid.String(), ChangeDue: s.ChangeDue.String(),
 		SoldAt: s.SoldAt, VoidedAt: s.VoidedAt, VoidReason: s.VoidReason,
@@ -85,13 +89,20 @@ func ToResponse(s Sale) SaleResponse {
 func ToDetail(d SaleDetail) DetailResponse {
 	out := DetailResponse{SaleResponse: ToResponse(d.Sale)}
 	for _, it := range d.Items {
-		out.Items = append(out.Items, ItemResponse{
+		ir := ItemResponse{
 			LineNo: it.LineNo, Name: it.Name, SKU: it.SKU, Qty: it.Qty.String(),
 			UnitPrice: it.UnitPrice.String(), Discount: it.Discount.String(),
 			Tax: it.Tax.String(), Total: it.Total.String(),
 			ReturnedQty: it.ReturnedQty.String(), PriceOverride: it.PriceOverride,
 			Promotion: it.Promotion,
-		})
+		}
+		if it.TaxCode != nil {
+			ir.TaxCode = *it.TaxCode
+		}
+		if it.TaxRate != nil {
+			ir.TaxRate = it.TaxRate.String()
+		}
+		out.Items = append(out.Items, ir)
 	}
 	for _, p := range d.Payments {
 		pr := PaymentResponse{Method: p.Method, Amount: p.Amount.String(),

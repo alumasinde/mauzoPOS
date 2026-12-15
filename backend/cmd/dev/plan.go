@@ -70,7 +70,7 @@ func plan(p paths, o options) ([]spec, error) {
 func goBuild(p paths, name string) (string, error) {
 	out := filepath.Join(p.backend, "bin", name+exeSuffix)
 	say("building %s", name)
-	c := exec.Command("go", "build", "-o", out, "./cmd/"+name) //nolint:gosec // fixed command
+	c := exec.CommandContext(context.Background(), "go", "build", "-o", out, "./cmd/"+name) //nolint:gosec // fixed command
 	c.Dir, c.Stdout, c.Stderr = p.backend, os.Stdout, os.Stderr
 	if err := c.Run(); err != nil {
 		return "", fmt.Errorf("go build %s failed", name)
@@ -127,7 +127,7 @@ func pnpmCmd() string {
 // portOwner finds the PID and image name listening on a TCP port.
 func portOwner(port int) (int, string) {
 	if exeSuffix == ".exe" {
-		out, err := exec.Command("netstat", "-ano", "-p", "TCP").Output()
+		out, err := exec.CommandContext(context.Background(), "netstat", "-ano", "-p", "TCP").Output()
 		if err != nil {
 			return 0, ""
 		}
@@ -140,7 +140,7 @@ func portOwner(port int) (int, string) {
 		}
 		return 0, ""
 	}
-	out, err := exec.Command("lsof", "-nP", "-iTCP:"+strconv.Itoa(port), "-sTCP:LISTEN", "-Fpc").Output()
+	out, err := exec.CommandContext(context.Background(), "lsof", "-nP", "-iTCP:"+strconv.Itoa(port), "-sTCP:LISTEN", "-Fpc").Output() //nolint:gosec // fixed command, numeric port
 	if err != nil {
 		return 0, ""
 	}
@@ -157,7 +157,7 @@ func portOwner(port int) (int, string) {
 }
 
 func windowsImage(pid int) string {
-	out, err := exec.Command("tasklist", "/FI", "PID eq "+strconv.Itoa(pid), "/FO", "CSV", "/NH").Output() //nolint:gosec // fixed command
+	out, err := exec.CommandContext(context.Background(), "tasklist", "/FI", "PID eq "+strconv.Itoa(pid), "/FO", "CSV", "/NH").Output() //nolint:gosec // fixed command
 	if err != nil {
 		return ""
 	}
@@ -174,7 +174,7 @@ func killPID(pid int) error {
 		return errors.New("no process id")
 	}
 	if exeSuffix == ".exe" {
-		return exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(pid)).Run() //nolint:gosec // fixed command
+		return exec.CommandContext(context.Background(), "taskkill", "/T", "/F", "/PID", strconv.Itoa(pid)).Run() //nolint:gosec // fixed command
 	}
 	proc, err := os.FindProcess(pid)
 	if err != nil {

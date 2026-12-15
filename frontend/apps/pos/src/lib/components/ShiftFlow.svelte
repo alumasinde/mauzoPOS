@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   // Shift flow inside the checkout overlay: open (float), cash in/out,
   // blind-count close and the X/Z report view. Owns the report state so
   // Modals.svelte stays slim.
@@ -28,7 +29,7 @@
       loadXReport()
         .then((r) => (report = r))
         .catch((e) => {
-          toast.error(e instanceof Error ? e.message : 'No report');
+          toast.error(errMsg(e, 'No report'));
           onclose();
         });
     }

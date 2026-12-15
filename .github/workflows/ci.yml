@@ -61,3 +61,26 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm --filter web --filter platform build
+
+  # The production images must keep building (Dockerfile, nginx config).
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build api, worker, migrate and web images
+        run: |
+          for target in api worker migrate web; do
+            docker buildx build -f deploy/Dockerfile --target "$target" \
+              --build-arg VERSION=ci-${{ github.sha }} -t "mauzo-$target:ci" --load .
+          done
+      - name: nginx configuration is valid
+        run: |
+          mkdir -p /tmp/certs
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=ci" \
+            -keyout /tmp/certs/privkey.pem -out /tmp/certs/fullchain.pem
+          docker run --rm --add-host api:127.0.0.1 -v /tmp/certs:/etc/nginx/certs:ro \
+            -e WEB_DOMAIN=app.test -e PLATFORM_DOMAIN=admin.test -e API_DOMAIN=api.test \
+            mauzo-web:ci sh -c '/docker-entrypoint.d/20-envsubst-on-templates.sh && nginx -t'
+      - name: Backup scripts are valid shell
+        run: bash -n deploy/backup/*.sh deploy/*.sh

@@ -153,15 +153,18 @@ export const reportsApi = {
   branches: (f: ReportFilters) => api.get<BranchRow[]>('/api/v1/t/reports/branches', { query: qs(f) }),
 };
 
-function exportQuery(name: string, f: ReportFilters, format: 'csv' | 'xlsx'): string {
+function exportQuery(name: string, f: ReportFilters, format: ExportFormat): string {
   const p = new URLSearchParams();
   for (const [k, v] of Object.entries(qs(f))) p.set(k, String(v));
   p.set('format', format);
   return `/api/v1/t/reports/export/${name}?${p.toString()}`;
 }
 
+/** Export file formats the API renders. */
+export type ExportFormat = 'csv' | 'xlsx' | 'pdf';
+
 /** Downloads a report export with the bearer token (window.open cannot send it). */
-export async function downloadExport(name: string, f: ReportFilters, format: 'csv' | 'xlsx'): Promise<void> {
+export async function downloadExport(name: string, f: ReportFilters, format: ExportFormat): Promise<void> {
   const res = await fetch(exportQuery(name, f, format), {
     headers: {
       Authorization: `Bearer ${auth.token ?? ''}`,

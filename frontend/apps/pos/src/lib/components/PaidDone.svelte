@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   // Shown in the empty cart right after a sale: the change to hand over (big),
   // the receipt number, and what happened to the receipt (printed, saved as
   // PDF, or a button to print it). It goes away when the next item is scanned.
@@ -39,7 +40,7 @@
       file = (await bridge.PrintLast()) ?? '';
       printed = true;
     } catch (e) {
-      printError = e instanceof Error ? e.message : 'Printing failed';
+      printError = errMsg(e, 'Printing failed');
     } finally {
       busy = false;
     }
@@ -49,7 +50,7 @@
     try {
       await bridge?.OpenReceiptFile(file);
     } catch (e) {
-      printError = e instanceof Error ? e.message : 'Could not open the receipt';
+      printError = errMsg(e, 'Could not open the receipt');
     }
   }
 

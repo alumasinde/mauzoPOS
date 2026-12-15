@@ -49,6 +49,8 @@ type Sale struct {
 	CashierID    *uint64         `db:"cashier_id"`
 	ShiftID      *uint64         `db:"shift_id"`
 	CustomerID   *uint64         `db:"customer_id"`
+	BuyerPIN     string          `db:"buyer_pin"`
+	BuyerName    string          `db:"buyer_name"`
 	PublicID     string          `db:"public_id"`
 	ReceiptNo    uint64          `db:"receipt_no"`
 	Status       string          `db:"status"`
@@ -90,6 +92,7 @@ type SaleItem struct {
 	UnitPrice     decimal.Decimal  `db:"unit_price"`
 	Discount      decimal.Decimal  `db:"discount"`
 	TaxRate       *decimal.Decimal `db:"tax_rate"`
+	TaxCode       *string          `db:"tax_code"` // KRA tax type A–E charged on the line
 	Tax           decimal.Decimal  `db:"tax"`
 	Total         decimal.Decimal  `db:"total"`
 	ReturnedQty   decimal.Decimal  `db:"returned_qty"`

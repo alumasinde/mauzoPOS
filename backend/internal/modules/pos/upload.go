@@ -98,6 +98,7 @@ func (s *Service) RecordSale(ctx context.Context, d Device, req SaleRequest) (sa
 		ActorID: cashierID, ActorType: "user", SupervisorID: supervisorID,
 		DiscountNote: req.DiscountNote, Offline: req.Offline,
 		TillLines: req.TillLines, Conflicts: conflicts,
+		BuyerPIN: req.BuyerPIN, BuyerName: req.BuyerName,
 	})
 }
 
@@ -178,6 +179,7 @@ func (s *Service) uploadOne(ctx context.Context, d Device, raw json.RawMessage) 
 	ack.SaleID, ack.ReceiptNo = detail.Sale.PublicID, detail.Sale.ReceiptNo
 	ack.Conflicts = conflictKinds(detail.Conflicts)
 	s.resolveDeadLetter(ctx, d, req.IdempotencyKey, detail.Sale.ID)
+	s.fiscalize(ctx, d, detail.Sale.ID, 0) // queued; the worker sends uploads in order
 	if !deduped {
 		var cashierID uint64
 		if detail.Sale.CashierID != nil {
@@ -278,6 +280,8 @@ type SyncReport struct {
 	LastUploadAt    string `json:"last_upload_at"`
 	LastError       string `json:"last_error"`
 	Version         string `json:"version"`
+	// Channel is the till's update channel (stable | beta).
+	Channel string `json:"channel,omitempty"`
 }
 
 // Heartbeat handles POST /pos/heartbeat — the device-auth middleware already
@@ -287,13 +291,17 @@ type SyncReport struct {
 func (h *Handler) Heartbeat(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
 	raw, err := io.ReadAll(io.LimitReader(r.Body, 16<<10))
+	out := map[string]any{"server_time": time.Now().UTC().Format(time.RFC3339)}
 	if err == nil && len(strings.TrimSpace(string(raw))) > 0 {
 		var rep SyncReport
 		if json.Unmarshal(raw, &rep) == nil {
 			if err := h.svc.repo.ReportSync(r.Context(), d.TerminalID, rep); err != nil {
 				slog.Default().Warn("pos: store sync report", "terminal", d.TerminalID, "err", err)
 			}
+			if up := h.svc.updateFor(r.Context(), rep.Version, rep.Channel); up != nil {
+				out["update"] = up
+			}
 		}
 	}
-	httpx.OK(w, map[string]any{"server_time": time.Now().UTC().Format(time.RFC3339)})
+	httpx.OK(w, out)
 }

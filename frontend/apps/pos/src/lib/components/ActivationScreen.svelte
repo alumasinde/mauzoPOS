@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   import { desktop, type ActivateResult } from '../desktop';
 
   let { onactivated }: { onactivated: (r: ActivateResult) => void } = $props();
@@ -33,7 +34,7 @@
       const r = await bridge.Activate({ api_url: apiUrl, code, device_name: deviceName });
       onactivated(r);
     } catch (e) {
-      error = e instanceof Error ? e.message : 'Activation failed';
+      error = errMsg(e, 'Activation failed');
     } finally {
       busy = false;
     }

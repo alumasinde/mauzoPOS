@@ -60,7 +60,7 @@ func (a *App) pullBundle(since string) (localdb.Bundle, localdb.ApplyResult, err
 	if since != "" {
 		path += "?since=" + urlQuery(since)
 	}
-	if err := a.request("GET", path, nil, &b); err != nil {
+	if err := a.requestLong("GET", path, nil, &b); err != nil {
 		return b, localdb.ApplyResult{}, err
 	}
 	// An older server that does not send "full" still means a full bundle
@@ -87,11 +87,13 @@ type Status struct {
 	// OtherBusiness counts sales kept for a business this till is no longer
 	// paired with (never uploaded elsewhere).
 	OtherBusiness int `json:"other_business"`
+	// Update is a newer till build (nil = up to date).
+	Update *Update `json:"update"`
 }
 
 // Status returns connectivity + sync state for the header.
 func (a *App) Status() Status {
-	st := Status{Printer: "not_configured"}
+	st := Status{Printer: "not_configured", Update: a.AvailableUpdate()}
 	if a.db == nil {
 		return st
 	}

@@ -168,4 +168,40 @@ type PlatformOverview struct {
 	ActiveTenants30d int             `json:"active_tenants_30d"`
 	SalesTotal30d    decimal.Decimal `json:"sales_total_30d"`
 	TopTenants       []TenantSales   `json:"top_tenants"`
+	Sync             SyncTotals      `json:"sync"`
+	Etims            EtimsTotals     `json:"etims"`
+}
+
+// SyncTotals is offline-sync health across every till (platform).
+type SyncTotals struct {
+	PendingSales     int `db:"pending_sales" json:"pending_sales"`
+	FailedSales      int `db:"failed_sales" json:"failed_sales"`
+	TillsWithBacklog int `db:"tills_backlog" json:"tills_with_backlog"`
+	OpenConflicts    int `db:"-" json:"open_conflicts"`
+	OpenDeadLetters  int `db:"-" json:"open_dead_letters"`
+}
+
+// EtimsTotals is KRA eTIMS health across tenants (platform).
+type EtimsTotals struct {
+	DevicesLive  int `db:"devices_live" json:"devices_live"`
+	DevicesError int `db:"devices_error" json:"devices_error"`
+	Pending      int `db:"pending" json:"pending"`
+	Rejected     int `db:"rejected" json:"rejected"`
+	Review       int `db:"review" json:"review"`
+}
+
+// TillHealth is one till that needs attention (platform sync view).
+type TillHealth struct {
+	Tenant          string     `db:"tenant" json:"tenant"`
+	Slug            string     `db:"slug" json:"slug"`
+	Branch          string     `db:"branch" json:"branch"`
+	Terminal        string     `db:"terminal" json:"terminal"`
+	AppVersion      *string    `db:"app_version" json:"app_version"`
+	LastSeenAt      *time.Time `db:"last_seen_at" json:"last_seen_at"`
+	Pending         int        `db:"sync_pending" json:"pending"`
+	Failed          int        `db:"sync_failed" json:"failed"`
+	OldestPendingAt *time.Time `db:"sync_oldest_pending_at" json:"oldest_pending_at"`
+	LastError       string     `db:"sync_last_error" json:"last_error"`
+	OpenConflicts   int        `db:"open_conflicts" json:"open_conflicts"`
+	OpenDeadLetters int        `db:"open_dead_letters" json:"open_dead_letters"`
 }

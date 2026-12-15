@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   // X/Z shift report — totals grid + optional print. X for an open shift,
   // Z after close (includes the blind count and variance).
   import { Icon } from '@mauzo/ui';
@@ -28,7 +29,7 @@
     try {
       await printShiftReport(report);
     } catch (e) {
-      printErr = e instanceof Error ? e.message : 'Print failed';
+      printErr = errMsg(e, 'Print failed');
     } finally {
       printing = false;
     }

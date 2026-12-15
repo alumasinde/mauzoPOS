@@ -106,14 +106,17 @@ type TaxLine struct {
 	Tax     string `json:"tax"`
 }
 
-// Fiscal is the KRA eTIMS stamp (Phase 10). Nil until the sale is signed.
+// Fiscal is the KRA eTIMS stamp (Phase 10). Nil when the branch does not
+// use eTIMS; Pending while KRA has not signed the invoice yet.
 type Fiscal struct {
-	InvoiceNo string `json:"invoice_no,omitempty"`
-	CUSerial  string `json:"cu_serial,omitempty"`
+	InvoiceNo string `json:"invoice_no,omitempty"` // CU invoice no: CU id / receipt no
+	CUSerial  string `json:"cu_serial,omitempty"`  // CU (SCU) id
+	Counter   string `json:"counter,omitempty"`    // "a/b NS"
 	Signature string `json:"signature,omitempty"`
 	Internal  string `json:"internal_data,omitempty"`
 	QRData    string `json:"qr_data,omitempty"`
-	SignedAt  string `json:"signed_at,omitempty"`
+	SignedAt  string `json:"signed_at,omitempty"` // "02/01/2006 15:04:05"
+	Pending   bool   `json:"pending,omitempty"`
 }
 
 // Flags mark the copy. The renderer prints them as banners the template
@@ -208,6 +211,7 @@ func (d Doc) vars() map[string]string {
 		v["fiscal.internal_data"] = d.Fiscal.Internal
 		v["fiscal.qr_data"] = d.Fiscal.QRData
 		v["fiscal.signed_at"] = d.Fiscal.SignedAt
+		v["fiscal.counter"] = d.Fiscal.Counter
 	}
 	for k, val := range d.Extra {
 		v["extra."+k] = val
@@ -218,16 +222,17 @@ func (d Doc) vars() map[string]string {
 // flags are boolean conditions usable in a block's "if".
 func (d Doc) flags() map[string]bool {
 	f := map[string]bool{
-		"has.customer": d.Sale.Customer != "",
-		"has.discount": dec(d.Sale.Discount).IsPositive(),
-		"has.tax":      dec(d.Sale.Tax).IsPositive(),
-		"has.change":   dec(d.Sale.Change).IsPositive(),
-		"has.fiscal":   d.Fiscal != nil,
-		"has.logo":     d.Flags.HasLogo,
-		"is.reprint":   d.Flags.Reprint,
-		"is.offline":   d.Flags.Offline,
-		"is.voided":    d.Flags.Voided,
-		"is.vat":       d.Business.VATRegistered,
+		"has.customer":      d.Sale.Customer != "",
+		"has.discount":      dec(d.Sale.Discount).IsPositive(),
+		"has.tax":           dec(d.Sale.Tax).IsPositive(),
+		"has.change":        dec(d.Sale.Change).IsPositive(),
+		"has.fiscal":        d.Fiscal != nil,
+		"is.fiscal_pending": d.Fiscal != nil && d.Fiscal.Pending,
+		"has.logo":          d.Flags.HasLogo,
+		"is.reprint":        d.Flags.Reprint,
+		"is.offline":        d.Flags.Offline,
+		"is.voided":         d.Flags.Voided,
+		"is.vat":            d.Business.VATRegistered,
 	}
 	for _, p := range d.Payments {
 		f["has."+p.Method] = true

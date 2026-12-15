@@ -81,7 +81,7 @@ func queueOffline(t *testing.T, app *App, n int) {
 	url := app.settings.APIBaseURL
 	app.settings.APIBaseURL = "http://127.0.0.1:1"
 	for i := 0; i < n; i++ {
-		if res, err := app.Pay(cashPay, cart, "", "", "", ""); err != nil || !res.Offline {
+		if res, err := app.Pay(cashPay, cart, "", "", "", "", "", ""); err != nil || !res.Offline {
 			t.Fatalf("queue: %+v %v", res, err)
 		}
 	}
@@ -264,7 +264,7 @@ func TestOfflineSupervisorAndHeartbeatReport(t *testing.T) {
 	srv := newFakeServer(t)
 	app, _ := newPrintApp(t, "http://127.0.0.1:1", false)
 	app.rememberGrant(offlineGrantPrefix+"abc", "sup-1")
-	if _, err := app.Pay(cashPay, cart, "", "", offlineGrantPrefix+"abc", "manager ok"); err != nil {
+	if _, err := app.Pay(cashPay, cart, "", "", offlineGrantPrefix+"abc", "manager ok", "", ""); err != nil {
 		t.Fatal(err)
 	}
 	app.settings.APIBaseURL = srv.URL
@@ -322,5 +322,30 @@ func TestBackoffBounds(t *testing.T) {
 	}
 	if d := localdb.Backoff(50); d > 18*time.Minute || d < 12*time.Minute {
 		t.Fatalf("cap %s", d)
+	}
+}
+
+// A buyer KRA PIN is checked at the till and travels with the sale (also
+// through the offline outbox) so the eTIMS invoice names the buyer.
+func TestBuyerPINCheckedAndCarried(t *testing.T) {
+	srv := newFakeServer(t)
+	app, _ := newPrintApp(t, srv.URL, false)
+	if _, err := app.Pay(cashPay, cart, "", "", "", "", "P05123", "Acme"); err == nil {
+		t.Fatal("a malformed PIN was accepted")
+	}
+	url := app.settings.APIBaseURL
+	app.settings.APIBaseURL = "http://127.0.0.1:1"
+	if res, err := app.Pay(cashPay, cart, "", "", "", "", " p051234567x ", "Acme Ltd"); err != nil || !res.Offline {
+		t.Fatalf("pay: %+v %v", res, err)
+	}
+	app.settings.APIBaseURL = url
+	srv.ackFor = func(s map[string]any) map[string]any {
+		return map[string]any{"key": s["idempotency_key"], "status": "accepted", "sale_id": "S1", "receipt_no": 1}
+	}
+	if n, err := app.SyncPending(); err != nil || n != 1 {
+		t.Fatalf("upload %d %v", n, err)
+	}
+	if b := srv.bodies[0]; b["buyer_pin"] != "P051234567X" || b["buyer_name"] != "Acme Ltd" {
+		t.Fatalf("buyer not carried: %v %v", b["buyer_pin"], b["buyer_name"])
 	}
 }

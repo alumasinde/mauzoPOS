@@ -68,7 +68,7 @@ var RoleTemplates = []RoleTemplate{
 			"terminals.sync.*",
 			"catalog.*", "pricing.*", "promotions.*", "inventory.*", "purchasing.*",
 			"sales.*", "customers.*", "payments.*", "shifts.*", "reports.*",
-			"mpesa.transaction.*", "pos.*",
+			"mpesa.transaction.*", "pos.*", "tax.rate.view", "etims.invoice.view", "etims.invoice.retry",
 		},
 	},
 	{
@@ -88,6 +88,7 @@ var RoleTemplates = []RoleTemplate{
 			"dashboard.view", "catalog.*", "inventory.stock.view", "inventory.adjustment.create",
 			"inventory.transfer.*", "inventory.stocktake.manage", "inventory.wastage.create",
 			"purchasing.*", "pricing.price.view", "pricing.cost.view", "reports.inventory.view",
+			"tax.rate.view",
 		},
 	},
 	{

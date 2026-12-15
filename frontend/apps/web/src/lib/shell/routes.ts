@@ -34,6 +34,8 @@ export const ROUTES = [
   '/branches',
   '/shifts',
   '/mpesa',
+  '/tax',
+  '/etims',
   '/purchasing/suppliers',
   '/purchasing/orders',
   '/purchasing/receiving',

@@ -35,6 +35,17 @@ export interface Status {
   last_error?: string;
   /** Sales kept for a business this till is no longer paired with. */
   other_business?: number;
+  /** A newer till build the platform published (null = up to date). */
+  update?: AppUpdate | null;
+}
+
+export interface AppUpdate {
+  version: string;
+  download_url: string;
+  sha256: string;
+  notes: string;
+  /** This till's version is no longer supported. */
+  required: boolean;
 }
 
 export interface Cashier {
@@ -49,6 +60,8 @@ export interface Session {
   role_name: string;
   permissions: string[];
   since: string;
+  /** Manual discount ceiling in percent of a line (null = no limit). */
+  max_discount_percent?: string | null;
 }
 
 export interface Product {
@@ -80,6 +93,8 @@ export interface ScannedItem {
   qty: string;
   price_override: string;
   unknown: boolean;
+  /** Price-embedded scale label the price came from ('' otherwise). */
+  scale_code: string;
 }
 
 export interface QuoteLine {
@@ -254,6 +269,8 @@ interface DesktopApp {
   CurrentSession(): Promise<Session | null>;
   Authorize(permission: string, pin: string): Promise<AuthorizeResult>;
   Can(permission: string): Promise<boolean>;
+  /** Why this cart needs a supervisor with the current cashier ('' = it doesn't). */
+  SupervisorReason(cartJSON: string): Promise<string>;
   Categories(): Promise<Category[]>;
   Grid(categoryID: number): Promise<Product[]>;
   SearchProducts(q: string): Promise<Product[]>;
@@ -271,6 +288,9 @@ interface DesktopApp {
     customerID: string,
     grant: string,
     note: string,
+    /** Business buyer's KRA PIN / name for the eTIMS invoice ('' = none). */
+    buyerPIN: string,
+    buyerName: string,
   ): Promise<PayResult>;
   SyncPending(): Promise<number>;
   PendingSales(): Promise<number>;
@@ -298,6 +318,8 @@ interface DesktopApp {
   RetryFailedSale(id: string): Promise<number>;
   /** Exits the app — the frameless kiosk build has no window chrome. */
   Quit(): Promise<void>;
+  /** Opens the newer build's installer download in the browser. */
+  OpenUpdate(): Promise<void>;
   ShiftStatus(): Promise<{ shift: Shift | null }>;
   ShiftOpen(floatAmount: string): Promise<Shift>;
   ShiftCash(direction: string, amount: string, reason: string): Promise<unknown>;

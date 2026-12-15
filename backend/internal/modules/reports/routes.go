@@ -21,4 +21,5 @@ func TenantRoutes(r chi.Router, h *Handler) {
 // PlatformRoutes mounts the platform analytics endpoint.
 func PlatformRoutes(r chi.Router, h *Handler) {
 	r.With(mw.Can(PermPlatformAnalytics)).Get("/analytics/overview", h.Analytics)
+	r.With(mw.Can(PermPlatformAnalytics)).Get("/analytics/sync", h.SyncTills)
 }

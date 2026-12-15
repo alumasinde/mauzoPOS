@@ -17,6 +17,9 @@ type Cashier struct {
 	RoleName    string   `db:"role_name" json:"role_name"`
 	PINHash     string   `db:"pin_hash" json:"-"`
 	Permissions []string `db:"-" json:"permissions"`
+	// MaxDiscount is the role's manual-discount ceiling in percent of a
+	// line's value (nil = no limit) — the server enforces the same rule.
+	MaxDiscount *string `db:"-" json:"max_discount_percent,omitempty"`
 }
 
 // Cashiers lists synced sign-in candidates.
@@ -40,29 +43,55 @@ func (d *DB) Cashiers(ctx context.Context) ([]Cashier, error) {
 	return out, nil
 }
 
+// cashierRow is one synced cashier as stored.
+type cashierRow struct {
+	ID          string  `db:"id"`
+	Name        string  `db:"name"`
+	Role        string  `db:"role_name"`
+	Hash        string  `db:"pin_hash"`
+	Perms       string  `db:"permissions"`
+	MaxDiscount *string `db:"max_discount"`
+}
+
+func (r cashierRow) cashier() Cashier {
+	c := Cashier{ID: r.ID, Name: r.Name, RoleName: r.Role, MaxDiscount: r.MaxDiscount}
+	_ = json.Unmarshal([]byte(r.Perms), &c.Permissions)
+	if c.MaxDiscount != nil && *c.MaxDiscount == "" {
+		c.MaxDiscount = nil
+	}
+	return c
+}
+
+func (d *DB) cashierRow(ctx context.Context, cashierID string) (cashierRow, error) {
+	var row cashierRow
+	err := d.GetContext(ctx, &row,
+		`SELECT id, name, role_name, pin_hash, permissions, max_discount FROM cashiers WHERE id = ?`, cashierID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return row, ErrNotFound
+	}
+	return row, err
+}
+
+// CashierByID loads a synced cashier without checking a PIN (the server
+// already verified it on an online sign-in).
+func (d *DB) CashierByID(ctx context.Context, cashierID string) (Cashier, error) {
+	row, err := d.cashierRow(ctx, cashierID)
+	if err != nil {
+		return Cashier{}, err
+	}
+	return row.cashier(), nil
+}
+
 // VerifyPIN checks a PIN against the synced argon2 hash — offline sign-in.
 func (d *DB) VerifyPIN(ctx context.Context, cashierID, pin string) (Cashier, error) {
-	var row struct {
-		ID    string `db:"id"`
-		Name  string `db:"name"`
-		Role  string `db:"role_name"`
-		Hash  string `db:"pin_hash"`
-		Perms string `db:"permissions"`
-	}
-	err := d.GetContext(ctx, &row,
-		`SELECT id, name, role_name, pin_hash, permissions FROM cashiers WHERE id = ?`, cashierID)
-	if errors.Is(err, sql.ErrNoRows) {
-		return Cashier{}, ErrNotFound
-	}
+	row, err := d.cashierRow(ctx, cashierID)
 	if err != nil {
 		return Cashier{}, err
 	}
 	if err := security.VerifyPassword(pin, row.Hash); err != nil {
 		return Cashier{}, errors.New("bad_pin")
 	}
-	c := Cashier{ID: row.ID, Name: row.Name, RoleName: row.Role}
-	_ = json.Unmarshal([]byte(row.Perms), &c.Permissions)
-	return c, nil
+	return row.cashier(), nil
 }
 
 // AuthorizePIN finds any cashier holding perm whose PIN matches — the offline

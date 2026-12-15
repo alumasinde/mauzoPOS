@@ -1,0 +1,20 @@
+# Keep the build context small and free of secrets.
+.git
+.github
+.claude
+**/node_modules
+**/.svelte-kit
+**/build
+**/dist
+backend/bin
+backend/desktop/build
+backend/uploads
+backend/storage
+**/.env
+**/.env.*
+!**/.env.example
+deploy/.env*
+deploy/backups
+*.db
+*.sqlite
+*.exe

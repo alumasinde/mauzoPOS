@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Icon } from '@mauzo/ui';
+  import { desktop } from '../desktop';
   import { formatDate, formatTime } from '@mauzo/utils';
   import type { Status, TerminalInfo, Session } from '../desktop';
   import { mpesafeed } from '../mpesafeed.svelte';
@@ -25,6 +26,13 @@
     onsettings: () => void;
     onlock: () => void;
   } = $props();
+
+  const update = $derived(status?.update ?? null);
+  function openUpdate() {
+    void desktop()
+      ?.OpenUpdate()
+      .catch(() => {});
+  }
 </script>
 
 <header class="topbar">
@@ -68,6 +76,18 @@
     </button>
   </div>
   <div class="right">
+    {#if update}
+      <button
+        class="update"
+        class:required={update.required}
+        onclick={openUpdate}
+        title={`${update.notes ? update.notes + ' — ' : ''}Download the installer, then close the till and run it.` +
+          (update.sha256 ? ` SHA-256 ${update.sha256}` : '')}
+      >
+        <Icon name="download" size={15} />
+        {update.required ? 'Update required' : 'Update'} v{update.version}
+      </button>
+    {/if}
     <span class="clock"><Icon name="clock" size={15} /> {formatDate(now)} {formatTime(now)}</span>
     <button class="icon" onclick={onsettings} title="Terminal settings"><Icon name="cog" size={20} /></button>
     <button class="icon" onclick={onlock} title="Lock (switch cashier)">
@@ -77,6 +97,24 @@
 </header>
 
 <style>
+  .update {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 35%);
+    background: rgb(255 255 255 / 12%);
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .update.required {
+    background: var(--color-danger, #c0392b);
+    border-color: transparent;
+  }
   .topbar {
     display: flex;
     align-items: center;

@@ -30,6 +30,10 @@ type SaleRequest struct {
 	SupervisorID string `json:"supervisor_id,omitempty"`
 	// TillLines is how the till priced each line (offline uploads).
 	TillLines []sales.TillLine `json:"till_lines,omitempty"`
+	// BuyerPIN / BuyerName put the customer's KRA PIN on the eTIMS invoice
+	// (business customers claiming input VAT).
+	BuyerPIN  string `json:"buyer_pin,omitempty"`
+	BuyerName string `json:"buyer_name,omitempty"`
 }
 
 // Sale handles POST /pos/sales. Idempotent on idempotency_key — a retried
@@ -52,6 +56,11 @@ func (h *Handler) Sale(w http.ResponseWriter, r *http.Request) {
 		cashierID = *detail.Sale.CashierID
 	}
 	h.svc.resolveDeadLetter(r.Context(), d, req.IdempotencyKey, detail.Sale.ID)
+	wait := checkoutFiscalWait
+	if req.Offline {
+		wait = 0
+	}
+	h.svc.fiscalize(r.Context(), d, detail.Sale.ID, wait)
 	httpx.OK(w, map[string]any{
 		"sale":         sales.ToDetail(detail),
 		"receipt_no":   detail.Sale.ReceiptNo,

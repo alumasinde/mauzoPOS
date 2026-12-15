@@ -21,6 +21,10 @@ export function posKeydown(e: KeyboardEvent, act: (action: string) => void): voi
       e.preventDefault();
       act('discount');
       break;
+    case 'F9':
+      e.preventDefault();
+      act('exact');
+      break;
     case 'F10':
       e.preventDefault();
       act('pay');

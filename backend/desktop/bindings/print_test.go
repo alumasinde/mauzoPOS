@@ -76,7 +76,7 @@ const cashPay = `[{"method":"cash","amount":"360.00","tendered":"500.00"}]`
 // opening the drawer for cash.
 func TestOfflineSalePrintsProvisionalReceipt(t *testing.T) {
 	app, out := newPrintApp(t, "http://127.0.0.1:1", true)
-	res, err := app.Pay(cashPay, cart, "", "", "", "")
+	res, err := app.Pay(cashPay, cart, "", "", "", "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -121,7 +121,7 @@ func TestOnlineSalePrintsServerSnapshot(t *testing.T) {
 	defer srv.Close()
 
 	app, out := newPrintApp(t, srv.URL, false)
-	res, err := app.Pay(cashPay, cart, "", "", "", "")
+	res, err := app.Pay(cashPay, cart, "", "", "", "", "", "")
 	if err != nil {
 		t.Fatal(err)
 	}

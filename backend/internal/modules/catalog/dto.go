@@ -81,23 +81,30 @@ type ComponentRequest struct {
 // ProductRequest creates or replaces a product. Variants/barcodes/components
 // are fully replaced on update.
 type ProductRequest struct {
-	SKU         string             `json:"sku"`
-	Name        string             `json:"name"`
-	Description string             `json:"description"`
-	Kind        string             `json:"kind"`
-	CategoryID  *string            `json:"category_id"` // public id
-	BrandID     *string            `json:"brand_id"`    // public id
-	UnitCode    string             `json:"unit_code"`
-	SellBy      string             `json:"sell_by"`
-	Price       string             `json:"price"`
-	Cost        string             `json:"cost"`
-	VatRate     string             `json:"vat_rate"`
-	Deposit     string             `json:"deposit"`
-	TrackStock  *bool              `json:"track_stock"`
-	Attributes  map[string]string  `json:"attributes"`
-	Variants    []VariantRequest   `json:"variants"`
-	Barcodes    []BarcodeRequest   `json:"barcodes"`
-	Components  []ComponentRequest `json:"components"`
+	SKU         string  `json:"sku"`
+	Name        string  `json:"name"`
+	Description string  `json:"description"`
+	Kind        string  `json:"kind"`
+	CategoryID  *string `json:"category_id"` // public id
+	BrandID     *string `json:"brand_id"`    // public id
+	UnitCode    string  `json:"unit_code"`
+	SellBy      string  `json:"sell_by"`
+	Price       string  `json:"price"`
+	Cost        string  `json:"cost"`
+	VatRate     string  `json:"vat_rate"`
+	// Tax and eTIMS fields: nil keeps the stored value (older clients and
+	// imports without these columns), "" clears it.
+	TaxCode        *string            `json:"tax_code"`
+	EtimsItemClass *string            `json:"etims_item_class"`
+	EtimsPkgUnit   *string            `json:"etims_pkg_unit"`
+	EtimsQtyUnit   *string            `json:"etims_qty_unit"`
+	OriginCountry  *string            `json:"origin_country"`
+	Deposit        string             `json:"deposit"`
+	TrackStock     *bool              `json:"track_stock"`
+	Attributes     map[string]string  `json:"attributes"`
+	Variants       []VariantRequest   `json:"variants"`
+	Barcodes       []BarcodeRequest   `json:"barcodes"`
+	Components     []ComponentRequest `json:"components"`
 }
 
 // VariantResponse is the API shape of a variant.
@@ -133,21 +140,27 @@ type ImageResponse struct {
 
 // ProductResponse is a product in list context (no child rows).
 type ProductResponse struct {
-	ID         string            `json:"id"`
-	SKU        string            `json:"sku"`
-	Name       string            `json:"name"`
-	Kind       string            `json:"kind"`
-	CategoryID *string           `json:"category_id"`
-	BrandID    *string           `json:"brand_id"`
-	UnitCode   *string           `json:"unit_code"`
-	SellBy     string            `json:"sell_by"`
-	Price      string            `json:"price"`
-	Cost       *string           `json:"cost"`
-	VatRate    *string           `json:"vat_rate"`
-	Deposit    *string           `json:"deposit"`
-	TrackStock bool              `json:"track_stock"`
-	Attributes map[string]string `json:"attributes"`
-	Status     string            `json:"status"`
+	ID         string  `json:"id"`
+	SKU        string  `json:"sku"`
+	Name       string  `json:"name"`
+	Kind       string  `json:"kind"`
+	CategoryID *string `json:"category_id"`
+	BrandID    *string `json:"brand_id"`
+	UnitCode   *string `json:"unit_code"`
+	SellBy     string  `json:"sell_by"`
+	Price      string  `json:"price"`
+	Cost       *string `json:"cost"`
+	VatRate    *string `json:"vat_rate"`
+	TaxCode    *string `json:"tax_code"`
+	// eTIMS item attributes.
+	EtimsItemClass *string           `json:"etims_item_class"`
+	EtimsPkgUnit   *string           `json:"etims_pkg_unit"`
+	EtimsQtyUnit   *string           `json:"etims_qty_unit"`
+	OriginCountry  *string           `json:"origin_country"`
+	Deposit        *string           `json:"deposit"`
+	TrackStock     bool              `json:"track_stock"`
+	Attributes     map[string]string `json:"attributes"`
+	Status         string            `json:"status"`
 	// Display-only names resolved for list responses.
 	CategoryName *string   `json:"category_name"`
 	BrandName    *string   `json:"brand_name"`

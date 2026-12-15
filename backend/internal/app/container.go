@@ -6,14 +6,17 @@ import (
 	"context"
 	"encoding/json"
 	"log/slog"
+	"time"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/shopspring/decimal"
 
 	"mauzo/internal/config"
 	"mauzo/internal/core/audit"
 	"mauzo/internal/core/db"
 	"mauzo/internal/core/logger"
 	"mauzo/internal/core/mail"
+	"mauzo/internal/core/metrics"
 	"mauzo/internal/core/middleware"
 	coresettings "mauzo/internal/core/settings"
 	auditmod "mauzo/internal/modules/audit"
@@ -22,6 +25,7 @@ import (
 	"mauzo/internal/modules/businesstypes"
 	"mauzo/internal/modules/catalog"
 	"mauzo/internal/modules/customers"
+	"mauzo/internal/modules/etims"
 	"mauzo/internal/modules/inventory"
 	"mauzo/internal/modules/mpesa"
 	"mauzo/internal/modules/notifications"
@@ -32,6 +36,7 @@ import (
 	"mauzo/internal/modules/receipts"
 	_ "mauzo/internal/modules/registerall" // complete permission registry
 	"mauzo/internal/modules/registry"
+	"mauzo/internal/modules/releases"
 	"mauzo/internal/modules/reports"
 	"mauzo/internal/modules/roles"
 	"mauzo/internal/modules/sales"
@@ -40,9 +45,11 @@ import (
 	"mauzo/internal/modules/subscriptions"
 	"mauzo/internal/modules/syncmon"
 	"mauzo/internal/modules/system"
+	"mauzo/internal/modules/tax"
 	"mauzo/internal/modules/tenants"
 	"mauzo/internal/modules/terminals"
 	"mauzo/internal/modules/users"
+	"mauzo/internal/worker"
 	"mauzo/pkg/barcode"
 )
 
@@ -56,6 +63,7 @@ type Container struct {
 	DB          *sqlx.DB
 	RateLimiter *middleware.RateLimiter
 	Audit       *audit.Writer
+	Metrics     *metrics.Registry
 
 	// Services shared by routes (middleware) and boot tasks.
 	AuthSvc     *auth.Service
@@ -94,6 +102,12 @@ type Container struct {
 	Reports       *reports.Handler
 	Notifications *notifications.Handler
 	Sync          *syncmon.Handler
+	Tax           *tax.Handler
+	Etims         *etims.Handler
+	Releases      *releases.Handler
+
+	// Jobs are the background jobs cmd/worker runs.
+	Jobs []worker.Job
 }
 
 // NewContainer builds the logger, database pool and module services.
@@ -124,15 +138,18 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 
 	tenantSvc, settingsStore, btSvc, branchSvc, terminalSvc := tenantTooling(conn, tenantRepo, authSvc, roleSvc, registrySvc)
 
-	catalogSvc, taxSvc, err := catalogStack(conn, cfg) // taxonomy, products, local-disk images
+	catalogSvc, taxSvc, err := catalogStack(conn, cfg, settingsStore) // taxonomy, products, images
 	if err != nil {
 		return nil, err
 	}
-	catalogSvc.SetScaleResolver(scaleResolver(settingsStore))
 	pricingSvc, promoSvc, invSvc := stockPricingStack(conn, catalogSvc, taxSvc, branchSvc)
 	customerSvc := customers.NewService(customers.NewRepo(conn))
 	salesSvc := sales.NewService(conn, sales.NewRepo(conn), catalogSvc, pricingSvc, promoSvc, invSvc, customerSvc)
 	posSvc, mpesaSvc, receiptSvc, shiftSvc, err := posPaymentsStack(conn, cfg, auditW, salesSvc)
+	if err != nil {
+		return nil, err
+	}
+	fiscal, err := fiscalStack(conn, cfg, log, auditW, catalogSvc, salesSvc, posSvc, receiptSvc)
 	if err != nil {
 		return nil, err
 	}
@@ -143,18 +160,13 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 	purchasingH, reportsH, notifH := opsStack(conn, auditW, invSvc, catalogSvc, branchSvc)
 
 	return &Container{
-		Config:      cfg,
-		Log:         log,
-		DB:          conn,
+		Config: cfg, Log: log, DB: conn,
 		RateLimiter: middleware.NewRateLimiter(cfg.HTTP.RateLimitRPS, cfg.HTTP.RateLimitBurst),
-		Audit:       auditW,
-		AuthSvc:     authSvc,
-		RoleSvc:     roleSvc,
-		RegistrySvc: registrySvc,
-		BranchSvc:   branchSvc,
-		System:      system.NewHandler(Version, map[string]system.Pinger{"database": conn}),
-		Auth:        auth.NewHandler(authSvc, auditW),
-		Tenants:     tenants.NewHandler(tenantSvc, auditW),
+		Metrics:     newMetrics(conn), Audit: auditW,
+		AuthSvc: authSvc, RoleSvc: roleSvc, RegistrySvc: registrySvc, BranchSvc: branchSvc,
+		System:  system.NewHandler(Version, map[string]system.Pinger{"database": conn}),
+		Auth:    auth.NewHandler(authSvc, auditW),
+		Tenants: tenants.NewHandler(tenantSvc, auditW),
 		PlatformUsers: users.NewPlatformUserHandler(
 			users.NewPlatformUserService(platformUserRepo, params), auditW),
 		Employees:     users.NewEmployeeHandler(userSvc, auditW),
@@ -176,11 +188,55 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 		Customers: customers.NewHandler(customerSvc),
 		Sales:     sales.NewHandler(salesSvc, branchSvc), Receipts: receipts.NewHandler(receiptSvc, salesSvc),
 		MPesa: mpesa.NewHandler(mpesaSvc), Shifts: shifts.NewHandler(shiftSvc),
-		Purchasing:    purchasingH,
-		Reports:       reportsH,
-		Notifications: notifH,
-		Sync:          syncHandler(conn, auditW, posSvc),
+		Purchasing: purchasingH, Reports: reportsH, Notifications: notifH,
+		Sync: syncHandler(conn, auditW, posSvc),
+		Tax:  fiscal.tax, Etims: fiscal.etims, Releases: fiscal.releases, Jobs: fiscal.jobs,
 	}, nil
+}
+
+// fiscalStack builds the tax engine and the KRA eTIMS integration: sales
+// price VAT from the effective-dated rates; the till submits each sale and
+// receipts carry KRA's stamp.
+func fiscalStack(conn *sqlx.DB, cfg config.Config, log *slog.Logger, auditW *audit.Writer, catalogSvc *catalog.Service,
+	salesSvc *sales.Service, posSvc *pos.Service, receiptSvc *receipts.Service) (fiscalParts, error) {
+	vatSvc := tax.NewService(conn)
+	salesSvc.BindTax(vatSvc)
+	catalogSvc.SetTaxRates(func(ctx context.Context, code string) (decimal.Decimal, error) {
+		return vatSvc.RateAt(ctx, code, time.Now())
+	})
+	etimsSvc, err := etims.NewService(conn, etims.NewRepo(conn), etimsKey(cfg), cfg.EtimsBaseURL, vatSvc, log)
+	if err != nil {
+		return fiscalParts{}, err
+	}
+	posSvc.BindFiscal(etimsSvc)
+	receiptSvc.BindFiscal(etimsSvc)
+	relSvc := releases.NewService(conn)
+	posSvc.BindUpdates(relSvc)
+	return fiscalParts{
+		tax: tax.NewHandler(vatSvc, auditW), etims: etims.NewHandler(etimsSvc, auditW),
+		releases: releases.NewHandler(relSvc, auditW),
+		jobs:     []worker.Job{etims.NewJob(etimsSvc), tax.NewRefreshJob(vatSvc)},
+	}, nil
+}
+
+// fiscalParts are the tax/eTIMS handlers, the POS release channel and their
+// background jobs.
+type fiscalParts struct {
+	tax      *tax.Handler
+	etims    *etims.Handler
+	releases *releases.Handler
+	jobs     []worker.Job
+}
+
+// etimsKey resolves the eTIMS key encryption key (dev falls back like M-Pesa).
+func etimsKey(cfg config.Config) string {
+	if cfg.EtimsKey != "" {
+		return cfg.EtimsKey
+	}
+	if cfg.IsDevelopment() {
+		return "dev-etims-key:" + cfg.DB.Name
+	}
+	return ""
 }
 
 // posPaymentsStack builds the till, M-Pesa and receipt services and binds the
@@ -256,14 +312,16 @@ func authStack(
 
 // catalogStack builds the catalog module's services (kept out of NewContainer
 // for readability).
-func catalogStack(conn *sqlx.DB, cfg config.Config) (*catalog.Service, *catalog.TaxonomyService, error) {
+func catalogStack(conn *sqlx.DB, cfg config.Config, settings *coresettings.Store) (
+	*catalog.Service, *catalog.TaxonomyService, error) {
 	imageStore, err := catalog.NewDiskImageStore(cfg.UploadDir)
 	if err != nil {
 		return nil, nil, err
 	}
 	taxRepo := catalog.NewTaxonomyRepo(conn)
-	return catalog.NewService(conn, catalog.NewProductRepo(conn), taxRepo, imageStore),
-		catalog.NewTaxonomyService(taxRepo), nil
+	svc := catalog.NewService(conn, catalog.NewProductRepo(conn), taxRepo, imageStore)
+	svc.SetScaleResolver(scaleResolver(settings))
+	return svc, catalog.NewTaxonomyService(taxRepo), nil
 }
 
 // scaleResolver reads the tenant's pos.scale_barcode_prefix setting so stores

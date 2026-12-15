@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   // Shift entry forms: open (float), cash in/out, close (blind count).
   // Close resolves to the Z-report via onclosed.
   import { Icon } from '@mauzo/ui';
@@ -47,7 +48,7 @@
         onclose();
       }
     } catch (e) {
-      error = e instanceof Error ? e.message : 'Failed';
+      error = errMsg(e, 'Failed');
     } finally {
       busy = false;
     }

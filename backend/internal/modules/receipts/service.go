@@ -16,8 +16,30 @@ import (
 
 // Service owns templates, assignments, the logo and issued receipts.
 type Service struct {
-	conn *sqlx.DB
-	repo *Repo
+	conn   *sqlx.DB
+	repo   *Repo
+	fiscal FiscalSource
+}
+
+// FiscalSource supplies a sale's KRA eTIMS stamp: nil when the branch does
+// not use eTIMS, Pending until KRA signs it.
+type FiscalSource interface {
+	ReceiptFiscal(ctx context.Context, tenantID, branchID, saleID uint64) (*receiptfmt.Fiscal, error)
+}
+
+// BindFiscal wires the eTIMS stamp into receipts.
+func (s *Service) BindFiscal(f FiscalSource) { s.fiscal = f }
+
+// fiscalFor never fails a receipt: a lookup error prints it as pending.
+func (s *Service) fiscalFor(ctx context.Context, tenantID, branchID, saleID uint64) *receiptfmt.Fiscal {
+	if s.fiscal == nil || saleID == 0 {
+		return nil
+	}
+	f, err := s.fiscal.ReceiptFiscal(ctx, tenantID, branchID, saleID)
+	if err != nil {
+		return &receiptfmt.Fiscal{Pending: true}
+	}
+	return f
 }
 
 // NewService builds a Service.

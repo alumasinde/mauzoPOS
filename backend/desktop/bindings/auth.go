@@ -55,7 +55,8 @@ func (a *App) Login(cashierID, pin string) (*Session, error) {
 			a.recordPINFail(cashierID)
 			return nil, errors.New("wrong PIN")
 		}
-		sess = &Session{CashierID: c.ID, Name: c.Name, RoleName: c.RoleName, Permissions: c.Permissions}
+		sess = &Session{CashierID: c.ID, Name: c.Name, RoleName: c.RoleName, Permissions: c.Permissions,
+			MaxDiscount: c.MaxDiscount}
 	}
 	a.clearPINFail(cashierID)
 	sess.Since = time.Now().Format("15:04")
@@ -80,12 +81,15 @@ func (a *App) loginOnline(cashierID, pin string) (*Session, error) {
 	if err != nil {
 		return nil, err
 	}
-	c, err := a.db.VerifyPIN(a.ctx, cashierID, pin) // hydrate name/role locally
+	// The server verified the PIN: only hydrate name/role/limit locally (a
+	// second argon2 check is slow and fails when the PIN changed on the server
+	// after the last sync).
+	c, err := a.db.CashierByID(a.ctx, cashierID)
 	if err != nil {
 		return nil, err
 	}
 	return &Session{CashierID: c.ID, Name: c.Name, RoleName: c.RoleName,
-		Permissions: out.Permissions}, nil
+		Permissions: out.Permissions, MaxDiscount: c.MaxDiscount}, nil
 }
 
 // Logout ends the cashier session (till stays bound to the device).

@@ -134,8 +134,8 @@
           .filter((l) => l.product_id && Number(l.qty) > 0)
           .map((l) => ({
             product_id: l.product_id,
-            qty: l.qty,
-            unit_cost: l.unit_cost || undefined,
+            qty: String(l.qty),
+            unit_cost: l.unit_cost !== '' && l.unit_cost != null ? String(l.unit_cost) : undefined,
           })),
       });
       toast.success('Supplier return posted');

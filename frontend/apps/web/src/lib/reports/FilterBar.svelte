@@ -2,7 +2,7 @@
   // Shared report filter bar: date window, branch picker and export buttons.
   import { Button, Icon, Select, toast } from '@mauzo/ui';
   import type { Branch } from '@mauzo/types';
-  import { downloadExport, type ReportFilters } from '#lib/reports/api.ts';
+  import { downloadExport, type ExportFormat, type ReportFilters } from '#lib/reports/api.ts';
 
   interface Props {
     branches: Branch[];
@@ -25,7 +25,7 @@
 
   let exporting = $state(false);
 
-  async function run(format: 'csv' | 'xlsx') {
+  async function run(format: ExportFormat) {
     exporting = true;
     try {
       await downloadExport(exportName, { from, until, branch_id: branchId, ...exportExtra }, format);
@@ -59,6 +59,9 @@
     </Button>
     <Button variant="ghost" size="sm" loading={exporting} onclick={() => run('xlsx')}>
       <Icon name="file" size={14} /> Excel
+    </Button>
+    <Button variant="ghost" size="sm" loading={exporting} onclick={() => run('pdf')}>
+      <Icon name="file" size={14} /> PDF
     </Button>
   {/if}
 </div>

@@ -1,0 +1,167 @@
+# Mauzo POS production stack:
+#
+#   db       MariaDB 11 (data on the "db" volume)
+#   migrate  applies migrations, then exits — the API waits for it
+#   api      the HTTP API (one replica: PIN lockouts, supervisor grants and
+#            rate limits are kept in memory until they move to Redis)
+#   worker   background jobs
+#   web      nginx: TLS, back office, platform admin, /api proxy
+#   backup   nightly dump + restore check into backups/
+#
+# First start:   cp env.production.example .env.production   (fill it in)
+#                docker compose --env-file .env.production up -d --build
+#                docker compose --env-file .env.production run --rm migrate seed
+#                docker compose --env-file .env.production run --rm migrate admin <email> "<name>"
+# Monitoring:    docker compose --profile monitoring ... up -d  (Prometheus)
+#
+# Run from the deploy/ directory.
+
+name: mauzo
+
+x-app-env: &app-env
+  env_file: .env.production
+  environment:
+    APP_ENV: production
+    DB_HOST: db
+    DB_PORT: "3306"
+    UPLOAD_DIR: /data/uploads
+    # nginx reaches the API from this network only; its X-Forwarded-For is
+    # trusted, nobody else's.
+    TRUSTED_PROXIES: 172.28.0.0/24
+  networks: [mauzo]
+  restart: unless-stopped
+
+services:
+  db:
+    image: mariadb:11.4
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --default-time-zone=+00:00
+      - --innodb-buffer-pool-size=${DB_BUFFER_POOL:-512M}
+      - --max-connections=200
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-mauzo}
+      MARIADB_USER: ${DB_USER:-mauzo}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env.production}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set DB_ROOT_PASSWORD in .env.production}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - db:/var/lib/mysql
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks: [mauzo]
+    restart: unless-stopped
+
+  migrate:
+    <<: *app-env
+    build: &build
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: migrate
+      args:
+        VERSION: ${VERSION:-dev}
+    image: ${IMAGE_PREFIX:-}mauzo-migrate:${VERSION:-dev}
+    command: ["up"]
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    <<: *app-env
+    build:
+      <<: *build
+      target: api
+    image: ${IMAGE_PREFIX:-}mauzo-api:${VERSION:-dev}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    stop_grace_period: 30s
+
+  worker:
+    <<: *app-env
+    build:
+      <<: *build
+      target: worker
+    image: ${IMAGE_PREFIX:-}mauzo-worker:${VERSION:-dev}
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      <<: *build
+      target: web
+    image: ${IMAGE_PREFIX:-}mauzo-web:${VERSION:-dev}
+    environment:
+      WEB_DOMAIN: ${WEB_DOMAIN:?set WEB_DOMAIN}
+      PLATFORM_DOMAIN: ${PLATFORM_DOMAIN:?set PLATFORM_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ${TLS_DIR:-./certs}:/etc/nginx/certs:ro
+      - ./acme:/var/www/acme:ro
+    depends_on:
+      api: { condition: service_healthy }
+    networks:
+      mauzo:
+        ipv4_address: 172.28.0.10
+    restart: unless-stopped
+
+  backup:
+    image: mariadb:11.4
+    entrypoint: ["/backup/backup-loop.sh"]
+    environment:
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_NAME: ${DB_NAME:-mauzo}
+      DB_USER: ${DB_USER:-mauzo}
+      DB_PASSWORD: ${DB_PASSWORD}
+      BACKUP_DIR: /backups
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_AT: ${BACKUP_AT:-23:30}
+      BACKUP_COPY_CMD: ${BACKUP_COPY_CMD:-}
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - ./backup:/backup:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+      - uploads:/data/uploads:ro
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [mauzo]
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: [monitoring]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=30d
+    volumes:
+      - ./monitoring:/etc/prometheus:ro
+      - prometheus:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090" # reach it over an SSH tunnel, never publicly
+    networks: [mauzo]
+    restart: unless-stopped
+
+networks:
+  mauzo:
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+
+volumes:
+  db:
+  uploads:
+  prometheus:

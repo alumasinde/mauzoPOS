@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   import { Icon } from '@mauzo/ui';
   // Incoming M-Pesa collections — the live feed of confirmed payments waiting
   // to fund a sale. "Use" drops the code into the pay modal; "Allocate" links
@@ -43,7 +44,7 @@
       allocFor = '';
       saleRef = '';
     } catch (e) {
-      error = e instanceof Error ? e.message : 'Allocation failed';
+      error = errMsg(e, 'Allocation failed');
     } finally {
       busy = false;
     }

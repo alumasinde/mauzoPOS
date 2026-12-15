@@ -78,8 +78,8 @@
         .map((l) => ({
           product_id: l.product_id,
           variant_id: l.variant_id ?? undefined,
-          qty: l.qty,
-          unit_cost: l.unit_cost || undefined,
+          qty: String(l.qty),
+          unit_cost: l.unit_cost !== '' && l.unit_cost != null ? String(l.unit_cost) : undefined,
           location_id: locationId || undefined,
           batch_no: l.batch_no || undefined,
           expiry: l.expiry || undefined,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   // Audited receipt reprint. A cashier without pos.receipt.reprint is asked
   // for a supervisor PIN; the server numbers the copy and logs it.
   import { desktop } from '../desktop';
@@ -36,7 +37,7 @@
       asking = false;
       await run(res.grant);
     } catch (e) {
-      pinError = e instanceof Error ? e.message : 'Wrong PIN';
+      pinError = errMsg(e, 'Wrong PIN');
     } finally {
       busy = false;
     }
@@ -50,7 +51,7 @@
       if (res.printed) msg = `Copy ${res.copy_no} printed`;
       else err = `Copy ${res.copy_no} recorded but not printed: ${res.error ?? 'printer error'}`;
     } catch (e) {
-      err = e instanceof Error ? e.message : 'Reprint failed';
+      err = errMsg(e, 'Reprint failed');
     } finally {
       busy = false;
     }

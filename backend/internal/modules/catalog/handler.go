@@ -289,7 +289,7 @@ func (h *Handler) UploadImage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.Created(w, ImageResponse{ID: img.ID,
-		URL: "/api/t/catalog/images/" + strconv.FormatUint(img.ID, 10), Sort: img.Sort})
+		URL: "/api/v1/t/catalog/images/" + strconv.FormatUint(img.ID, 10), Sort: img.Sort})
 }
 
 // ServeImage handles GET /t/catalog/images/{id}.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   // Offline sales the server refused on upload. They are parked here (not
   // retried forever) so a supervisor can see why and retry once the cause is
   // fixed — e.g. a product re-activated in the back office.
@@ -36,7 +37,7 @@
       const n = await bridge.RetryFailedSale(s.id);
       message = n > 0 ? 'Uploaded.' : 'Still refused — see the reason.';
     } catch (e) {
-      message = e instanceof Error ? e.message : 'Retry failed';
+      message = errMsg(e, 'Retry failed');
     } finally {
       busy = '';
       await load();

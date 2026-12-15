@@ -19,6 +19,8 @@ import (
 // Catalog resolves products by public id (with variants).
 type Catalog interface {
 	Get(ctx context.Context, tenantID uint64, publicID string) (catalog.Product, error)
+	// Lookup resolves a scanned code (used to verify scale-label prices).
+	Lookup(ctx context.Context, tenantID uint64, code string) (catalog.LookupResult, error)
 }
 
 // Pricer resolves the branch/list unit price for a product at qty.
@@ -55,6 +57,7 @@ type Service struct {
 	customers CustomerLookup
 	mpesa     MpesaConsumer
 	shifts    Shifts
+	rates     Rates
 }
 
 // NewService builds a Service.

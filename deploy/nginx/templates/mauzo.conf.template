@@ -1,0 +1,54 @@
+# Rendered at container start (envsubst): ${WEB_DOMAIN}, ${PLATFORM_DOMAIN},
+# ${API_DOMAIN}.
+
+# Plain HTTP: certificate challenges, everything else to HTTPS.
+server {
+    listen 80 default_server;
+    server_name _;
+    location /.well-known/acme-challenge/ { root /var/www/acme; }
+    location / { return 301 https://$host$request_uri; }
+}
+
+# Anything not addressed to a Mauzo hostname is dropped.
+server {
+    listen 443 ssl default_server;
+    http2 on;
+    server_name _;
+    include /etc/nginx/snippets/tls.conf;
+    return 444;
+}
+
+# Back office (shops).
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${WEB_DOMAIN};
+    include /etc/nginx/snippets/tls.conf;
+    include /etc/nginx/snippets/security.conf;
+    root /srv/web;
+    include /etc/nginx/snippets/api-proxy.conf;
+    include /etc/nginx/snippets/spa.conf;
+}
+
+# Platform admin.
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${PLATFORM_DOMAIN};
+    include /etc/nginx/snippets/tls.conf;
+    include /etc/nginx/snippets/security.conf;
+    root /srv/platform;
+    include /etc/nginx/snippets/api-proxy.conf;
+    include /etc/nginx/snippets/spa.conf;
+}
+
+# API host: POS tills, M-Pesa callbacks (PUBLIC_BASE_URL).
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${API_DOMAIN};
+    include /etc/nginx/snippets/tls.conf;
+    include /etc/nginx/snippets/security.conf;
+    include /etc/nginx/snippets/api-proxy.conf;
+    location / { return 404; }
+}

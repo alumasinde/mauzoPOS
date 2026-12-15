@@ -54,9 +54,10 @@ func branches(r *http.Request, a identity.Actor) []uint64 {
 func listFilter(r *http.Request, a identity.Actor) ListFilter {
 	q := r.URL.Query()
 	f := ListFilter{Status: q.Get("status"), Kind: q.Get("kind"), BranchIDs: branches(r, a)}
-	if f.Status == "all" {
+	switch f.Status {
+	case "all":
 		f.Status = ""
-	} else if f.Status == "" {
+	case "":
 		f.Status = "open"
 	}
 	f.Page, _ = strconv.Atoi(q.Get("page"))

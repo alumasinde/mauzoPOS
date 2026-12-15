@@ -32,7 +32,6 @@ func run() error {
 	}
 	defer func() { _ = c.Close() }()
 
-	// Jobs are registered here as modules add them (Phase 9+).
-	worker.NewRunner(c.Log).Run(ctx)
+	worker.NewRunner(c.Log, c.Jobs...).Run(ctx)
 	return nil
 }

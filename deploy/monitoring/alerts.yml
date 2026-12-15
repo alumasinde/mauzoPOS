@@ -1,0 +1,55 @@
+# Alert rules. Wire Prometheus to Alertmanager (email, Slack, SMS gateway) or
+# point an uptime service at https://<API_DOMAIN>/readyz for paging.
+groups:
+  - name: mauzo
+    rules:
+      - alert: MauzoAPIDown
+        expr: up{job="mauzo-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "The Mauzo API is not answering — tills are selling offline."
+
+      - alert: MauzoHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{status="5xx"}[5m]))
+            / clamp_min(sum(rate(http_requests_total[5m])), 1) > 0.02
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "More than 2% of API requests are failing with 5xx."
+
+      - alert: MauzoSlowCheckout
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route=~"/api/v1/pos/sales|/api/v1/pos/sync/upload"}[10m]))) > 2
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          summary: "95% of till checkouts take longer than 2 s."
+
+      - alert: MauzoDatabasePoolExhausted
+        expr: increase(mauzo_db_wait_count[10m]) > 50
+        labels: { severity: warning }
+        annotations:
+          summary: "Requests are queueing for database connections (raise DB_MAX_OPEN_CONNS or check slow queries)."
+
+      - alert: MauzoOfflineSalesBacklog
+        expr: mauzo_pos_offline_sales{state="pending"} > 200
+        for: 30m
+        labels: { severity: warning }
+        annotations:
+          summary: "Tills hold {{ $value }} offline sales that are not uploading."
+
+      - alert: MauzoRefusedOfflineSales
+        expr: mauzo_pos_offline_sales{state="failed"} > 0 or mauzo_sync_open_items{kind="refused_upload"} > 0
+        for: 1h
+        labels: { severity: info }
+        annotations:
+          summary: "Offline sales were refused — review them on the back office Offline sync page."
+
+      - alert: MauzoMetricsCollectorFailing
+        expr: mauzo_scrape_errors > 0
+        for: 15m
+        labels: { severity: warning }
+        annotations:
+          summary: "A metrics collector query is failing (database problem?)."

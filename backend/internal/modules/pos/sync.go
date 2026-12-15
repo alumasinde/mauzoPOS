@@ -109,32 +109,8 @@ func (s *Service) Sync(ctx context.Context, d Device, since time.Time, modules M
 	if b.Customers, err = s.repo.Customers(ctx, d.TenantID); err != nil {
 		return b, err
 	}
-	cashiers, err := s.repo.Cashiers(ctx, d.TenantID)
-	if err != nil {
+	if b.Cashiers, err = s.branchCashiers(ctx, d); err != nil {
 		return b, err
-	}
-	grants, err := s.repo.CashierBranches(ctx, d.TenantID)
-	if err != nil {
-		return b, err
-	}
-	perms, err := s.repo.CashierPermissions(ctx, d.TenantID)
-	if err != nil {
-		return b, err
-	}
-	allowed := map[uint64]bool{}
-	for _, g := range grants {
-		if g.BranchID == d.BranchID {
-			allowed[g.UserID] = true
-		}
-	}
-	for _, c := range cashiers {
-		if !c.AllBranches && !allowed[c.ID] {
-			continue // cashier has no access to this branch
-		}
-		b.Cashiers = append(b.Cashiers, Cashier{
-			ID: c.PublicID, Name: c.Name, RoleName: c.RoleName,
-			PINHash: c.PINHash, Permissions: perms[c.ID], MaxDiscount: c.MaxDiscount,
-		})
 	}
 	if b.Settings, err = s.repo.TenantSettings(ctx, d.TenantID); err != nil {
 		return b, err
@@ -150,4 +126,38 @@ func (s *Service) Sync(ctx context.Context, d Device, since time.Time, modules M
 		b.Receipt = &kit
 	}
 	return b, nil
+}
+
+// branchCashiers lists the cashiers who may sign in on this device's branch,
+// with their permissions and discount limit.
+func (s *Service) branchCashiers(ctx context.Context, d Device) ([]Cashier, error) {
+	cashiers, err := s.repo.Cashiers(ctx, d.TenantID)
+	if err != nil {
+		return nil, err
+	}
+	grants, err := s.repo.CashierBranches(ctx, d.TenantID)
+	if err != nil {
+		return nil, err
+	}
+	perms, err := s.repo.CashierPermissions(ctx, d.TenantID)
+	if err != nil {
+		return nil, err
+	}
+	allowed := map[uint64]bool{}
+	for _, g := range grants {
+		if g.BranchID == d.BranchID {
+			allowed[g.UserID] = true
+		}
+	}
+	var out []Cashier
+	for _, c := range cashiers {
+		if !c.AllBranches && !allowed[c.ID] {
+			continue // cashier has no access to this branch
+		}
+		out = append(out, Cashier{
+			ID: c.PublicID, Name: c.Name, RoleName: c.RoleName,
+			PINHash: c.PINHash, Permissions: perms[c.ID], MaxDiscount: c.MaxDiscount,
+		})
+	}
+	return out, nil
 }

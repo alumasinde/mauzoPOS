@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   // "Lipa kwa simu": send a PIN prompt to the customer's phone for the balance
   // (rounded up to whole shillings — M-Pesa has no cents). The result arrives
   // on the live feed; a slow status poll is only the fallback.
@@ -95,7 +96,7 @@
       poll();
     } catch (e) {
       phase = 'idle';
-      message = e instanceof Error ? e.message : 'Could not send the prompt';
+      message = errMsg(e, 'Could not send the prompt');
     }
   }
 </script>

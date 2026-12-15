@@ -1,10 +1,20 @@
 <script lang="ts">
-  // Cash: one tap on the note the customer handed over, or type the amount.
+  // Cash: one tap on the note the customer handed over (or Exact), or type
+  // the amount and press Enter. Settling the sale completes it at once.
   import { formatMoney } from '../money';
   import Keypad from './Keypad.svelte';
   import { type Tender, fromCents, quickCash, toCents } from './tender.svelte';
 
-  let { tender, currency }: { tender: Tender; currency: string } = $props();
+  let {
+    tender,
+    currency,
+    onsettle,
+  }: {
+    tender: Tender;
+    currency: string;
+    /** Called when a cash payment settles the sale — the drawer completes it. */
+    onsettle?: () => void;
+  } = $props();
 
   let given = $state('');
   const givenCents = $derived(toCents(given));
@@ -12,7 +22,9 @@
   const changeIf = $derived(Math.max(0, givenCents - tender.remaining));
 
   function take(cents: number) {
-    if (tender.take('cash', cents)) given = '';
+    if (!tender.take('cash', cents)) return;
+    given = '';
+    if (tender.settled) onsettle?.();
   }
 
   /** Enter on the keyboard takes what was typed. */

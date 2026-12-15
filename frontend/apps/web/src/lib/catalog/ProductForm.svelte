@@ -3,6 +3,8 @@
   import { Button, Modal, Switch, TextField, toast } from '@mauzo/ui';
   import { ApiError } from '@mauzo/api-client';
   import RowSection from './RowSection.svelte';
+  import EtimsFields, { etimsOf, type EtimsAttrs } from './EtimsFields.svelte';
+  import TaxTypeSelect from '#lib/tax/TaxTypeSelect.svelte';
   import type { AttrRow, BarcodeRow, ComponentRow, VariantRow } from './rows.ts';
 
   interface Props {
@@ -37,6 +39,8 @@
   let price = $state('');
   let cost = $state('');
   let vatRate = $state('');
+  let taxCode = $state('');
+  let etims = $state<EtimsAttrs>(etimsOf(null));
   let deposit = $state('');
   let trackStock = $state(true);
   let variants = $state<VariantRow[]>([]);
@@ -64,6 +68,8 @@
     price = p?.price ?? '';
     cost = p?.cost ?? '';
     vatRate = p?.vat_rate ?? '';
+    taxCode = p ? (p.tax_code ?? '') : 'B'; // new products default to standard VAT
+    etims = etimsOf(p);
     deposit = p?.deposit ?? '';
     trackStock = p?.track_stock ?? true;
     variants = p?.variants.map((v) => ({ name: v.name, sku: v.sku ?? '', price: v.price ?? '' })) ?? [];
@@ -93,7 +99,9 @@
       unit_code: unitCode,
       price,
       cost,
-      vat_rate: vatRate,
+      vat_rate: taxCode ? '' : vatRate, // a tax type sets the rate
+      tax_code: taxCode,
+      ...etims,
       deposit,
       track_stock: trackStock,
       attributes: Object.keys(attributes).length ? attributes : undefined,
@@ -176,7 +184,10 @@
       placeholder="0.00"
     />
     <TextField label="Cost" bind:value={cost} placeholder="0.00" />
-    <TextField label="VAT rate %" bind:value={vatRate} placeholder="16" />
+    <TaxTypeSelect bind:value={taxCode} error={errors.tax_code} />
+    {#if !taxCode}
+      <TextField label="VAT rate %" bind:value={vatRate} placeholder="16" error={errors.vat_rate} />
+    {/if}
     <TextField label="Deposit (e.g. bottle)" bind:value={deposit} placeholder="0.00" />
     <div class="switch">
       <Switch
@@ -187,6 +198,14 @@
       />
     </div>
   </div>
+
+  <!-- A picked classification's tax type applies to a new or untyped product only. -->
+  <EtimsFields
+    bind:value={etims}
+    {weighted}
+    {errors}
+    onclass={(c) => (!product || !taxCode) && (taxCode = c)}
+  />
 
   <RowSection
     title="Barcodes"

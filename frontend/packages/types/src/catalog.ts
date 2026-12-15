@@ -69,6 +69,12 @@ export interface Product {
   price: string;
   cost: string | null;
   vat_rate: string | null;
+  /** KRA tax type (A–E); null = derived from vat_rate. */
+  tax_code: string | null;
+  etims_item_class: string | null;
+  etims_pkg_unit: string | null;
+  etims_qty_unit: string | null;
+  origin_country: string | null;
   deposit: string | null;
   track_stock: boolean;
   attributes: Record<string, string> | null;

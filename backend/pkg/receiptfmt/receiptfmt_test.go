@@ -261,3 +261,39 @@ func TestKitFallsBackToBuiltin(t *testing.T) {
 		t.Fatal("HasLogo not set from kit")
 	}
 }
+
+func TestFiscalPendingThenFilled(t *testing.T) {
+	tpl, err := Parse([]byte(`{"paper":80,"blocks":[{"type":"text","text":"top"},{"type":"fiscal","if":"has.fiscal"},{"type":"text","text":"end"}]}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := SampleDoc()
+	d.Fiscal = &Fiscal{Pending: true}
+	out := Render(tpl, d)
+	if !IsFiscalPending(out) {
+		t.Fatalf("pending marker missing:\n%s", out.Text())
+	}
+	if FillFiscal(out, &Fiscal{Pending: true}).Text() != out.Text() {
+		t.Fatal("pending fill must not change output")
+	}
+	f := &Fiscal{InvoiceNo: "KRACU0100000001/7", CUSerial: "KRACU0100000001", Counter: "7/7 NS",
+		Internal: "ABCD-EFGH", Signature: "SIGN-ATUR", QRData: "https://x/y", SignedAt: "15/12/2026 10:11:12"}
+	filled := FillFiscal(out, f)
+	txt := filled.Text()
+	if IsFiscalPending(filled) {
+		t.Fatal("marker still present")
+	}
+	for _, want := range []string{"SCU INFORMATION", "KRACU0100000001/7", "7/7 NS", "ABCD-EFGH", "SIGN-ATUR", "[QR https://x/y]", "15/12/2026", "10:11:12"} {
+		if !strings.Contains(txt, want) {
+			t.Fatalf("missing %q in\n%s", want, txt)
+		}
+	}
+	if strings.Index(txt, "top") > strings.Index(txt, "SCU INFORMATION") || strings.Index(txt, "end") < strings.Index(txt, "SCU INFORMATION") {
+		t.Fatalf("stamp not in place:\n%s", txt)
+	}
+	d.Fiscal = f
+	direct := Render(tpl, d)
+	if direct.Text() != txt {
+		t.Fatalf("late fill differs from direct render:\n%s\n---\n%s", direct.Text(), txt)
+	}
+}

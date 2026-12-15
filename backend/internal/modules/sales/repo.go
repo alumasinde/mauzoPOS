@@ -45,10 +45,10 @@ func (r *Repo) NextCounter(ctx context.Context, tx *sqlx.Tx, tenantID uint64, na
 func (r *Repo) InsertSale(ctx context.Context, tx *sqlx.Tx, s *Sale) error {
 	res, err := tx.ExecContext(ctx,
 		`INSERT INTO sales (tenant_id, branch_id, terminal_id, cashier_id, shift_id, customer_id,
-		 public_id, receipt_no, status, source, idempotency_key, currency,
+		 buyer_pin, buyer_name, public_id, receipt_no, status, source, idempotency_key, currency,
 		 subtotal, discount, tax, total, paid, change_due, discount_note, sold_at)
-		 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-		s.TenantID, s.BranchID, s.TerminalID, s.CashierID, s.ShiftID, s.CustomerID,
+		 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		s.TenantID, s.BranchID, s.TerminalID, s.CashierID, s.ShiftID, s.CustomerID, s.BuyerPIN, s.BuyerName,
 		s.PublicID, s.ReceiptNo, s.Status, s.Source, s.IdemKey, s.Currency,
 		s.Subtotal, s.Discount, s.Tax, s.Total, s.Paid, s.ChangeDue, s.DiscountNote, s.SoldAt)
 	if err != nil {
@@ -62,10 +62,10 @@ func (r *Repo) InsertSale(ctx context.Context, tx *sqlx.Tx, s *Sale) error {
 func (r *Repo) InsertItem(ctx context.Context, tx *sqlx.Tx, it *SaleItem) error {
 	_, err := tx.ExecContext(ctx,
 		`INSERT INTO sale_items (tenant_id, sale_id, line_no, product_id, variant_id,
-		 name, sku, qty, unit_price, discount, tax_rate, tax, total, price_override, promotion)
-		 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		 name, sku, qty, unit_price, discount, tax_rate, tax_code, tax, total, price_override, promotion)
+		 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		it.TenantID, it.SaleID, it.LineNo, it.ProductID, it.VariantID,
-		it.Name, it.SKU, it.Qty, it.UnitPrice, it.Discount, it.TaxRate, it.Tax, it.Total,
+		it.Name, it.SKU, it.Qty, it.UnitPrice, it.Discount, it.TaxRate, it.TaxCode, it.Tax, it.Total,
 		it.PriceOverride, it.Promotion)
 	return err
 }
@@ -97,6 +97,7 @@ func (r *Repo) ByIdempotencyKey(ctx context.Context, tenantID uint64, key string
 }
 
 const saleCols = `s.id, s.tenant_id, s.branch_id, s.terminal_id, s.cashier_id, s.customer_id,
+	s.buyer_pin, s.buyer_name,
 	s.public_id, s.receipt_no, s.status, s.source, s.idempotency_key, s.currency,
 	s.subtotal, s.discount, s.tax, s.total, s.paid, s.change_due, s.discount_note,
 	s.voided_at, s.voided_by, s.void_reason, s.sold_at, s.created_at, s.updated_at,

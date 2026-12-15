@@ -14,6 +14,9 @@ import (
 type Settings struct {
 	APIBaseURL  string
 	HTTPTimeout time.Duration
+	// UpdateChannel is the release channel this till follows: stable
+	// (default) or beta (MAUZO_UPDATE_CHANNEL=beta, for pilot shops).
+	UpdateChannel string
 }
 
 // Load reads settings from environment variables with local defaults.
@@ -22,7 +25,11 @@ func Load() Settings {
 	if base == "" {
 		base = "http://localhost:8080"
 	}
-	return Settings{APIBaseURL: base, HTTPTimeout: 10 * time.Second}
+	channel := "stable"
+	if strings.EqualFold(strings.TrimSpace(os.Getenv("MAUZO_UPDATE_CHANNEL")), "beta") {
+		channel = "beta"
+	}
+	return Settings{APIBaseURL: base, HTTPTimeout: 10 * time.Second, UpdateChannel: channel}
 }
 
 // DataDir returns the terminal's local data directory (created if missing).

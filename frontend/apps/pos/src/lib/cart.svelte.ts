@@ -12,6 +12,8 @@ export interface CartRow {
   qty: number;
   price_override: string; // '' = resolve normally
   line_discount: string; // absolute amount off the line
+  /** Scale label a price-embedded line came from (proves the price). */
+  scale_code?: string;
   priced?: PricedLine; // filled by requote()
 }
 
@@ -26,6 +28,9 @@ function newCart() {
   let customerID = $state('');
   let customerName = $state('');
   let customerPhone = $state('');
+  // Business buyer's KRA PIN for the eTIMS invoice (optional).
+  let buyerPIN = $state('');
+  let buyerName = $state('');
   // M-Pesa code picked from the collection feed — seeds the mpesa row's
   // reference in the next PayModal.
   let mpesaRef = $state('');
@@ -35,25 +40,56 @@ function newCart() {
     return r.product_id === product_id && r.variant_id === variant_id && !r.price_override;
   }
 
+  // Each change re-prices the whole cart from the local mirror. Only the
+  // newest quote is applied, so fast scanning never shows an older total;
+  // the previous totals stay on screen until it lands (no flicker to 0.00).
+  let quoteSeq = 0;
   async function requote() {
-    totals = EMPTY;
-    if (!bridge || rows.length === 0) return;
-    const q = await bridge.Quote(
-      // The override and manual discount are priced here too, so the total
-      // the cashier collects is exactly what the server records.
-      rows.map((r) => ({
-        product_id: r.product_id,
-        variant_id: r.variant_id,
-        category_id: r.category_id,
-        qty: String(r.qty),
-        price_override: r.price_override || undefined,
-        line_discount: r.line_discount && r.line_discount !== '0' ? r.line_discount : undefined,
-      })),
-    );
+    const seq = ++quoteSeq;
+    if (!bridge || rows.length === 0) {
+      totals = EMPTY;
+      return;
+    }
+    const snapshot = rows;
+    let q: Quote;
+    try {
+      q = await bridge.Quote(
+        // The override and manual discount are priced here too, so the total
+        // the cashier collects is exactly what the server records.
+        snapshot.map((r) => ({
+          product_id: r.product_id,
+          variant_id: r.variant_id,
+          category_id: r.category_id,
+          qty: String(r.qty),
+          price_override: r.price_override || undefined,
+          line_discount: r.line_discount && r.line_discount !== '0' ? r.line_discount : undefined,
+        })),
+      );
+    } catch {
+      return; // keep the last good totals; the next change re-prices
+    }
+    if (seq !== quoteSeq) return; // a newer change is being priced
     totals = q;
     q.lines.forEach((pl, i) => {
       if (rows[i]) rows[i].priced = pl;
     });
+  }
+
+  function serialise(list: CartRow[]): string {
+    return JSON.stringify(
+      list.map((r) => ({
+        product_id: r.product_id,
+        variant_id: r.variant_id,
+        category_id: r.category_id,
+        name: r.name,
+        sku: r.sku,
+        unit: r.unit,
+        qty: r.qty,
+        price_override: r.price_override,
+        line_discount: r.line_discount,
+        ...(r.scale_code ? { scale_code: r.scale_code } : {}),
+      })),
+    );
   }
 
   return {
@@ -96,6 +132,16 @@ function newCart() {
       customerName = name;
       customerPhone = phone;
     },
+    get buyerPIN() {
+      return buyerPIN;
+    },
+    get buyerName() {
+      return buyerName;
+    },
+    setBuyer(pin: string, name: string) {
+      buyerPIN = pin.trim().toUpperCase();
+      buyerName = name.trim();
+    },
 
     select(i: number) {
       selected = i;
@@ -122,6 +168,7 @@ function newCart() {
             qty,
             price_override: item.price_override,
             line_discount: '0',
+            scale_code: item.price_override ? item.scale_code || undefined : undefined,
           },
         ];
         selected = rows.length - 1;
@@ -130,7 +177,7 @@ function newCart() {
     },
 
     async addProduct(p: Product) {
-      await this.add({ product: p, qty: '1', price_override: '', unknown: false });
+      await this.add({ product: p, qty: '1', price_override: '', unknown: false, scale_code: '' });
     },
 
     async setQty(i: number, qty: number) {
@@ -166,24 +213,19 @@ function newCart() {
       customerID = '';
       customerName = '';
       customerPhone = '';
+      buyerPIN = '';
+      buyerName = '';
       mpesaRef = '';
     },
 
     /** Serialise for hold/sale. */
     payload(): string {
-      return JSON.stringify(
-        rows.map((r) => ({
-          product_id: r.product_id,
-          variant_id: r.variant_id,
-          category_id: r.category_id,
-          name: r.name,
-          sku: r.sku,
-          unit: r.unit,
-          qty: r.qty,
-          price_override: r.price_override,
-          line_discount: r.line_discount,
-        })),
-      );
+      return serialise(rows);
+    },
+
+    /** The cart as it would be with line i's discount set to amount. */
+    payloadWithDiscount(i: number, amount: string): string {
+      return serialise(rows.map((r, x) => (x === i ? { ...r, line_discount: amount } : r)));
     },
 
     async restore(cartJSON: string) {

@@ -12,6 +12,7 @@ import (
 	"mauzo/internal/modules/customers"
 	"mauzo/pkg/money"
 	"mauzo/pkg/pricecalc"
+	"mauzo/pkg/taxcalc"
 )
 
 // resolveLines loads products, resolves variants and computes the unit price:
@@ -49,6 +50,9 @@ func (s *Service) resolveLines(ctx context.Context, in CompleteInput, authz *Cas
 			continue
 		}
 		l := line{product: p, variantID: variantID, variantPub: li.VariantID, qty: qty, name: p.Name, sku: p.SKU}
+		if l.taxCode, l.taxRate, err = s.taxOf(ctx, p, in.SoldAt); err != nil {
+			return nil, err
+		}
 		if vName != "" {
 			l.name = p.Name + " · " + vName
 		}
@@ -56,13 +60,14 @@ func (s *Service) resolveLines(ctx context.Context, in CompleteInput, authz *Cas
 			l.sku = vSKU
 		}
 		if li.PriceOverride != nil && *li.PriceOverride != "" {
-			if !authz.Perms["pos.price.override"] && in.SupervisorID == nil {
-				return nil, ErrPriceOverride
-			}
 			ov, err := decimal.NewFromString(*li.PriceOverride)
 			if err != nil || ov.LessThan(decimal.Zero) {
 				fields[pref+"price_override"] = "invalid"
 				continue
+			}
+			if !authz.Perms["pos.price.override"] && in.SupervisorID == nil &&
+				!s.scalePriceMatches(ctx, in.TenantID, li, ov) {
+				return nil, ErrPriceOverride
 			}
 			l.unit, l.override = ov, true
 		} else {
@@ -193,10 +198,10 @@ func finalizeLines(orderDiscount string, lines []line, authz *CashierAuthz, supe
 			l.discount = gross // promo + manual can never make a line negative
 		}
 		l.total = gross.Sub(l.discount).Round(2)
-		l.taxRate = l.product.VatRate
-		if l.taxRate != nil && l.taxRate.Sign() > 0 {
-			// VAT-inclusive pricing: tax = total × rate/(100+rate).
-			l.tax = l.total.Mul(*l.taxRate).Div(decimal.NewFromInt(100).Add(*l.taxRate)).Round(2)
+		l.tax = decimal.Zero
+		if l.taxRate != nil && taxcalc.Charges(l.taxCode) {
+			// VAT-inclusive pricing: tax = total × rate/(100+rate), half-up.
+			l.tax = taxcalc.InclusiveTax(l.total, *l.taxRate)
 		}
 		discount = discount.Add(l.discount)
 		tax = tax.Add(l.tax)
@@ -344,4 +349,26 @@ func (s *Service) paymentRows(ctx context.Context, tenantID uint64, customer *cu
 		}
 	}
 	return out, change.Round(2), nil
+}
+
+// scalePriceMatches reports whether a line's price comes from a
+// price-embedded scale label: the label decodes (with the tenant's scale
+// settings) to this product/variant at exactly the line's unit price. Such a
+// price is printed by the shop's own scale, so it needs no override right.
+func (s *Service) scalePriceMatches(ctx context.Context, tenantID uint64, li LineInput, price decimal.Decimal) bool {
+	if li.ScaleCode == "" || s.catalog == nil {
+		return false
+	}
+	res, err := s.catalog.Lookup(ctx, tenantID, li.ScaleCode)
+	if err != nil || res.Source != "scale" || res.Scale == nil || res.Scale.Embedded != "price" {
+		return false
+	}
+	if res.Product.ID != li.ProductID {
+		return false
+	}
+	if li.VariantID != "" && (res.Variant == nil || res.Variant.ID != li.VariantID) {
+		return false
+	}
+	got, err := decimal.NewFromString(res.Price)
+	return err == nil && got.Equal(price)
 }

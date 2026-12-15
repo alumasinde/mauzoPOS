@@ -15,6 +15,19 @@ import (
 // re-authorization.
 const grantTTL = 2 * time.Minute
 
+// saleGrantTTL is the life of a grant that approves a sale's discount or
+// price: the supervisor approves when the discount is given, and the sale
+// may be paid a while later (an M-Pesa prompt, a customer fetching cash).
+const saleGrantTTL = 30 * time.Minute
+
+// ttlFor returns how long a grant for perm stays valid.
+func ttlFor(perm string) time.Duration {
+	if perm == PermDiscountOverride || perm == PermPriceOverride {
+		return saleGrantTTL
+	}
+	return grantTTL
+}
+
 type grant struct {
 	tenantID   uint64 // grants are bound to the device that minted them
 	userID     uint64
@@ -57,8 +70,14 @@ func (s *Service) Authorize(ctx context.Context, d Device, perm, pin string) (Au
 			if err != nil {
 				return AuthorizeResult{}, err
 			}
+			now := time.Now()
 			s.mu.Lock()
-			s.grants[tok] = grant{tenantID: d.TenantID, userID: u.ID, permission: perm, expires: time.Now().Add(grantTTL)}
+			for k, g := range s.grants { // unused grants (a cancelled cart) expire here
+				if now.After(g.expires) {
+					delete(s.grants, k)
+				}
+			}
+			s.grants[tok] = grant{tenantID: d.TenantID, userID: u.ID, permission: perm, expires: now.Add(ttlFor(perm))}
 			s.mu.Unlock()
 			return AuthorizeResult{Name: u.Name, Grant: tok, SupervisorID: u.PublicID}, nil
 		}

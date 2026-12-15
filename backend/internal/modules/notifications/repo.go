@@ -97,12 +97,13 @@ func (r *Repo) Expiring(ctx context.Context, tenantID uint64, branchIDs []uint64
 	}
 	err := r.db.SelectContext(ctx, &rows,
 		`SELECT pb.id AS batch_id, p.name AS product, pb.batch_no, br.name AS branch,
-			pb.expiry_date AS expiry, DATEDIFF(pb.expiry_date, CURDATE()) AS days
+			pb.expiry_date AS expiry, COALESCE(DATEDIFF(pb.expiry_date, CURDATE()), 0) AS days
 		 FROM stock_balances b
 		 JOIN product_batches pb ON pb.id = b.batch_id
 		 JOIN products p ON p.id = b.product_id
 		 JOIN branches br ON br.id = b.branch_id
 		 WHERE b.tenant_id = ? AND b.qty > 0 AND pb.expiry_date IS NOT NULL
+		   AND pb.expiry_date > '1000-01-01'
 		   AND pb.expiry_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)`+bw+`
 		 GROUP BY pb.id, p.name, pb.batch_no, br.name, pb.expiry_date
 		 ORDER BY pb.expiry_date LIMIT 50`,

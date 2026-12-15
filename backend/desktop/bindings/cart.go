@@ -19,6 +19,9 @@ type CartLine struct {
 	Qty           string `json:"qty"`
 	PriceOverride string `json:"price_override"`
 	Discount      string `json:"discount"` // cashier line discount (absolute)
+	// ScaleCode is the scale label a price-embedded line came from; the
+	// server accepts that price without the price-override right.
+	ScaleCode string `json:"scale_code,omitempty"`
 }
 
 // Quote prices the whole cart (tiers + promos + VAT) against the local mirror.

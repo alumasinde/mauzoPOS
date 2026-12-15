@@ -33,6 +33,20 @@ type Config struct {
 	// MpesaCredKey encrypts stored Daraja credentials (AES-256-GCM). Required
 	// in production; development falls back to a derived key.
 	MpesaCredKey string
+	// EtimsKey encrypts stored KRA eTIMS communication keys (ENCRYPTION_KEY,
+	// falling back to MpesaCredKey). Changing it makes saved keys unreadable:
+	// every branch device must then be initialised again.
+	EtimsKey string
+	// EtimsBaseURL overrides the KRA OSCU endpoint (tests, a KRA-issued
+	// alternative host). Empty = the official sandbox/production URL chosen
+	// per device.
+	EtimsBaseURL string
+	// TrustedProxies are the reverse proxies (IPs or CIDRs) whose
+	// X-Forwarded-For / X-Real-IP headers name the real client. Empty = trust
+	// none: the TCP peer is the client.
+	TrustedProxies []string
+	// MetricsToken, when set, is required as "Bearer <token>" on /metrics.
+	MetricsToken string
 }
 
 // OnboardingConfig holds new-tenant onboarding settings.
@@ -176,11 +190,18 @@ func Load(envFiles ...string) (Config, error) {
 		Onboarding: OnboardingConfig{
 			TrialDays: e.int("ONBOARDING_TRIAL_DAYS", 14),
 		},
-		UploadDir:    getStr("UPLOAD_DIR", "uploads"),
-		MpesaCredKey: getStr("MPESA_CRED_KEY", getStr("ENCRYPTION_KEY", "")),
+		UploadDir:      getStr("UPLOAD_DIR", "uploads"),
+		MpesaCredKey:   getStr("MPESA_CRED_KEY", getStr("ENCRYPTION_KEY", "")),
+		EtimsKey:       getStr("ENCRYPTION_KEY", getStr("MPESA_CRED_KEY", "")),
+		EtimsBaseURL:   getStr("ETIMS_BASE_URL", ""),
+		TrustedProxies: getList("TRUSTED_PROXIES"),
+		MetricsToken:   getStr("METRICS_TOKEN", ""),
 	}
 	if e.err != nil {
 		return Config{}, e.err
+	}
+	if err := cfg.Validate(); err != nil {
+		return Config{}, err
 	}
 	return cfg, nil
 }

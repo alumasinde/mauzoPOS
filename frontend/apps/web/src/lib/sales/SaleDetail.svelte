@@ -83,6 +83,13 @@
       <div><span>Terminal</span><strong>{sale.terminal || '—'}</strong></div>
       <div><span>Cashier</span><strong>{sale.cashier || '—'}</strong></div>
       <div><span>Customer</span><strong>{sale.customer || 'Walk-in'}</strong></div>
+      {#if sale.buyer_pin}
+        <div>
+          <span>Buyer KRA PIN</span><strong>
+            {sale.buyer_pin}{sale.buyer_name ? ` · ${sale.buyer_name}` : ''}
+          </strong>
+        </div>
+      {/if}
       <div><span>Sold at</span><strong>{formatDate(sale.sold_at)}</strong></div>
       {#if sale.voided_at}
         <div><span>Voided</span><strong>{formatDate(sale.voided_at)}</strong></div>
@@ -102,6 +109,7 @@
                 <span class="dim">· {it.sku}</span>{/if}
               {#if it.promotion}<span class="promo">{it.promotion}</span>{/if}
               {#if it.price_override}<span class="dim">(override)</span>{/if}
+              {#if it.tax_code}<span class="dim" title="KRA tax type">[{it.tax_code}]</span>{/if}
             </td>
             <td>{it.qty}</td>
             <td>{formatMoney(it.unit_price)}</td>

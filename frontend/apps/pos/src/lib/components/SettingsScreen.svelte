@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   import { onMount } from 'svelte';
   import { desktop, type TerminalSettings } from '../desktop';
 
@@ -42,7 +43,7 @@
       msg = 'Test receipt sent to the printer.';
       setTimeout(() => (msg = ''), 4000);
     } catch (e) {
-      err = e instanceof Error ? e.message : 'Test print failed';
+      err = errMsg(e, 'Test print failed');
     } finally {
       testing = false;
     }
@@ -54,7 +55,7 @@
     try {
       await bridge.OpenDrawer();
     } catch (e) {
-      err = e instanceof Error ? e.message : 'Could not open the drawer';
+      err = errMsg(e, 'Could not open the drawer');
     }
   }
 
@@ -67,7 +68,7 @@
       msg = 'Saved.';
       setTimeout(() => (msg = ''), 2500);
     } catch (e) {
-      err = e instanceof Error ? e.message : 'Save failed';
+      err = errMsg(e, 'Save failed');
     } finally {
       busy = false;
     }

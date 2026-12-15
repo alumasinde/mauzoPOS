@@ -20,6 +20,7 @@ import (
 	"mauzo/internal/modules/catalog"
 	"mauzo/internal/modules/customers"
 	"mauzo/internal/modules/dashboard"
+	"mauzo/internal/modules/etims"
 	"mauzo/internal/modules/inventory"
 	"mauzo/internal/modules/mpesa"
 	"mauzo/internal/modules/notifications"
@@ -29,6 +30,7 @@ import (
 	"mauzo/internal/modules/purchasing"
 	"mauzo/internal/modules/receipts"
 	"mauzo/internal/modules/registry"
+	"mauzo/internal/modules/releases"
 	"mauzo/internal/modules/reports"
 	"mauzo/internal/modules/roles"
 	"mauzo/internal/modules/sales"
@@ -37,6 +39,7 @@ import (
 	"mauzo/internal/modules/subscriptions"
 	"mauzo/internal/modules/syncmon"
 	"mauzo/internal/modules/system"
+	"mauzo/internal/modules/tax"
 	"mauzo/internal/modules/tenants"
 	"mauzo/internal/modules/terminals"
 	"mauzo/internal/modules/users"
@@ -45,7 +48,13 @@ import (
 // New builds the HTTP router: global middleware and module routes.
 func New(c *app.Container) http.Handler {
 	r := chi.NewRouter()
+	// The real client address first: everything after it (rate limit, audit,
+	// logs) must see the customer, not nginx.
+	r.Use(mw.ClientIP(c.Config.TrustedProxies))
 	r.Use(chimw.RequestID)
+	if c.Metrics != nil {
+		r.Use(c.Metrics.Middleware)
+	}
 	r.Use(mw.RequestLogger(c.Log))
 	r.Use(mw.Recoverer)
 	r.Use(mw.CORS(c.Config.HTTP.AllowedOrigins))
@@ -56,6 +65,10 @@ func New(c *app.Container) http.Handler {
 	})
 
 	system.Routes(r, c.System)
+	if c.Metrics != nil {
+		// Scraped from inside the deployment network; nginx never exposes it.
+		r.Method(http.MethodGet, "/metrics", c.Metrics.Handler(c.Config.MetricsToken))
+	}
 
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Use(c.RateLimiter.Handler)
@@ -82,6 +95,8 @@ func platformRoutes(r chi.Router, c *app.Container) {
 		subscriptions.PlatformRoutes(r, c.Plans)
 		registry.PlatformRoutes(r, c.Modules)
 		reports.PlatformRoutes(r, c.Reports)
+		tax.PlatformRoutes(r, c.Tax)
+		releases.PlatformRoutes(r, c.Releases)
 	})
 }
 
@@ -113,6 +128,8 @@ func tenantRoutes(r chi.Router, c *app.Container) {
 		reports.TenantRoutes(r, c.Reports)
 		notifications.TenantRoutes(r, c.Notifications)
 		syncmon.TenantRoutes(r, c.Sync)
+		tax.TenantRoutes(r, c.Tax)
+		etims.TenantRoutes(r, c.Etims)
 		onboarding.TenantRoutes(r, c.Onboarding)
 	})
 }

@@ -34,7 +34,19 @@
     // Reset whenever a new error arrives or the pad remounts.
     if (error) pin = '';
   });
+
+  // The physical keyboard works too: digits, Backspace, Enter.
+  function onkey(e: KeyboardEvent) {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (/^[0-9]$/.test(e.key)) press(e.key);
+    else if (e.key === 'Backspace') press('back');
+    else if (e.key === 'Enter') submit();
+    else return;
+    e.preventDefault();
+  }
 </script>
+
+<svelte:window onkeydown={onkey} />
 
 <div class="pad">
   <h2>{title}</h2>

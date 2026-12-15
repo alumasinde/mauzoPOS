@@ -1,9 +1,10 @@
 <script lang="ts">
-  // Checkout modals (price check, quantity, discount, supervisor PIN, more,
-  // unknown barcode); open() also routes to the pay and held components.
-  import { desktop, type PayResult } from '../desktop';
+  // Checkout modals (price check, quantity, discount, more, unknown barcode);
+  // open() also routes to the pay and held components. The supervisor PIN is
+  // SupervisorPrompt (access.approve), mounted once in App.
+  import { type PayResult } from '../desktop';
   import { cart } from '../cart.svelte';
-  import PinPad from './PinPad.svelte';
+  import { access } from '../access.svelte';
   import PayModal from './PayModal.svelte';
   import HeldModal from './HeldModal.svelte';
   import ValuePrompt from './ValuePrompt.svelte';
@@ -13,6 +14,7 @@
   import ShiftFlow from './ShiftFlow.svelte';
   import UnknownBarcode from './UnknownBarcode.svelte';
   import PriceCheck from './PriceCheck.svelte';
+  import DiscountModal from './DiscountModal.svelte';
 
   type Modal =
     | 'none'
@@ -20,7 +22,6 @@
     | 'quantity'
     | 'discount'
     | 'held'
-    | 'supervisor'
     | 'pay'
     | 'more'
     | 'unknown'
@@ -49,33 +50,45 @@
     onswitch: () => void;
   } = $props();
 
-  const bridge = desktop();
   let which = $state<Modal>('none');
-  let pendingSupervisor: (() => void) | null = $state(null);
   // The pay modal's method defaults to the action bar's; a feed pick forces mpesa.
   let payMethod = $state('');
 
   // price check
   let pcCode = $state('');
 
-  // quantity / discount
+  // quantity
   let qtyValue = $state('');
-  let discValue = $state('');
-
-  // supervisor
-  let supError = $state('');
-  let supBusy = $state(false);
 
   // unknown barcode
   let unknownCode = $state('');
 
+  // "Exact cash" (F9): the pay drawer takes the exact amount in cash and
+  // completes at once.
+  let payExact = $state(false);
+
   export function open(m: Modal, code = '') {
     if (m === 'pay') payMethod = '';
+    payExact = false;
     which = m;
     if (m === 'pricecheck') pcCode = code;
     if (m === 'quantity') qtyValue = String(cart.rows[cart.selected]?.qty ?? 1);
-    if (m === 'discount') discValue = '';
     if (m === 'unknown') unknownCode = code;
+  }
+
+  /** Pays the whole cart in exact cash in one step. */
+  export function payExactCash() {
+    open('pay');
+    payMethod = 'cash';
+    payExact = true;
+  }
+
+  // Esc closes the small dialogs (pay and held handle their own keys).
+  function onkey(e: KeyboardEvent) {
+    if (e.key !== 'Escape' || access.pending) return;
+    if (which === 'none' || which === 'pay' || which === 'held') return;
+    e.preventDefault();
+    close();
   }
 
   /** A modal is showing — checkout shortcuts (Esc = cancel sale) must not fire. */
@@ -93,43 +106,17 @@
     onpaid(r);
   }
 
-  export function withSupervisor(fn: () => void) {
-    pendingSupervisor = fn;
-    supError = '';
-    which = 'supervisor';
-  }
-
-  async function supervisorPin(pin: string) {
-    if (!bridge) return;
-    supBusy = true;
-    try {
-      const res = await bridge.Authorize('pos.supervisor.authorize', pin);
-      if (res.grant) cart.grant = res.grant; // consumed by the next Pay
-      const fn = pendingSupervisor;
-      pendingSupervisor = null;
-      close();
-      fn?.();
-    } catch (e) {
-      supError = e instanceof Error ? e.message : 'Not authorised';
-    } finally {
-      supBusy = false;
-    }
-  }
-
   async function applyQty() {
     const n = Number(qtyValue);
     if (n > 0) await cart.setQty(cart.selected, n);
     close();
   }
-
-  async function applyDiscount() {
-    await cart.setDiscount(cart.selected, discValue || '0');
-    close();
-  }
 </script>
 
+<svelte:window onkeydown={onkey} />
+
 {#if which === 'pay'}
-  <PayModal {currency} method={payMethod || method} onclose={close} onpaid={paid} />
+  <PayModal {currency} method={payMethod || method} exact={payExact} onclose={close} onpaid={paid} />
 {:else if which === 'mpesa'}
   <div class="overlay" role="presentation" onclick={(e) => e.target === e.currentTarget && close()}>
     <MpesaFeedModal
@@ -159,24 +146,7 @@
         oncancel={close}
       />
     {:else if which === 'discount'}
-      <ValuePrompt
-        title="Line discount — {cart.rows[cart.selected]?.name ?? ''}"
-        bind:value={discValue}
-        placeholder="Amount off (e.g. 20)"
-        onsubmit={applyDiscount}
-        oncancel={close}
-      />
-    {:else if which === 'supervisor'}
-      <div class="modal">
-        <PinPad
-          title="Supervisor authorisation"
-          subtitle="This action needs a supervisor PIN"
-          error={supError}
-          busy={supBusy}
-          onsubmit={supervisorPin}
-          oncancel={close}
-        />
-      </div>
+      <DiscountModal {currency} onclose={close} />
     {:else if which === 'more'}
       <MoreModal
         onclose={close}
@@ -203,12 +173,5 @@
     display: grid;
     place-items: center;
     z-index: 40;
-  }
-  .modal {
-    width: min(420px, 92vw);
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    padding: var(--space-5);
-    box-shadow: 0 12px 40px rgb(0 0 0 / 0.3);
   }
 </style>

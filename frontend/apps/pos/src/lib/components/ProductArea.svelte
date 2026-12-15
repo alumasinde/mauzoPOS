@@ -4,18 +4,11 @@
   import { cart } from '../cart.svelte';
   import { desktop, type Category, type POSLayout, type Product } from '../desktop';
   import { formatMoney } from '../money';
+  import { TILE_ICONS, gridColumns } from '../productgrid';
 
   let { currency = 'KSh', layout = null }: { currency?: string; layout?: POSLayout | null } = $props();
 
-  // grid_columns is a density hint, not a literal count: on a wide fullscreen
-  // till 4 fixed columns would make each tile ~350px wide. Translate it to a
-  // minimum tile width and let auto-fill use the space — tiles stay roughly
-  // finger-sized on any display.
-  const gridStyle = $derived.by(() => {
-    const cols = layout?.grid_columns ?? 0;
-    const min = cols > 0 ? Math.max(96, Math.round(640 / cols)) : 150;
-    return `grid-template-columns: repeat(auto-fill, minmax(${min}px, 1fr));`;
-  });
+  const gridStyle = $derived(gridColumns(layout?.grid_columns ?? 0));
 
   const bridge = desktop();
   let categories = $state<Category[]>([]);
@@ -24,19 +17,6 @@
   let query = $state('');
   let searching = $state(false);
   let searchEl: HTMLInputElement | null = $state(null);
-
-  const TILE_ICONS = [
-    'cart',
-    'basket',
-    'cup',
-    'bottle',
-    'spray',
-    'gift',
-    'sparkle',
-    'drumstick',
-    'loaf',
-    'bottle',
-  ];
 
   async function loadCategories() {
     if (!bridge) return;
@@ -48,20 +28,46 @@
     products = await bridge.Grid(active).catch(() => []);
   }
 
+  // Typing searches after a short pause; only the newest answer is shown.
+  let searchSeq = 0;
+  let searchTimer: ReturnType<typeof setTimeout> | null = null;
+
   async function search() {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = null;
     if (!bridge) return;
+    const seq = ++searchSeq;
     const q = query.trim();
     if (q.length < 2) {
-      searching = false;
-      return loadGrid();
+      if (searching) {
+        searching = false;
+        await loadGrid();
+      }
+      return;
     }
     searching = true;
-    products = await bridge.SearchProducts(q).catch(() => []);
+    const found = await bridge.SearchProducts(q).catch(() => []);
+    if (seq === searchSeq) products = found;
+  }
+
+  function searchSoon() {
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => void search(), 120);
+  }
+
+  // Enter in the box: a scanner typing into it (or a typed barcode) adds the
+  // item, like a scan anywhere else; words search.
+  async function enter() {
+    const q = query.trim();
+    if (/^[0-9]{6,}$/.test(q)) await handleCode(q);
+    else await search();
   }
 
   // Scans land here via App: barcode → scanLocal → add to cart.
   export async function handleCode(code: string) {
     if (!bridge) return;
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = null;
     const item = await bridge.Scan(code);
     if (item.unknown) {
       query = code;
@@ -71,10 +77,12 @@
       }
       return;
     }
+    // The grid only needs reloading when a search result list was showing.
+    const wasSearching = searching;
     query = '';
     searching = false;
     await cart.add(item);
-    void loadGrid();
+    if (wasSearching) void loadGrid();
   }
 
   function pick(c: number | null) {
@@ -97,11 +105,14 @@
     <input
       bind:this={searchEl}
       bind:value={query}
-      oninput={search}
+      oninput={searchSoon}
+      onkeydown={(e) => e.key === 'Enter' && void enter()}
       placeholder="Scan barcode or search product…"
       aria-label="Scan or search"
     />
-    <button class="find" onclick={search} aria-label="Search"><Icon name="search" size={20} /></button>
+    <button class="find" onclick={() => void search()} aria-label="Search">
+      <Icon name="search" size={20} />
+    </button>
   </div>
 
   <div class="tiles">
@@ -124,7 +135,7 @@
 
   <div class="grid" style={gridStyle}>
     {#each products as p (p.variant_id ? `v${p.variant_id}` : p.id)}
-      <button class="prod" onclick={() => cart.addProduct(p)}>
+      <button class="prod" onclick={() => void cart.addProduct(p)}>
         <span class="img">
           {p.name[0]}{#if layout?.weighted_items && p.sell_by === 'weight'}<i class="kg">
               <Icon name="scale" size={12} />

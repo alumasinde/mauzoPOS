@@ -22,6 +22,7 @@ import (
 var importColumns = []string{
 	"sku", "name", "kind", "sell_by", "price", "cost", "vat_rate", "deposit",
 	"track_stock", "category", "brand", "unit", "barcodes", "components",
+	"tax_code", "etims_item_class", "etims_pkg_unit", "etims_qty_unit", "origin_country",
 }
 
 // ImportResult is a per-row outcome of a CSV import.
@@ -145,6 +146,17 @@ func (s *Service) importRow(ctx context.Context, tenantID uint64, col map[string
 		Deposit:  moneyCell(get("deposit")),
 		UnitCode: unitCode(get("unit")),
 	}
+	// Tax/eTIMS columns only when the file has them: an older export without
+	// them must not wipe classifications.
+	opt := func(name string) *string {
+		if _, ok := col[name]; !ok {
+			return nil
+		}
+		v := get(name)
+		return &v
+	}
+	req.TaxCode, req.EtimsItemClass = opt("tax_code"), opt("etims_item_class")
+	req.EtimsPkgUnit, req.EtimsQtyUnit, req.OriginCountry = opt("etims_pkg_unit"), opt("etims_qty_unit"), opt("origin_country")
 	if ts := get("track_stock"); ts != "" {
 		v, err := boolCell(ts)
 		if err != nil {
@@ -269,6 +281,7 @@ func (s *Service) exportRecords(ctx context.Context, tenantID uint64) ([][]strin
 			str(r.Cost), str(r.VatRate), str(r.Deposit),
 			strconv.FormatBool(r.TrackStock), str(r.Category), str(r.Brand),
 			str(r.Unit), str(r.Barcodes), str(r.Components),
+			str(r.TaxCode), str(r.EtimsItemClass), str(r.EtimsPkgUnit), str(r.EtimsQtyUnit), str(r.OriginCountry),
 		})
 	}
 	return out, nil

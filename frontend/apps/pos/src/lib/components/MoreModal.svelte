@@ -6,6 +6,10 @@
   import FailedSalesModal from './FailedSalesModal.svelte';
   import { shift, refreshShift, shiftDrawer } from '../shift.svelte';
   import { formatMoney } from '../money';
+  import { access } from '../access.svelte';
+  // Buttons for actions this role cannot do are greyed out (the server
+  // refuses them anyway).
+  const NO = 'Your role cannot do this';
   // The "More" action sheet — switch cashier, lock, held sales, M-Pesa feed,
   // find sale, shift actions, exit. Sync lives on the top bar now.
   let {
@@ -66,28 +70,55 @@
       <Icon name="user" size={26} /><span>Switch cashier</span>
     </button>
     <button class="btn" onclick={run(onlock)}><Icon name="lock" size={26} /><span>Lock till</span></button>
-    <button class="btn" onclick={onheld}><Icon name="pause" size={26} /><span>Held sales</span></button>
+    <button class="btn" onclick={onheld} disabled={!access.canAny('pos.sale.hold', 'pos.sale.recall')}>
+      <Icon name="pause" size={26} /><span>Held sales</span>
+    </button>
     <button class="btn" onclick={onlookup}><Icon name="search" size={26} /><span>Find sale</span></button>
     <button class="btn" onclick={onmpesa}>
       <Icon name="phone" size={26} /><span>M-Pesa</span>
       {#if mpesafeed.count > 0}<em class="badge">{mpesafeed.count}</em>{/if}
     </button>
     {#if !shift.current}
-      <button class="btn" onclick={() => onshift('shiftopen')}>
+      <button
+        class="btn"
+        onclick={() => onshift('shiftopen')}
+        disabled={!access.can('pos.shift.open')}
+        title={access.can('pos.shift.open') ? '' : NO}
+      >
         <Icon name="clock" size={26} /><span>Open shift</span>
       </button>
     {:else}
-      <button class="btn" onclick={() => onshift('shiftcash')}>
+      <button
+        class="btn"
+        onclick={() => onshift('shiftcash')}
+        disabled={!access.can('pos.cash.in_out')}
+        title={access.can('pos.cash.in_out') ? '' : NO}
+      >
         <Icon name="banknote" size={26} /><span>Cash in / out</span>
       </button>
-      <button class="btn" onclick={() => onshift('shiftreport')}>
+      <button
+        class="btn"
+        onclick={() => onshift('shiftreport')}
+        disabled={!access.can('pos.report.x')}
+        title={access.can('pos.report.x') ? '' : NO}
+      >
         <Icon name="file" size={26} /><span>X report</span>
       </button>
-      <button class="btn" onclick={() => onshift('shiftclose')}>
+      <button
+        class="btn"
+        onclick={() => onshift('shiftclose')}
+        disabled={!access.can('pos.shift.close')}
+        title={access.can('pos.shift.close') ? '' : NO}
+      >
         <Icon name="logout" size={26} /><span>Close shift</span>
       </button>
     {/if}
-    <button class="btn" onclick={drawer} disabled={drawerBusy}>
+    <button
+      class="btn"
+      onclick={drawer}
+      disabled={drawerBusy || !access.can('pos.drawer.open')}
+      title={access.can('pos.drawer.open') ? '' : NO}
+    >
       <Icon name="inbox" size={26} /><span>Open drawer</span>
     </button>
     <button class="btn" onclick={quit}><Icon name="power" size={26} /><span>Exit app</span></button>
@@ -146,6 +177,15 @@
     background: var(--color-surface);
     cursor: pointer;
     color: var(--color-primary);
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    color: var(--color-text-muted);
+    background: var(--color-surface-muted);
+    cursor: not-allowed;
+    opacity: 0.6;
   }
   .badge {
     position: absolute;

@@ -59,7 +59,9 @@ func (a *App) SyncPending() (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	rows := append(due, probe...)
+	rows := make([]localdb.PendingSale, 0, len(due)+len(probe))
+	rows = append(rows, due...)
+	rows = append(rows, probe...)
 	if len(rows) == 0 {
 		return 0, nil
 	}
@@ -104,7 +106,7 @@ func (a *App) uploadChunk(rows []localdb.PendingSale) (int, error) {
 	var out struct {
 		Results []uploadAck `json:"results"`
 	}
-	err := a.request("POST", "/api/v1/pos/sync/upload", map[string]any{"sales": items}, &out)
+	err := a.requestLong("POST", "/api/v1/pos/sync/upload", map[string]any{"sales": items}, &out)
 	if errors.Is(err, ErrOffline) {
 		return 0, err // nobody's fault: try again next pass, no attempt counted
 	}

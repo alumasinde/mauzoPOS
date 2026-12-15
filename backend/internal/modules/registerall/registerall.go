@@ -13,6 +13,7 @@ import (
 	_ "mauzo/internal/modules/businesstypes" // permissions
 	_ "mauzo/internal/modules/catalog"       // permissions
 	_ "mauzo/internal/modules/dashboard"     // permissions + widgets
+	_ "mauzo/internal/modules/etims"         // permissions
 	_ "mauzo/internal/modules/inventory"     // permissions
 	_ "mauzo/internal/modules/mpesa"         // permissions (module pending)
 	_ "mauzo/internal/modules/onboarding"    // routes
@@ -22,12 +23,14 @@ import (
 	_ "mauzo/internal/modules/purchasing"    // permissions (module pending)
 	_ "mauzo/internal/modules/receipts"      // permissions (module pending)
 	_ "mauzo/internal/modules/registry"      // permissions
+	_ "mauzo/internal/modules/releases"      // permissions
 	_ "mauzo/internal/modules/reports"       // permissions (module pending)
 	_ "mauzo/internal/modules/roles"         // permissions
 	_ "mauzo/internal/modules/sales"         // permissions (module pending)
 	_ "mauzo/internal/modules/settings"      // permissions + settings schemas
 	_ "mauzo/internal/modules/subscriptions" // permissions
 	_ "mauzo/internal/modules/syncmon"       // permissions
+	_ "mauzo/internal/modules/tax"           // permissions
 	_ "mauzo/internal/modules/tenants"       // permissions
 	_ "mauzo/internal/modules/terminals"     // permissions
 	_ "mauzo/internal/modules/users"         // permissions

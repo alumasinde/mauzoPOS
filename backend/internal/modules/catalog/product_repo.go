@@ -21,7 +21,8 @@ type ProductRepo struct {
 func NewProductRepo(conn *sqlx.DB) *ProductRepo { return &ProductRepo{db: conn} }
 
 const prodCols = `id, tenant_id, public_id, sku, name, description, kind,
-	category_id, brand_id, unit_id, sell_by, price, cost, vat_rate, deposit,
+	category_id, brand_id, unit_id, sell_by, price, cost, vat_rate, tax_code,
+	etims_item_class, etims_pkg_unit, etims_qty_unit, origin_country, deposit,
 	track_stock, attributes, status, created_at, updated_at`
 
 // ListFilter narrows a product list.
@@ -131,10 +132,12 @@ func (r *ProductRepo) BySKU(ctx context.Context, tenantID uint64, sku string) (P
 func (r *ProductRepo) Create(ctx context.Context, q db.Querier, p *Product) error {
 	res, err := q.ExecContext(ctx,
 		`INSERT INTO products (tenant_id, public_id, sku, name, description, kind, category_id,
-			brand_id, unit_id, sell_by, price, cost, vat_rate, deposit, track_stock, attributes, status)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			brand_id, unit_id, sell_by, price, cost, vat_rate, tax_code, etims_item_class,
+			etims_pkg_unit, etims_qty_unit, origin_country, deposit, track_stock, attributes, status)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		p.TenantID, p.PublicID, p.SKU, p.Name, p.Description, p.Kind, p.CategoryID, p.BrandID,
-		p.UnitID, p.SellBy, p.Price, p.Cost, p.VatRate, p.Deposit, p.TrackStock, p.Attributes, p.Status)
+		p.UnitID, p.SellBy, p.Price, p.Cost, p.VatRate, p.TaxCode, p.EtimsItemClass,
+		p.EtimsPkgUnit, p.EtimsQtyUnit, p.OriginCountry, p.Deposit, p.TrackStock, p.Attributes, p.Status)
 	if err != nil {
 		return err
 	}
@@ -158,10 +161,12 @@ func (r *ProductRepo) Create(ctx context.Context, q db.Querier, p *Product) erro
 func (r *ProductRepo) Update(ctx context.Context, q db.Querier, p *Product) error {
 	_, err := q.ExecContext(ctx,
 		`UPDATE products SET sku = ?, name = ?, description = ?, kind = ?, category_id = ?,
-			brand_id = ?, unit_id = ?, sell_by = ?, price = ?, cost = ?, vat_rate = ?, deposit = ?,
-			track_stock = ?, attributes = ?, status = ? WHERE id = ?`,
+			brand_id = ?, unit_id = ?, sell_by = ?, price = ?, cost = ?, vat_rate = ?, tax_code = ?,
+			etims_item_class = ?, etims_pkg_unit = ?, etims_qty_unit = ?, origin_country = ?,
+			deposit = ?, track_stock = ?, attributes = ?, status = ? WHERE id = ?`,
 		p.SKU, p.Name, p.Description, p.Kind, p.CategoryID, p.BrandID, p.UnitID, p.SellBy,
-		p.Price, p.Cost, p.VatRate, p.Deposit, p.TrackStock, p.Attributes, p.Status, p.ID)
+		p.Price, p.Cost, p.VatRate, p.TaxCode, p.EtimsItemClass, p.EtimsPkgUnit, p.EtimsQtyUnit,
+		p.OriginCountry, p.Deposit, p.TrackStock, p.Attributes, p.Status, p.ID)
 	return err
 }
 
@@ -338,6 +343,7 @@ func (r *ProductRepo) ExportRows(ctx context.Context, tenantID uint64) ([]Export
 	var rows []ExportRow
 	err := r.db.SelectContext(ctx, &rows,
 		`SELECT p.sku, p.name, p.kind, p.sell_by, p.price, p.cost, p.vat_rate, p.deposit,
+				p.tax_code, p.etims_item_class, p.etims_pkg_unit, p.etims_qty_unit, p.origin_country,
 				p.track_stock, p.status, c.name AS category, b.name AS brand, u.code AS unit,
 				(SELECT GROUP_CONCAT(bc.barcode ORDER BY bc.id SEPARATOR '|')
 				 FROM product_barcodes bc WHERE bc.product_id = p.id) AS barcodes,
@@ -355,19 +361,24 @@ func (r *ProductRepo) ExportRows(ctx context.Context, tenantID uint64) ([]Export
 
 // ExportRow is one flat CSV line.
 type ExportRow struct {
-	SKU        string  `db:"sku"`
-	Name       string  `db:"name"`
-	Kind       string  `db:"kind"`
-	SellBy     string  `db:"sell_by"`
-	Price      string  `db:"price"`
-	Cost       *string `db:"cost"`
-	VatRate    *string `db:"vat_rate"`
-	Deposit    *string `db:"deposit"`
-	TrackStock bool    `db:"track_stock"`
-	Status     string  `db:"status"`
-	Category   *string `db:"category"`
-	Brand      *string `db:"brand"`
-	Unit       *string `db:"unit"`
-	Barcodes   *string `db:"barcodes"`
-	Components *string `db:"components"`
+	SKU            string  `db:"sku"`
+	Name           string  `db:"name"`
+	Kind           string  `db:"kind"`
+	SellBy         string  `db:"sell_by"`
+	Price          string  `db:"price"`
+	Cost           *string `db:"cost"`
+	VatRate        *string `db:"vat_rate"`
+	Deposit        *string `db:"deposit"`
+	TrackStock     bool    `db:"track_stock"`
+	Status         string  `db:"status"`
+	Category       *string `db:"category"`
+	Brand          *string `db:"brand"`
+	Unit           *string `db:"unit"`
+	Barcodes       *string `db:"barcodes"`
+	Components     *string `db:"components"`
+	TaxCode        *string `db:"tax_code"`
+	EtimsItemClass *string `db:"etims_item_class"`
+	EtimsPkgUnit   *string `db:"etims_pkg_unit"`
+	EtimsQtyUnit   *string `db:"etims_qty_unit"`
+	OriginCountry  *string `db:"origin_country"`
 }

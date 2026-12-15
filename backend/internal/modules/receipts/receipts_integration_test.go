@@ -298,3 +298,41 @@ func TestLogoValidationAndPreview(t *testing.T) {
 		t.Fatalf("invalid body: %v", err)
 	}
 }
+
+// fakeFiscal stands in for eTIMS: pending until signed is set.
+type fakeFiscal struct{ signed *receiptfmt.Fiscal }
+
+func (f *fakeFiscal) ReceiptFiscal(context.Context, uint64, uint64, uint64) (*receiptfmt.Fiscal, error) {
+	if f.signed == nil {
+		return &receiptfmt.Fiscal{Pending: true}, nil
+	}
+	return f.signed, nil
+}
+
+// A receipt printed before KRA signed shows "awaiting KRA signature"; once
+// signed, the same snapshot (and every reprint) carries the KRA stamp.
+func TestFiscalStampFilledAfterSigning(t *testing.T) {
+	f := setup(t)
+	setting(t, f, "profile.receipt_template", `"supermarket"`)
+	fis := &fakeFiscal{}
+	f.svc.BindFiscal(fis)
+	sd := f.sale(t)
+	rc, err := f.svc.Issue(f.ctx, sd, receipts.IssueInput{Channel: receipts.ChannelPOS, UserID: &f.cashierID})
+	must(t, err)
+	if !strings.Contains(rc.Output.Text(), receiptfmt.FiscalPendingText) {
+		t.Fatalf("pending marker missing:\n%s", rc.Output.Text())
+	}
+	fis.signed = &receiptfmt.Fiscal{CUSerial: "KRACU0100000001", InvoiceNo: "KRACU0100000001/1", Counter: "1/1 NS",
+		Internal: "AAAA-BBBB", Signature: "CCCC-DDDD", QRData: "https://etims-sbx.kra.go.ke/x", SignedAt: "15/12/2026 09:00:00"}
+	again, err := f.svc.Issue(f.ctx, sd, receipts.IssueInput{Channel: receipts.ChannelBackoffice})
+	must(t, err)
+	re, err := f.svc.Reprint(f.ctx, sd, receipts.ReprintInput{Channel: receipts.ChannelBackoffice, UserID: &f.cashierID})
+	must(t, err)
+	for _, out := range []receiptfmt.Output{again.Output, re.Output} {
+		txt := out.Text()
+		if strings.Contains(txt, receiptfmt.FiscalPendingText) || !strings.Contains(txt, "KRACU0100000001/1") ||
+			!strings.Contains(txt, "CCCC-DDDD") {
+			t.Fatalf("stamp not filled:\n%s", txt)
+		}
+	}
+}

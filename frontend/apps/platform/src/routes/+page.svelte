@@ -6,6 +6,7 @@
   import { resolve } from '$app/paths';
   import { api } from '#lib/api.ts';
   import { auth } from '#lib/auth.svelte.ts';
+  import Overview from '#lib/analytics/Overview.svelte';
 
   let health = $state<HealthStatus | null>(null);
   let error = $state<string | null>(null);
@@ -28,6 +29,8 @@
   <h1>Dashboard</h1>
   <p class="muted">Signed in as {auth.user?.name} ({auth.user?.role.replace('_', ' ')}).</p>
 </section>
+
+{#if auth.can('platform.analytics.view')}<Overview />{/if}
 
 <div class="grid">
   <section class="card">

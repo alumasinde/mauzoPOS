@@ -26,6 +26,9 @@
     { href: '/business-types', label: 'Business types', perm: 'platform.businesstype.view' },
     { href: '/plans', label: 'Plans', perm: 'platform.subscription.view' },
     { href: '/modules', label: 'Modules', perm: 'platform.module.view' },
+    { href: '/tax', label: 'Tax rates', perm: 'platform.tax.view' },
+    { href: '/sync', label: 'Offline sync', perm: 'platform.analytics.view' },
+    { href: '/releases', label: 'POS releases', perm: 'platform.appversion.view' },
     { href: '/audit', label: 'Audit log', perm: 'platform.audit.view' },
     { href: '/account', label: 'Account' },
   ] as const;

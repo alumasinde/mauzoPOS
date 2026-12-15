@@ -1,3 +1,4 @@
+import { errMsg } from './errors';
 // Terminal pulse — device info, server status, layout, and the sync/heartbeat
 // lifecycle that keeps the back office's online flag fresh and queued offline
 // sales flowing. Owns the state so App.svelte stays under the line budget.
@@ -83,7 +84,7 @@ export const pulse = {
       await cart.clear();
       toast.success('Sale parked.');
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Could not hold sale');
+      toast.error(errMsg(e, 'Could not hold sale'));
     }
   },
 

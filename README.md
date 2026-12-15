@@ -399,17 +399,29 @@ cd frontend; pnpm -r test
 
 ---
 
-## 9. Docker / production readiness (deferred)
+## 9. Production deployment
 
-Docker is **not** used during development, but the code is built to drop into it:
+`deploy/` holds the production stack — see **[deploy/README.md](deploy/README.md)**:
+`Dockerfile` (api, worker, migrate on distroless; web on nginx), `docker-compose.yml`
+(MariaDB, migrate, api, worker, nginx, nightly backups, optional Prometheus), nginx config
+(TLS, the two static apps, `/api` proxy, M-Pesa SSE), backup / restore / restore-check
+scripts, `update.sh` (backup → build → migrate → restart → health wait) and alert rules.
 
-- All config comes from env vars (`internal/config`), with `.env` loaded only when `APP_ENV=development`.
-- The API and worker are stateless. Files go to an object-storage interface (local disk in dev, S3-compatible in prod).
-- `GET /healthz` (liveness) and `GET /readyz` (DB/Redis reachable) exist from Phase 0.
+- All config comes from env vars (`internal/config`); `.env` is read only when
+  `APP_ENV=development`. In production the API refuses unsafe settings at start.
+- `GET /healthz` (liveness), `GET /readyz` (database reachable), `GET /metrics`
+  (Prometheus; internal network only, optional `METRICS_TOKEN`).
+- `TRUSTED_PROXIES` names the reverse proxy whose `X-Forwarded-For` is believed, so rate
+  limits, audit rows and logs see the real client — never the proxy.
 - Migrations run as a separate command (`migrate up`) and never on API boot.
-- Graceful shutdown on SIGTERM.
-- Later, `deploy/` will hold `Dockerfile.api`, `Dockerfile.worker`, `docker-compose.yml`
-  (mysql, redis, api, worker, nginx) and an nginx config serving `web` and `platform` static builds.
+- Graceful shutdown on SIGTERM. Run a single API replica until sessions/grants move to Redis.
+- **KRA eTIMS**: the integration is complete; going live needs only each branch's KRA
+  details, entered in the back office. See **[docs/etims.md](docs/etims.md)** and
+  [ADR 0003](docs/adr/0003-tax-engine-and-etims.md). The worker must run (it resends
+  anything KRA could not take at checkout).
+- **POS updates**: publish a till build in the platform console (**POS releases**); tills
+  show an update notice on their next heartbeat (required when below the release's minimum
+  supported version). Tills on `MAUZO_UPDATE_CHANNEL=beta` also receive beta builds.
 
 ---
 

@@ -125,14 +125,14 @@ func ensureDatabase(ctx context.Context, cfg config.Config) error {
 	pctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if err := server.PingContext(pctx); err != nil {
-		return fmt.Errorf("cannot reach MariaDB/MySQL at %s:%d (%v)\n  Start it (Windows: services.msc → MariaDB → Start, or `net start MariaDB` as admin) and check DB_* in backend/.env",
+		return fmt.Errorf("cannot reach MariaDB/MySQL at %s:%d (%w)\n  Start it (Windows: services.msc → MariaDB → Start, or `net start MariaDB` as admin) and check DB_* in backend/.env",
 			cfg.DB.Host, cfg.DB.Port, err)
 	}
 	name := strings.ReplaceAll(cfg.DB.Name, "`", "")
 	_, err = server.ExecContext(ctx,
 		"CREATE DATABASE IF NOT EXISTS `"+name+"` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
 	if err != nil {
-		return fmt.Errorf("database %q is missing and could not be created (%v) — create it or grant CREATE to %s", name, err, cfg.DB.User)
+		return fmt.Errorf("database %q is missing and could not be created (%w) — create it or grant CREATE to %s", name, err, cfg.DB.User)
 	}
 	return nil
 }
@@ -177,7 +177,8 @@ func orDash(s string) string {
 }
 
 func portFree(port int) bool {
-	l, err := net.Listen("tcp", fmt.Sprintf(":%d", port))
+	var lc net.ListenConfig
+	l, err := lc.Listen(context.Background(), "tcp", fmt.Sprintf(":%d", port))
 	if err != nil {
 		return false
 	}

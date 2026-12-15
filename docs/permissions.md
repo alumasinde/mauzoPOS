@@ -43,7 +43,8 @@ See [ADR 0001](adr/0001-module-registry-and-rbac.md) for the design.
 | `platform.user.view` / `.manage` | Platform users & roles |
 | `platform.config.manage` **S** | Global configuration |
 | `platform.integration.manage` **S** | Payment / eTIMS integration config |
-| `platform.appversion.manage` | Desktop app versions & release channels |
+| `platform.tax.view` / `platform.tax.manage` **S** | Statutory VAT rates per KRA tax type (A–E); changes are effective-dated and future-only |
+| `platform.appversion.view` / `.manage` **S** | POS (till) releases per channel; tills get the update notice on their heartbeat |
 | `platform.monitoring.view` | System monitoring, sync health |
 | `platform.audit.view` | Platform audit logs |
 
@@ -94,9 +95,10 @@ Platform roles: **Super Admin** (all), **Support** (view + impersonate), **Billi
 | mpesa | `mpesa.transaction.allocate` | | Allocate to a sale (cashier level) |
 | mpesa | `mpesa.transaction.reallocate` | S | Fix a wrong allocation |
 | mpesa | `mpesa.config.manage` | S | Daraja configuration |
-| tax | `tax.category.view` / `.manage` | S | Tax categories & rates |
-| etims | `etims.invoice.view` / `.retry` | | Fiscal invoices |
-| etims | `etims.config.manage` | S | eTIMS device / config |
+| tax | `tax.rate.view` | | Tax types (KRA A–E) and current VAT rates (the rates endpoint itself is readable by every employee: product forms need it) |
+| etims | `etims.invoice.view` | | eTIMS page: devices, readiness, invoices and their KRA status |
+| etims | `etims.invoice.retry` | | Resend a refused invoice, "send now" |
+| etims | `etims.device.manage` | S | Configure, initialise and switch on a branch's eTIMS (OSCU) device |
 | receipts | `receipts.template.manage` | | Receipt designer: layouts, logo, branch assignment |
 | shifts | `shifts.shift.view` | | Shifts |
 | shifts | `shifts.shift.close_others` | S | Force-close another cashier's shift |

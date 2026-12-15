@@ -52,5 +52,5 @@ func IsNotFound(err error) bool { return errors.Is(err, sql.ErrNoRows) }
 
 // U64 converts a non-negative LastInsertId to uint64.
 func U64(id int64) uint64 {
-	return uint64(max(id, 0))
+	return uint64(max(id, 0)) //nolint:gosec // clamped to non-negative
 }

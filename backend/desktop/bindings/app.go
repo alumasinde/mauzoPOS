@@ -23,7 +23,9 @@ type App struct {
 	ctx      context.Context
 	version  string
 	settings settings.Settings
-	http     *http.Client
+	http     *http.Client // checkout calls: settings.HTTPTimeout
+	httpLong *http.Client // catalog download, outbox upload
+	link     *netState    // fast-fail after the server proved unreachable
 
 	mu      sync.Mutex // guards session + fails
 	syncMu  sync.Mutex // one catalog sync at a time
@@ -35,6 +37,7 @@ type App struct {
 	fails   map[string]*pinFail
 	grants  map[string]string // supervisor grant → supervisor public id
 	print   printState
+	update  *Update // newer build offered by the last heartbeat
 }
 
 // Session is the signed-in cashier.
@@ -44,6 +47,9 @@ type Session struct {
 	RoleName    string   `json:"role_name"`
 	Permissions []string `json:"permissions"`
 	Since       string   `json:"since"`
+	// MaxDiscount is the cashier's discount ceiling in percent (nil = none);
+	// the till asks for a supervisor PIN above it, before payment.
+	MaxDiscount *string `json:"max_discount_percent"`
 }
 
 type pinFail struct {
@@ -57,7 +63,9 @@ func NewApp(version string, s settings.Settings) *App {
 		ctx:      context.Background(),
 		version:  version,
 		settings: s,
-		http:     &http.Client{Timeout: s.HTTPTimeout},
+		http:     newHTTPClient(s.HTTPTimeout),
+		httpLong: newHTTPClient(longTimeout),
+		link:     &netState{},
 		scale:    barcode.DefaultScale(),
 		fails:    map[string]*pinFail{},
 	}

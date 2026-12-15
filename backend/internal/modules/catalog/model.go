@@ -92,12 +92,21 @@ type Product struct {
 	Price       decimal.Decimal  `db:"price"`
 	Cost        *decimal.Decimal `db:"cost"`
 	VatRate     *decimal.Decimal `db:"vat_rate"`
-	Deposit     *decimal.Decimal `db:"deposit"`
-	TrackStock  bool             `db:"track_stock"`
-	Attributes  *json.RawMessage `db:"attributes"`
-	Status      string           `db:"status"`
-	CreatedAt   time.Time        `db:"created_at"`
-	UpdatedAt   time.Time        `db:"updated_at"`
+	// TaxCode is the KRA tax type (A exempt, B standard, C zero-rated,
+	// D non-VAT, E reduced); nil = not yet classified (vat_rate decides).
+	TaxCode *string `db:"tax_code"`
+	// eTIMS item attributes (KRA classification, packaging and quantity
+	// units, country of origin).
+	EtimsItemClass *string          `db:"etims_item_class"`
+	EtimsPkgUnit   *string          `db:"etims_pkg_unit"`
+	EtimsQtyUnit   *string          `db:"etims_qty_unit"`
+	OriginCountry  *string          `db:"origin_country"`
+	Deposit        *decimal.Decimal `db:"deposit"`
+	TrackStock     bool             `db:"track_stock"`
+	Attributes     *json.RawMessage `db:"attributes"`
+	Status         string           `db:"status"`
+	CreatedAt      time.Time        `db:"created_at"`
+	UpdatedAt      time.Time        `db:"updated_at"`
 
 	// Hydrated on single-product reads only.
 	Variants   []Variant   `db:"-"`

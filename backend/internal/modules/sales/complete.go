@@ -11,6 +11,7 @@ import (
 	"mauzo/internal/core/db"
 	"mauzo/internal/core/security"
 	"mauzo/internal/modules/catalog"
+	"mauzo/internal/modules/customers"
 	"mauzo/internal/modules/inventory"
 )
 
@@ -23,6 +24,10 @@ type LineInput struct {
 	Qty           string  `json:"qty"`
 	PriceOverride *string `json:"price_override"` // final unit price — needs pos.price.override
 	Discount      string  `json:"discount"`       // manual absolute discount
+	// ScaleCode is the scale label the line was scanned from. A price-embedded
+	// label's price is accepted as the line price without pos.price.override
+	// when the label decodes to this product at exactly that price.
+	ScaleCode string `json:"scale_code,omitempty"`
 }
 
 // PaymentInput is one tendered payment (multiple rows = split payment).
@@ -35,11 +40,14 @@ type PaymentInput struct {
 
 // CompleteInput is everything needed to record a sale.
 type CompleteInput struct {
-	TenantID      uint64
-	BranchID      uint64
-	TerminalID    *uint64
-	CashierID     *uint64 // user who rang it (device sign-in or actor)
-	CustomerID    string  // public id, optional
+	TenantID   uint64
+	BranchID   uint64
+	TerminalID *uint64
+	CashierID  *uint64 // user who rang it (device sign-in or actor)
+	CustomerID string  // public id, optional
+	// BuyerPIN / BuyerName: the buyer's KRA PIN for a tax invoice (optional).
+	BuyerPIN      string
+	BuyerName     string
 	CustomerGroup string
 
 	IdempotencyKey string
@@ -85,6 +93,7 @@ type line struct {
 	total      decimal.Decimal // qty*unit - discount (2dp)
 	tax        decimal.Decimal
 	taxRate    *decimal.Decimal
+	taxCode    string
 }
 
 // Complete records a sale atomically: lines + payments + stock decrement +
@@ -106,24 +115,10 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 		return SaleDetail{}, false, ErrNoPayments
 	}
 	normalizeCompleteInput(&in)
-	// The acting user's permissions and role limits govern overrides and
-	// discounts server-side — the PIN screen is not the security boundary.
-	authz, err := s.cashierAuthz(ctx, in)
-	if err != nil {
+	if err := normalizeBuyer(&in); err != nil {
 		return SaleDetail{}, false, err
 	}
-
-	lines, err := s.resolveLines(ctx, in, authz)
-	if err != nil {
-		return SaleDetail{}, false, err
-	}
-	if err := s.applyPromos(ctx, in.TenantID, in.SoldAt, lines); err != nil {
-		return SaleDetail{}, false, err
-	}
-	if err := applyManualDiscounts(in.Lines, lines, authz, in.SupervisorID != nil); err != nil {
-		return SaleDetail{}, false, err
-	}
-	subtotal, discount, tax, total, err := finalizeLines(in.OrderDiscount, lines, authz, in.SupervisorID != nil)
+	authz, lines, priced, err := s.priceSale(ctx, in)
 	if err != nil {
 		return SaleDetail{}, false, err
 	}
@@ -142,51 +137,29 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 	if customer != nil {
 		customerID = &customer.ID
 	}
-	payments, change, creditOver, err := s.validatePayments(ctx, in.TenantID, customer, total, in.Payments, in.Offline)
+	payments, change, creditOver, err := s.validatePayments(ctx, in.TenantID, customer, priced.total, in.Payments, in.Offline)
 	if in.Offline && (errors.Is(err, ErrUnderpaid) || errors.Is(err, ErrOverpaid)) {
-		// The server's prices differ from what the customer paid offline:
-		// record the sale at the till's prices and flag it for review.
-		serverTotal := total
-		serverUnits := make([]decimal.Decimal, len(lines))
-		for i := range lines {
-			serverUnits[i] = lines[i].unit
-		}
-		if applyTillPricing(in.TillLines, lines) {
-			subtotal, discount, tax, total, err = finalizeLines(in.OrderDiscount, lines, authz, in.SupervisorID != nil)
-			if err != nil {
-				return SaleDetail{}, false, err
-			}
-			payments, change, creditOver, err = s.validatePayments(ctx, in.TenantID, customer, total, in.Payments, in.Offline)
-			if err == nil {
-				conflicts = append(conflicts, Conflict{
-					Kind: ConflictPriceMismatch,
-					Summary: "Sold offline for KSh " + total.StringFixed(2) +
-						"; current prices total KSh " + serverTotal.StringFixed(2),
-					Details: map[string]any{
-						"server_total": serverTotal.StringFixed(2), "till_total": total.StringFixed(2),
-						"lines": priceDiffs(serverUnits, lines),
-					},
-				})
-			}
+		var t saleTotals
+		var mismatch *Conflict
+		t, payments, change, creditOver, mismatch, err = s.repriceAtTill(ctx, in, authz, customer, lines, priced.total, err)
+		if mismatch != nil {
+			priced = t
+			conflicts = append(conflicts, *mismatch)
 		}
 	}
 	if err != nil {
 		return SaleDetail{}, false, err
 	}
 	if creditOver != nil {
-		conflicts = append(conflicts, Conflict{
-			Kind:    ConflictCreditLimit,
-			Summary: "Credit sale offline took the customer KSh " + creditOver.StringFixed(2) + " over their limit",
-			Details: map[string]any{"over_by": creditOver.StringFixed(2), "customer": customer.Name},
-		})
+		conflicts = append(conflicts, creditConflict(*creditOver, customer.Name))
 	}
 
 	sale := Sale{
 		TenantID: in.TenantID, BranchID: in.BranchID, TerminalID: in.TerminalID,
-		CashierID: in.CashierID, CustomerID: customerID,
+		CashierID: in.CashierID, CustomerID: customerID, BuyerPIN: in.BuyerPIN, BuyerName: in.BuyerName,
 		PublicID: security.NewPublicID(), Status: StatusCompleted, Source: in.Source,
-		Currency: "KES", Subtotal: subtotal, Discount: discount, Tax: tax, Total: total,
-		Paid: total, ChangeDue: change, DiscountNote: in.DiscountNote, SoldAt: in.SoldAt,
+		Currency: "KES", Subtotal: priced.subtotal, Discount: priced.discount, Tax: priced.tax, Total: priced.total,
+		Paid: priced.total, ChangeDue: change, DiscountNote: in.DiscountNote, SoldAt: in.SoldAt,
 	}
 	if in.IdempotencyKey != "" {
 		sale.IdemKey = &in.IdempotencyKey
@@ -243,7 +216,7 @@ func (s *Service) insertSale(ctx context.Context, in CompleteInput, sale *Sale,
 			it := SaleItem{
 				TenantID: sale.TenantID, SaleID: sale.ID, LineNo: i + 1,
 				ProductID: l.product.ID, Name: l.name, SKU: l.sku, Qty: l.qty,
-				UnitPrice: l.unit, Discount: l.discount, TaxRate: l.taxRate, Tax: l.tax,
+				UnitPrice: l.unit, Discount: l.discount, TaxRate: l.taxRate, TaxCode: strPtr(l.taxCode), Tax: l.tax,
 				Total: l.total, PriceOverride: l.override, Promotion: l.promo,
 			}
 			if l.variantID != 0 {
@@ -298,4 +271,75 @@ func (s *Service) insertSale(ctx context.Context, in CompleteInput, sale *Sale,
 				"supervisor_id": in.SupervisorID,
 			})
 	})
+}
+
+// saleTotals are the money totals finalizeLines computes.
+type saleTotals struct{ subtotal, discount, tax, total decimal.Decimal }
+
+// repriceAtTill handles an offline sale whose payment no longer matches the
+// server's prices: the sale is recorded at the till's prices (what the
+// customer paid) and a price_mismatch conflict is returned for review. When
+// the till's pricing is missing or still does not balance, the original
+// payment error stands (mismatch is nil).
+func (s *Service) repriceAtTill(ctx context.Context, in CompleteInput, authz *CashierAuthz,
+	customer *customers.Customer, lines []line, serverTotal decimal.Decimal, payErr error,
+) (t saleTotals, payments []SalePayment, change decimal.Decimal, creditOver *decimal.Decimal, mismatch *Conflict, err error) {
+	serverUnits := make([]decimal.Decimal, len(lines))
+	for i := range lines {
+		serverUnits[i] = lines[i].unit
+	}
+	if !applyTillPricing(in.TillLines, lines) {
+		return t, nil, change, nil, nil, payErr
+	}
+	t.subtotal, t.discount, t.tax, t.total, err = finalizeLines(in.OrderDiscount, lines, authz, in.SupervisorID != nil)
+	if err != nil {
+		return t, nil, change, nil, nil, err
+	}
+	payments, change, creditOver, err = s.validatePayments(ctx, in.TenantID, customer, t.total, in.Payments, in.Offline)
+	if err != nil {
+		return t, nil, change, nil, nil, err
+	}
+	return t, payments, change, creditOver, &Conflict{
+		Kind: ConflictPriceMismatch,
+		Summary: "Sold offline for KSh " + t.total.StringFixed(2) +
+			"; current prices total KSh " + serverTotal.StringFixed(2),
+		Details: map[string]any{
+			"server_total": serverTotal.StringFixed(2), "till_total": t.total.StringFixed(2),
+			"lines": priceDiffs(serverUnits, lines),
+		},
+	}, nil
+}
+
+// priceSale resolves the lines and prices them: list prices, promotions, the
+// cashier's discounts and the order discount. The acting user's permissions
+// and role limits govern overrides and discounts server-side — the PIN screen
+// is not the security boundary.
+func (s *Service) priceSale(ctx context.Context, in CompleteInput) (*CashierAuthz, []line, saleTotals, error) {
+	var t saleTotals
+	authz, err := s.cashierAuthz(ctx, in)
+	if err != nil {
+		return nil, nil, t, err
+	}
+	lines, err := s.resolveLines(ctx, in, authz)
+	if err != nil {
+		return nil, nil, t, err
+	}
+	if err := s.applyPromos(ctx, in.TenantID, in.SoldAt, lines); err != nil {
+		return nil, nil, t, err
+	}
+	if err := applyManualDiscounts(in.Lines, lines, authz, in.SupervisorID != nil); err != nil {
+		return nil, nil, t, err
+	}
+	t.subtotal, t.discount, t.tax, t.total, err = finalizeLines(in.OrderDiscount, lines, authz, in.SupervisorID != nil)
+	return authz, lines, t, err
+}
+
+// creditConflict flags an offline credit sale that took the customer over
+// their limit.
+func creditConflict(over decimal.Decimal, customer string) Conflict {
+	return Conflict{
+		Kind:    ConflictCreditLimit,
+		Summary: "Credit sale offline took the customer KSh " + over.StringFixed(2) + " over their limit",
+		Details: map[string]any{"over_by": over.StringFixed(2), "customer": customer},
+	}
 }

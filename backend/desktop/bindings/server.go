@@ -1,6 +1,7 @@
 package bindings
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -19,7 +20,9 @@ type ServerStatus struct {
 // CheckServer calls the API readiness probe and reports connectivity.
 func (a *App) CheckServer() ServerStatus {
 	start := time.Now()
-	req, err := http.NewRequestWithContext(a.ctx, http.MethodGet, a.settings.APIBaseURL+"/readyz", nil)
+	ctx, cancel := context.WithTimeout(a.ctx, probeTimeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, a.settings.APIBaseURL+"/readyz", nil)
 	if err != nil {
 		return ServerStatus{Error: err.Error()}
 	}

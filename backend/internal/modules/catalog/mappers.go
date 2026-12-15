@@ -45,6 +45,8 @@ func ToProductResponse(p Product, catPub, brandPub, unitCode *string) ProductRes
 		CategoryID: catPub, BrandID: brandPub, UnitCode: unitCode,
 		SellBy: p.SellBy, Price: p.Price.String(), Cost: decString(p.Cost),
 		VatRate: decString(p.VatRate), Deposit: decString(p.Deposit),
+		TaxCode: p.TaxCode, EtimsItemClass: p.EtimsItemClass, EtimsPkgUnit: p.EtimsPkgUnit,
+		EtimsQtyUnit: p.EtimsQtyUnit, OriginCountry: p.OriginCountry,
 		TrackStock: p.TrackStock, Attributes: attrsMap(p.Attributes),
 		Status: p.Status, UpdatedAt: p.UpdatedAt,
 	}

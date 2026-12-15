@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from './lib/errors';
   import { onMount } from 'svelte';
   import { Toaster } from '@mauzo/ui';
   import { desktop, type ActivateResult, type Cashier, type Session } from './lib/desktop';
@@ -17,13 +18,20 @@
   import Modals from './lib/components/Modals.svelte';
   import LockScreen from './lib/components/LockScreen.svelte';
   import SettingsScreen from './lib/components/SettingsScreen.svelte';
+  import SupervisorPrompt from './lib/components/SupervisorPrompt.svelte';
   import { shift, refreshShift } from './lib/shift.svelte';
+  import { access } from './lib/access.svelte';
+  import { paymethods } from './lib/pay/methods.svelte';
 
   type Screen = 'boot' | 'browser' | 'activate' | 'login' | 'pin' | 'checkout' | 'settings';
 
   const bridge = desktop();
   let screen = $state<Screen>('boot');
   let session = $state<Session | null>(null);
+  // Every screen reads the cashier's rights from access.
+  $effect(() => {
+    access.session = session;
+  });
   let picking = $state<Cashier | null>(null);
   let pinError = $state('');
   let pinBusy = $state(false);
@@ -128,7 +136,7 @@
         }
       });
     } catch (e) {
-      pinError = e instanceof Error ? e.message : 'Wrong PIN';
+      pinError = errMsg(e, 'Wrong PIN');
     } finally {
       pinBusy = false;
     }
@@ -160,7 +168,8 @@
   }
 
   async function onScan(code: string) {
-    if (screen !== 'checkout' || locked) return;
+    // A PIN typed on the keyboard must never ring up as a barcode.
+    if (screen !== 'checkout' || locked || access.pending) return;
     await productArea?.handleCode(code);
   }
 
@@ -170,22 +179,20 @@
   window.addEventListener('pos:held', () => modals?.open('held'));
 
   function onKeydown(e: KeyboardEvent) {
-    if (screen !== 'checkout' || locked || modals?.isOpen()) return;
+    if (screen !== 'checkout' || locked || access.pending || modals?.isOpen()) return;
     posKeydown(e, action);
   }
 
   // ---- cart actions ---------------------------------------------------------------
 
-  const can = (p: string) => session?.permissions.includes(p) ?? false;
-  const need = (perm: string, fn: () => void) => (can(perm) ? fn() : modals?.withSupervisor(fn));
-
   function action(a: string) {
     switch (a) {
       case 'cancel':
-        if (cart.count > 0) need('pos.sale.cancel', () => void cart.clear());
+        if (cart.count > 0)
+          void access.gate('pos.sale.cancel', 'Cancelling a sale needs a supervisor.', () => cart.clear());
         break;
       case 'hold':
-        modals?.open('held');
+        if (access.canAny('pos.sale.hold', 'pos.sale.recall')) modals?.open('held');
         break;
       case 'pricecheck':
         modals?.open('pricecheck');
@@ -194,13 +201,18 @@
         if (cart.count > 0) modals?.open('quantity');
         break;
       case 'discount':
-        if (cart.count > 0) need('pos.discount.apply', () => modals?.open('discount'));
+        // The discount dialog asks for the supervisor itself, once, when the
+        // amount is known — and only if this cashier needs one.
+        if (cart.count > 0) modals?.open('discount');
         break;
       case 'more':
         modals?.open('more');
         break;
       case 'pay':
         if (cart.count > 0) modals?.open('pay');
+        break;
+      case 'exact':
+        if (cart.count > 0 && paymethods.list.includes('cash')) modals?.payExactCash();
         break;
     }
   }
@@ -265,6 +277,7 @@
   {/if}
 {/if}
 
+<SupervisorPrompt />
 <Toaster />
 
 <style>

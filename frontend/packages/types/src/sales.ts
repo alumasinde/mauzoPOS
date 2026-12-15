@@ -12,6 +12,9 @@ export interface Sale {
   terminal: string;
   cashier: string;
   customer: string;
+  /** Buyer's KRA PIN printed on the eTIMS invoice (business customers). */
+  buyer_pin?: string;
+  buyer_name?: string;
   subtotal: string;
   discount: string;
   tax: string;
@@ -31,6 +34,9 @@ export interface SaleItem {
   unit_price: string;
   discount: string;
   tax: string;
+  /** KRA tax type: A exempt, B 16%, C zero-rated, D non-VAT, E 8%. */
+  tax_code?: string;
+  tax_rate?: string;
   total: string;
   returned_qty: string;
   price_override: boolean;

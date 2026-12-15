@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { errMsg } from '../errors';
   import { onMount } from 'svelte';
   import { desktop, type Cashier, type SyncResult } from '../desktop';
 
@@ -15,7 +16,7 @@
     try {
       cashiers = await bridge.Cashiers();
     } catch (e) {
-      error = e instanceof Error ? e.message : 'Could not load cashiers';
+      error = errMsg(e, 'Could not load cashiers');
     }
   }
 

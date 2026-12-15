@@ -47,6 +47,8 @@ type Service struct {
 	receipts Receipts
 	mpesa    Mpesa
 	shifts   Shifts
+	fiscal   Fiscalizer
+	updates  Updates
 
 	mu     sync.Mutex
 	fails  map[uint64]*pinFail

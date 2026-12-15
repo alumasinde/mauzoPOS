@@ -74,10 +74,11 @@ func (r *Repo) SalesRows(ctx context.Context, tenantID uint64, f Filter, groupBy
 	var q string
 	switch groupBy {
 	case "day":
-		q = `SELECT DATE(s.sold_at) AS label, '' AS detail, COUNT(*) AS count, 0 AS qty,
+		q = `SELECT DATE_FORMAT(s.sold_at, '%Y-%m-%d') AS label, '' AS detail, COUNT(*) AS count,
+			COALESCE(SUM((SELECT COALESCE(SUM(i.qty),0) FROM sale_items i WHERE i.sale_id = s.id)),0) AS qty,
 			SUM(s.subtotal) AS subtotal, SUM(s.discount) AS discount,
 			SUM(s.tax) AS tax, SUM(s.total) AS total
-		 FROM sales s WHERE ` + base + ` GROUP BY DATE(s.sold_at) ORDER BY label DESC`
+		 FROM sales s WHERE ` + base + ` GROUP BY DATE_FORMAT(s.sold_at, '%Y-%m-%d') ORDER BY label DESC`
 	case "product":
 		q = `SELECT i.name AS label, i.sku AS detail, COUNT(DISTINCT s.id) AS count,
 			SUM(i.qty) AS qty, SUM(i.qty * i.unit_price) AS subtotal,
@@ -95,12 +96,15 @@ func (r *Repo) SalesRows(ctx context.Context, tenantID uint64, f Filter, groupBy
 		 WHERE ` + base + ` GROUP BY c.name ORDER BY total DESC`
 	case "cashier":
 		q = `SELECT COALESCE(u.name, 'Unknown') AS label, '' AS detail,
-			COUNT(*) AS count, 0 AS qty, SUM(s.subtotal) AS subtotal,
+			COUNT(*) AS count,
+			COALESCE(SUM((SELECT COALESCE(SUM(i.qty),0) FROM sale_items i WHERE i.sale_id = s.id)),0) AS qty,
+			SUM(s.subtotal) AS subtotal,
 			SUM(s.discount) AS discount, SUM(s.tax) AS tax, SUM(s.total) AS total
 		 FROM sales s LEFT JOIN users u ON u.id = s.cashier_id
 		 WHERE ` + base + ` GROUP BY u.name ORDER BY total DESC`
 	case "branch":
-		q = `SELECT b.name AS label, '' AS detail, COUNT(*) AS count, 0 AS qty,
+		q = `SELECT b.name AS label, '' AS detail, COUNT(*) AS count,
+			COALESCE(SUM((SELECT COALESCE(SUM(i.qty),0) FROM sale_items i WHERE i.sale_id = s.id)),0) AS qty,
 			SUM(s.subtotal) AS subtotal, SUM(s.discount) AS discount,
 			SUM(s.tax) AS tax, SUM(s.total) AS total
 		 FROM sales s JOIN branches b ON b.id = s.branch_id
@@ -189,6 +193,7 @@ func (r *Repo) MovementRows(ctx context.Context, tenantID uint64, f Filter) ([]M
 // ExpiryRows lists batches whose expiry falls inside the next f.Days days.
 func (r *Repo) ExpiryRows(ctx context.Context, tenantID uint64, f Filter) ([]ExpiryRow, error) {
 	where := `b.tenant_id = ? AND b.qty > 0 AND pb.expiry_date IS NOT NULL
+		AND pb.expiry_date > '1000-01-01'
 		AND pb.expiry_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)`
 	args := []any{tenantID, f.Days}
 	if f.BranchID != 0 {
@@ -204,7 +209,7 @@ func (r *Repo) ExpiryRows(ctx context.Context, tenantID uint64, f Filter) ([]Exp
 	return rows, r.db.SelectContext(ctx, &rows,
 		`SELECT p.name AS product, p.sku AS sku, COALESCE(v.name,'') AS variant,
 			br.name AS branch, pb.batch_no, pb.expiry_date AS expiry,
-			DATEDIFF(pb.expiry_date, CURDATE()) AS days,
+			COALESCE(DATEDIFF(pb.expiry_date, CURDATE()),0) AS days,
 			SUM(b.qty) AS qty, SUM(b.qty * b.avg_cost) AS value
 		 FROM stock_balances b
 		 JOIN product_batches pb ON pb.id = b.batch_id
@@ -258,13 +263,13 @@ func (r *Repo) MpesaRows(ctx context.Context, tenantID uint64, f Filter) ([]Mpes
 	where, args := window(tenantID, f, "t", "created_at")
 	var rows []MpesaRow
 	return rows, r.db.SelectContext(ctx, &rows,
-		`SELECT DATE(t.created_at) AS day, COUNT(*) AS collections,
+		`SELECT DATE_FORMAT(t.created_at, '%Y-%m-%d') AS day, COUNT(*) AS collections,
 			SUM(t.amount) AS collected,
 			COALESCE(SUM(CASE WHEN t.allocated_sale_id IS NOT NULL THEN t.amount END),0) AS allocated,
 			COALESCE(SUM(CASE WHEN t.allocated_sale_id IS NULL THEN t.amount END),0) AS unallocated
 		 FROM mpesa_transactions t
 		 WHERE `+where+` AND t.kind <> 'reversal' AND t.status = 'success'
-		 GROUP BY DATE(t.created_at) ORDER BY day DESC`, args...)
+		 GROUP BY DATE_FORMAT(t.created_at, '%Y-%m-%d') ORDER BY day DESC`, args...)
 }
 
 // MpesaSummary totals the reconciliation state for the window.
@@ -392,12 +397,64 @@ func (r *Repo) PlatformOverview(ctx context.Context) (PlatformOverview, error) {
 		 WHERE sold_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND status <> 'voided'`); err != nil {
 		return o, err
 	}
+	if err := r.platformHealth(ctx, &o); err != nil {
+		return o, err
+	}
 	return o, r.db.SelectContext(ctx, &o.TopTenants,
 		`SELECT t.name AS tenant, t.slug AS slug, t.status AS status,
 			COUNT(s.id) AS sales, COALESCE(SUM(s.total),0) AS total
 		 FROM tenants t LEFT JOIN sales s ON s.tenant_id = t.id
 			AND s.sold_at >= DATE_SUB(NOW(), INTERVAL 30 DAY) AND s.status <> 'voided'
 		 GROUP BY t.id, t.name, t.slug, t.status ORDER BY total DESC LIMIT 10`)
+}
+
+// platformHealth adds offline-sync and eTIMS totals across tenants.
+func (r *Repo) platformHealth(ctx context.Context, o *PlatformOverview) error {
+	if err := r.db.GetContext(ctx, &o.Sync,
+		`SELECT COALESCE(SUM(sync_pending),0) AS pending_sales, COALESCE(SUM(sync_failed),0) AS failed_sales,
+			COALESCE(SUM(sync_pending + sync_failed > 0),0) AS tills_backlog
+		 FROM pos_terminals WHERE status = 'active'`); err != nil {
+		return err
+	}
+	if err := r.db.GetContext(ctx, &o.Sync.OpenConflicts,
+		`SELECT COUNT(*) FROM sync_conflicts WHERE status = 'open'`); err != nil {
+		return err
+	}
+	if err := r.db.GetContext(ctx, &o.Sync.OpenDeadLetters,
+		`SELECT COUNT(*) FROM sync_dead_letters WHERE status = 'open'`); err != nil {
+		return err
+	}
+	if err := r.db.GetContext(ctx, &o.Etims,
+		`SELECT
+			(SELECT COUNT(*) FROM etims_devices WHERE enabled = 1 AND status = 'active') AS devices_live,
+			(SELECT COUNT(*) FROM etims_devices WHERE enabled = 1 AND status = 'error') AS devices_error,
+			COALESCE(SUM(status = 'pending'),0) AS pending,
+			COALESCE(SUM(status = 'rejected'),0) AS rejected,
+			COALESCE(SUM(status = 'review'),0) AS review
+		 FROM etims_invoices WHERE status IN ('pending','rejected','review')`); err != nil {
+		return err
+	}
+	return nil
+}
+
+// TillsNeedingAttention lists tills across tenants with an upload backlog,
+// refused sales, open conflicts or no contact for a day (platform).
+func (r *Repo) TillsNeedingAttention(ctx context.Context, limit int) ([]TillHealth, error) {
+	out := []TillHealth{}
+	err := r.db.SelectContext(ctx, &out,
+		`SELECT t.name AS tenant, t.slug, b.name AS branch, p.name AS terminal, p.app_version, p.last_seen_at,
+			p.sync_pending, p.sync_failed, p.sync_oldest_pending_at, p.sync_last_error,
+			(SELECT COUNT(*) FROM sync_conflicts c WHERE c.terminal_id = p.id AND c.status = 'open') AS open_conflicts,
+			(SELECT COUNT(*) FROM sync_dead_letters d WHERE d.terminal_id = p.id AND d.status = 'open') AS open_dead_letters
+		 FROM pos_terminals p
+		 JOIN tenants t ON t.id = p.tenant_id
+		 JOIN branches b ON b.id = p.branch_id
+		 WHERE p.status = 'active'
+		 HAVING sync_pending > 0 OR sync_failed > 0 OR open_conflicts > 0 OR open_dead_letters > 0
+			OR last_seen_at IS NULL OR last_seen_at < NOW() - INTERVAL 1 DAY
+		 ORDER BY sync_failed DESC, open_dead_letters DESC, sync_pending DESC, last_seen_at
+		 LIMIT ?`, limit)
+	return out, err
 }
 
 // placeholders builds "?,?,?" for IN clauses.

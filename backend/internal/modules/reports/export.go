@@ -5,10 +5,13 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"strings"
+	"time"
 
 	"github.com/xuri/excelize/v2"
 
 	"mauzo/internal/core/identity"
+	"mauzo/pkg/pdftable"
 )
 
 // Table is one rendered report: a header row plus string rows. Money values
@@ -168,4 +171,51 @@ func (t Table) WriteXLSX(w io.Writer) error {
 		}
 	}
 	return f.Write(w)
+}
+
+// WritePDF renders the table as a landscape A4 PDF.
+func (t Table) WritePDF(w io.Writer, title, subtitle string, at time.Time) error {
+	return pdftable.Write(w, pdftable.Doc{Title: title, Subtitle: subtitle, Columns: t.Columns, Rows: t.Rows,
+		Generated: at.In(nairobi)})
+}
+
+var nairobi = func() *time.Location {
+	if loc, err := time.LoadLocation("Africa/Nairobi"); err == nil {
+		return loc
+	}
+	return time.FixedZone("EAT", 3*3600)
+}()
+
+// exportTitle is the heading printed on a PDF export.
+func exportTitle(name, groupBy, invReport string) string {
+	switch name {
+	case "sales":
+		return "Sales report — by " + strings.ReplaceAll(groupBy, "_", " ")
+	case "tax":
+		return "VAT report"
+	case "inventory":
+		if invReport == "" {
+			invReport = "valuation"
+		}
+		return "Inventory report — " + strings.ReplaceAll(invReport, "_", " ")
+	case "mpesa":
+		return "M-Pesa reconciliation"
+	case "branches":
+		return "Branch comparison"
+	}
+	return name
+}
+
+// periodLabel describes the export's date window (To is exclusive).
+func periodLabel(f Filter) string {
+	const layout = "02 Jan 2006"
+	switch {
+	case f.From != nil && f.To != nil:
+		return f.From.In(nairobi).Format(layout) + " – " + f.To.Add(-time.Second).In(nairobi).Format(layout)
+	case f.From != nil:
+		return "From " + f.From.In(nairobi).Format(layout)
+	case f.To != nil:
+		return "Up to " + f.To.Add(-time.Second).In(nairobi).Format(layout)
+	}
+	return "All dates"
 }

@@ -31,6 +31,7 @@ func setup(t *testing.T) *fixture {
 	t.Helper()
 	conn := testutil.DB(t)
 	testutil.Truncate(t, conn,
+		"sync_dead_letters", "sync_conflicts", "etims_invoices", "etims_items", "etims_devices", "pos_terminals",
 		"mpesa_reversals", "mpesa_events", "mpesa_transactions",
 		"sale_payments", "sale_items", "sales", "tenant_counters",
 		"reorder_levels", "stock_balances", "stock_movements", "product_batches",
@@ -404,7 +405,51 @@ func TestExportShapes(t *testing.T) {
 	if !strings.Contains(buf.String(), "Bread") || !strings.Contains(buf.String(), "subtotal") {
 		t.Fatalf("csv = %q", buf.String())
 	}
+	var pdf strings.Builder
+	if err := tab.WritePDF(&pdf, "Sales report — by product", "this week", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(pdf.String(), "%PDF-") || !strings.Contains(pdf.String(), "(Bread)") {
+		t.Fatalf("pdf export missing content")
+	}
 	if _, err := f.svc.Export(f.ctx, f.actor, "nope", reports.Filter{}, "day", ""); err == nil {
 		t.Fatal("expected error for unknown report")
+	}
+}
+
+// The platform console sees every till that needs attention, across tenants.
+func TestPlatformSyncHealth(t *testing.T) {
+	f := setup(t)
+	repo := reports.NewRepo(f.conn)
+	exec := func(q string, args ...any) uint64 {
+		t.Helper()
+		res, err := f.conn.ExecContext(f.ctx, q, args...)
+		if err != nil {
+			t.Fatalf("%s: %v", q, err)
+		}
+		id, _ := res.LastInsertId()
+		return uint64(id)
+	}
+	healthy := exec(`INSERT INTO pos_terminals (tenant_id, branch_id, public_id, name, status, last_seen_at)
+		VALUES (?, ?, ?, 'Till 1', 'active', NOW())`, f.tenant, f.branch, security.NewPublicID())
+	backlog := exec(`INSERT INTO pos_terminals (tenant_id, branch_id, public_id, name, status, last_seen_at,
+		sync_pending, sync_failed) VALUES (?, ?, ?, 'Till 2', 'active', NOW(), 4, 1)`,
+		f.tenant, f.branch2, security.NewPublicID())
+	exec(`INSERT INTO sync_dead_letters (tenant_id, branch_id, terminal_id, public_id, idempotency_key, payload)
+		VALUES (?, ?, ?, ?, 'k1', '{}')`, f.tenant, f.branch2, backlog, security.NewPublicID())
+	_ = healthy
+	o, err := repo.PlatformOverview(f.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o.Sync.PendingSales != 4 || o.Sync.FailedSales != 1 || o.Sync.TillsWithBacklog != 1 || o.Sync.OpenDeadLetters != 1 {
+		t.Fatalf("sync totals %+v", o.Sync)
+	}
+	tills, err := repo.TillsNeedingAttention(f.ctx, 50)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(tills) != 1 || tills[0].Terminal != "Till 2" || tills[0].Tenant != "Rep Shop" || tills[0].OpenDeadLetters != 1 {
+		t.Fatalf("tills %+v", tills)
 	}
 }

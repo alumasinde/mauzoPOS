@@ -61,7 +61,7 @@ func runBuild(args []string) error {
 }
 
 func runIn(dir, cmd string, args ...string) error {
-	c := exec.Command(cmd, args...) //nolint:gosec // developer tool: fixed commands
+	c := exec.CommandContext(context.Background(), cmd, args...) //nolint:gosec // developer tool: fixed commands
 	c.Dir, c.Stdout, c.Stderr = dir, os.Stdout, os.Stderr
 	return c.Run()
 }
@@ -81,7 +81,7 @@ func runDoctor() error {
 		fmt.Printf("  %s %-22s %s\n", mark, label, detail)
 	}
 	tool := func(name, hint string, args ...string) {
-		out, err := exec.Command(name, args...).CombinedOutput() //nolint:gosec // fixed commands
+		out, err := exec.CommandContext(context.Background(), name, args...).CombinedOutput() //nolint:gosec // fixed commands
 		v := strings.TrimSpace(strings.SplitN(string(out), "\n", 2)[0])
 		if err != nil {
 			v = hint

@@ -204,22 +204,26 @@ func (h *Handler) Export(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var buf bytes.Buffer
-	if strings.EqualFold(q.Get("format"), "xlsx") {
+	format := strings.ToLower(q.Get("format"))
+	switch format {
+	case "xlsx":
 		err = t.WriteXLSX(&buf)
-	} else {
+	case "pdf":
+		err = t.WritePDF(&buf, exportTitle(name, groupBy, q.Get("report")), periodLabel(f), time.Now())
+	default:
+		format = "csv"
 		err = t.WriteCSV(&buf)
 	}
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return
 	}
-	if strings.EqualFold(q.Get("format"), "xlsx") {
-		w.Header().Set("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-		w.Header().Set("Content-Disposition", `attachment; filename="`+t.Name+`.xlsx"`)
-	} else {
-		w.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		w.Header().Set("Content-Disposition", `attachment; filename="`+t.Name+`.csv"`)
-	}
+	w.Header().Set("Content-Type", map[string]string{
+		"xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+		"pdf":  "application/pdf",
+		"csv":  "text/csv; charset=utf-8",
+	}[format])
+	w.Header().Set("Content-Disposition", `attachment; filename="`+t.Name+`.`+format+`"`)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(buf.Bytes())
 }
@@ -236,4 +240,19 @@ func (h *Handler) Analytics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.OK(w, o)
+}
+
+// SyncTills handles GET /platform/analytics/sync: tills across every
+// tenant that need attention (backlog, refused uploads, conflicts, silent).
+func (h *Handler) SyncTills(w http.ResponseWriter, r *http.Request) {
+	if _, ok := platformActor(r); !ok {
+		httpx.WriteError(w, r, httpx.ErrUnauthorized)
+		return
+	}
+	out, err := h.svc.repo.TillsNeedingAttention(r.Context(), 200)
+	if err != nil {
+		httpx.WriteError(w, r, err)
+		return
+	}
+	httpx.OK(w, out)
 }

@@ -15,6 +15,7 @@ type ScannedItem struct {
 	Qty           string          `json:"qty"`            // decimal; pack qty or embedded weight
 	PriceOverride string          `json:"price_override"` // embedded price wins when set
 	Unknown       bool            `json:"unknown"`        // code not found — UI shows the not-found panel
+	ScaleCode     string          `json:"scale_code"`     // the price-embedded label, sent with the sale
 }
 
 // Categories lists the grid filter tiles.
@@ -69,6 +70,7 @@ func (a *App) scanLocal(code string) (ScannedItem, error) {
 			item.Qty = sc.Value.String()
 		} else {
 			item.PriceOverride = sc.Value.StringFixed(2)
+			item.ScaleCode = code
 		}
 		return item, nil
 	}
