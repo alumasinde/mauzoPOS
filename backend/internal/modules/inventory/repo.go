@@ -81,7 +81,7 @@ func (r *Repo) DefaultLocation(ctx context.Context, q db.Querier, tenantID, bran
 		if !db.IsDuplicate(err) {
 			return l, err
 		}
-		// Lost a create race — re-read the winner.
+		// Lost a create race - re-read the winner.
 		if err := q.GetContext(ctx, &l,
 			`SELECT `+locationCols+` FROM stock_locations
 			 WHERE tenant_id=? AND branch_id=? ORDER BY is_default DESC, id LIMIT 1`, tenantID, branchID); err != nil {
@@ -337,11 +337,15 @@ func (r *Repo) ExpectedRows(ctx context.Context, tenantID, branchID uint64, loca
 
 // UpsertBatch finds or creates a batch for a product/variant/batch_no.
 func (r *Repo) UpsertBatch(ctx context.Context, q db.Querier, b *Batch) error {
-	err := q.GetContext(ctx, b,
+	// Probe into a scratch struct: scanning into b materializes nil *time.Time
+	// fields as &time.Time{} even on ErrNoRows, which would insert '0000-00-00'.
+	var existing Batch
+	err := q.GetContext(ctx, &existing,
 		`SELECT * FROM product_batches
 		 WHERE tenant_id=? AND product_id=? AND variant_id=? AND batch_no=?`,
 		b.TenantID, b.ProductID, b.VariantID, b.BatchNo)
 	if err == nil {
+		*b = existing
 		return nil
 	}
 	if !db.IsNotFound(err) {
@@ -384,7 +388,8 @@ func (r *Repo) Expiring(ctx context.Context, tenantID uint64, days int) ([]Expir
 		 JOIN branches br ON br.id=b.branch_id
 		 JOIN products p ON p.id=pb.product_id
 		 WHERE pb.tenant_id=? AND pb.expiry_date IS NOT NULL
-		   AND pb.expiry_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)
+		   AND pb.expiry_date > '1000-01-01'
+		   AND pb.expiry_date <= DATE_ADD(DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR), INTERVAL ? DAY)
 		 ORDER BY pb.expiry_date`, tenantID, days)
 }
 

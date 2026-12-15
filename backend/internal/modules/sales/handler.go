@@ -54,14 +54,14 @@ func parseFilter(r *http.Request, actor identity.Actor, br BranchResolver) (List
 		f.BranchID = id
 	}
 	if v := q.Get("from"); v != "" {
-		t, err := time.Parse("2006-01-02", v)
+		t, err := httpx.ParseDay(v)
 		if err != nil {
 			return f, httpx.ErrValidation.WithDetails(map[string]any{"from": "use YYYY-MM-DD"})
 		}
 		f.From = &t
 	}
 	if v := q.Get("to"); v != "" {
-		t, err := time.Parse("2006-01-02", v)
+		t, err := httpx.ParseDay(v)
 		if err != nil {
 			return f, httpx.ErrValidation.WithDetails(map[string]any{"to": "use YYYY-MM-DD"})
 		}
@@ -135,7 +135,7 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, sum)
 }
 
-// Daily handles GET /t/sales/daily — per-day totals for charts/KPI trends.
+// Daily handles GET /t/sales/daily - per-day totals for charts/KPI trends.
 func (h *Handler) Daily(w http.ResponseWriter, r *http.Request) {
 	actor, ok := actorOf(r)
 	if !ok {
@@ -155,7 +155,7 @@ func (h *Handler) Daily(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, rows)
 }
 
-// Methods handles GET /t/sales/methods — registry + per-method totals.
+// Methods handles GET /t/sales/methods - registry + per-method totals.
 func (h *Handler) Methods(w http.ResponseWriter, r *http.Request) {
 	actor, ok := actorOf(r)
 	if !ok {

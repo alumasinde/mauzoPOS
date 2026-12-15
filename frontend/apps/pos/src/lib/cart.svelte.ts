@@ -9,6 +9,8 @@ export interface CartRow {
   sku: string;
   unit: string;
   sell_by: string;
+  /** Age restriction resolved at scan time (0 = unrestricted). */
+  min_age: number;
   qty: number;
   price_override: string; // '' = resolve normally
   line_discount: string; // absolute amount off the line
@@ -25,13 +27,15 @@ function newCart() {
   let selected = $state(0);
   // One-time supervisor grant + chosen customer, consumed by the next Pay.
   let grant = $state('');
+  // One-time age attestation for the next Pay (liquor module); reset by clear().
+  let ageVerified = $state(false);
   let customerID = $state('');
   let customerName = $state('');
   let customerPhone = $state('');
   // Business buyer's KRA PIN for the eTIMS invoice (optional).
   let buyerPIN = $state('');
   let buyerName = $state('');
-  // M-Pesa code picked from the collection feed — seeds the mpesa row's
+  // M-Pesa code picked from the collection feed - seeds the mpesa row's
   // reference in the next PayModal.
   let mpesaRef = $state('');
   const bridge = desktop();
@@ -108,6 +112,16 @@ function newCart() {
     get grant() {
       return grant;
     },
+    /** Highest age restriction across the cart (0 = none). */
+    get minAge(): number {
+      return rows.reduce((m, r) => Math.max(m, r.min_age || 0), 0);
+    },
+    get ageVerified() {
+      return ageVerified;
+    },
+    set ageVerified(v: boolean) {
+      ageVerified = v;
+    },
     set grant(v: string) {
       grant = v;
     },
@@ -117,7 +131,7 @@ function newCart() {
     get customerName() {
       return customerName;
     },
-    /** Phone of the attached customer — prefills the M-Pesa prompt. */
+    /** Phone of the attached customer - prefills the M-Pesa prompt. */
     get customerPhone() {
       return customerPhone;
     },
@@ -165,6 +179,7 @@ function newCart() {
             sku: p.sku,
             unit: p.unit_code,
             sell_by: p.sell_by,
+            min_age: p.min_age ?? 0,
             qty,
             price_override: item.price_override,
             line_discount: '0',
@@ -210,6 +225,7 @@ function newCart() {
       totals = EMPTY;
       selected = 0;
       grant = '';
+      ageVerified = false;
       customerID = '';
       customerName = '';
       customerPhone = '';
@@ -235,6 +251,7 @@ function newCart() {
           ...r,
           line_discount: r.line_discount ?? '0',
           price_override: r.price_override ?? '',
+          min_age: r.min_age ?? 0,
         }));
         selected = rows.length - 1;
         await requote();

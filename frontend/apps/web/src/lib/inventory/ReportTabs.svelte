@@ -41,7 +41,7 @@
         {#if col.key === 'qty'}
           <Badge tone={Number(row.qty) <= Number(row.min_qty) ? 'warning' : 'success'}>{row.qty}</Badge>
         {:else}
-          {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+          {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
         {/if}
       {/snippet}
     </DataTable>
@@ -58,7 +58,7 @@
       {#if col.key === 'value'}
         <strong>KES {row.value}</strong>
       {:else}
-        {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+        {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
       {/if}
     {/snippet}
   </DataTable>

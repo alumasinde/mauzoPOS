@@ -34,7 +34,7 @@ func conflictKinds(t *testing.T, f fixture, saleID uint64) []string {
 
 // The price changed in the back office while the till was offline: the
 // customer paid the old price, so the sale is recorded at the till's prices
-// and flagged — never refused.
+// and flagged - never refused.
 func TestOfflinePriceMismatchRecordedAtTillPrices(t *testing.T) {
 	f := offlineSetup(t)
 	in := baseInput(f) // 2 × Bread; the server price is 100

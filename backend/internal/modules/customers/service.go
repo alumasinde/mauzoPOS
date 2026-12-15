@@ -82,9 +82,15 @@ func (s *Service) Update(ctx context.Context, tenantID uint64, publicID string, 
 	if req.Code != "" {
 		c.Code = strings.TrimSpace(req.Code)
 	}
-	c.Phone = strings.TrimSpace(req.Phone)
-	c.Email = strings.TrimSpace(req.Email)
-	c.KRAPin = strings.TrimSpace(req.KRAPin)
+	if v := strings.TrimSpace(req.Phone); v != "" {
+		c.Phone = v
+	}
+	if v := strings.TrimSpace(req.Email); v != "" {
+		c.Email = v
+	}
+	if v := strings.TrimSpace(req.KRAPin); v != "" {
+		c.KRAPin = v
+	}
 	if req.Notes != nil {
 		c.Notes = req.Notes
 	}

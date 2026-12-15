@@ -63,7 +63,7 @@
     {:else if col.key === 'group'}
       {row.group}
     {:else if col.key === 'depends'}
-      {row.depends.join(', ') || '—'}
+      {row.depends.join(', ') || '-'}
     {:else if col.key === 'permissions'}
       {row.permissions.length}
     {:else if col.key === 'active'}

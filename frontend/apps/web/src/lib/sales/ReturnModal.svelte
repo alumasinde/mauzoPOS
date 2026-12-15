@@ -78,7 +78,7 @@
   }
 </script>
 
-<Modal bind:open title={`Return items — sale #${sale?.receipt_no ?? ''}`} locked={busy} size="lg">
+<Modal bind:open title={`Return items - sale #${sale?.receipt_no ?? ''}`} locked={busy} size="lg">
   {#if sale}
     <table class="items">
       <thead><tr><th>Item</th><th>Sold</th><th>Return qty</th><th>Restock</th></tr></thead>

@@ -105,7 +105,7 @@
   {#if loading}<p>Loading…</p>
   {:else if st}
     {#if st.done}
-      <div class="done"><Icon name="check-circle" size={18} /> Setup complete — your business is ready.</div>
+      <div class="done"><Icon name="check-circle" size={18} /> Setup complete - your business is ready.</div>
     {/if}
     <ol class="steps">
       {#each STEPS as s, i (s)}
@@ -139,7 +139,7 @@
             <label class="card">
               <input type="radio" bind:group={profileId} value={p.id} />
               <span>
-                <strong>{p.name}</strong> — {p.definition.modules.length} modules,
+                <strong>{p.name}</strong> - {p.definition.modules.length} modules,
                 {p.definition.categories.length} default categories
               </span>
             </label>
@@ -156,7 +156,7 @@
             <label class="card">
               <input type="radio" bind:group={planId} value={p.id} />
               <span>
-                <strong>{p.name}</strong> — KES {p.price_kes}/{p.billing_interval}
+                <strong>{p.name}</strong> - KES {p.price_kes}/{p.billing_interval}
                 ({p.max_branches ?? '∞'} branches · {p.max_users ?? '∞'} users)
               </span>
             </label>
@@ -260,11 +260,11 @@
             <p class="hint">
               {cur === 8
                 ? 'Terminal configuration is almost complete.'
-                : 'Keep going — each step saves as you go.'}
+                : 'Keep going - each step saves as you go.'}
             </p>
             <p class="next"><span>Next step:</span> {STEPS[Math.min(st.step, 7)]}</p>
           {:else}
-            <p class="hint">All steps complete — sign in on the POS to start selling.</p>
+            <p class="hint">All steps complete - sign in on the POS to start selling.</p>
           {/if}
         </div>
       </aside>

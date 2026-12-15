@@ -32,7 +32,7 @@
     const lines: string[] = [
       status.online
         ? `Online · catalog synced ${status.last_sync || 'never'}`
-        : 'Offline — sales are kept on this till and upload automatically',
+        : 'Offline - sales are kept on this till and upload automatically',
     ];
     if (pending > 0) {
       lines.push(
@@ -41,7 +41,7 @@
       if (retryIn) lines.push(`Next try in ${retryIn}`);
       if (status.last_error) lines.push(`Last problem: ${status.last_error}`);
     }
-    if (failed > 0) lines.push(`${failed} refused by the server — open More → Needs attention`);
+    if (failed > 0) lines.push(`${failed} refused by the server - open More → Needs attention`);
     if (other > 0) lines.push(`${other} kept for the business this till was paired with before`);
     lines.push('Click to sync now');
     return lines.join('\n');

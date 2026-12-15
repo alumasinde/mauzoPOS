@@ -48,7 +48,7 @@ var (
 	registry = map[string]Permission{}
 )
 
-// Define registers permissions. It panics on duplicates or malformed codes —
+// Define registers permissions. It panics on duplicates or malformed codes -
 // programming errors caught at boot.
 func Define(perms ...Permission) {
 	mu.Lock()
@@ -109,7 +109,7 @@ func InScope(s Scope) []string {
 var complete bool
 
 // MarkComplete records that the registry is complete. Called by
-// modules/registerall — and by test fixtures, which sync only the test DB.
+// modules/registerall - and by test fixtures, which sync only the test DB.
 func MarkComplete() {
 	mu.Lock()
 	defer mu.Unlock()

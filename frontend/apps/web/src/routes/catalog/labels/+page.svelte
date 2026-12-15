@@ -10,7 +10,7 @@
   let loading = $state(true);
   let copies = $state(24);
 
-  /** Renders a Code 128 module pattern as SVG <rect>s — no font needed. */
+  /** Renders a Code 128 module pattern as SVG <rect>s - no font needed. */
   function bars(pattern: boolean[]): { x: number; w: number }[] {
     const out: { x: number; w: number }[] = [];
     for (let i = 0; i < pattern.length; i++) {
@@ -38,7 +38,7 @@
   onMount(load);
 </script>
 
-<svelte:head><title>Print labels — Mauzo</title></svelte:head>
+<svelte:head><title>Print labels - Mauzo</title></svelte:head>
 
 <PageHeader title="Shelf labels" sub="Print price labels and barcodes for the shelf." icon="barcode">
   {#snippet actions()}
@@ -52,7 +52,7 @@
 {#if loading}
   <p class="no-print">Loading…</p>
 {:else if labels.length === 0}
-  <p class="no-print">No labels — choose products first.</p>
+  <p class="no-print">No labels - choose products first.</p>
 {/if}
 
 <div class="sheet">

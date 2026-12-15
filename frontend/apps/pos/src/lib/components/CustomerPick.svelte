@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Icon } from '@mauzo/ui';
-  // Customer picker — search synced accounts and attach one to the cart
+  // Customer picker - search synced accounts and attach one to the cart
   // (required for credit sales, optional otherwise).
   import { desktop, type Customer } from '../desktop';
   import { cart } from '../cart.svelte';

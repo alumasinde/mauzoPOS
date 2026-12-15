@@ -177,7 +177,7 @@ func (r *OrdersRepo) UpdateOrderStatus(ctx context.Context, tx *sqlx.Tx, orderID
 	return err
 }
 
-// ApproveOrder stamps the approval inside tx (draft rows only — a lost race
+// ApproveOrder stamps the approval inside tx (draft rows only - a lost race
 // affects no row and the caller reports ErrNotApprovable).
 func (r *OrdersRepo) ApproveOrder(ctx context.Context, tx *sqlx.Tx, orderID, actorID uint64, at time.Time) error {
 	res, err := tx.ExecContext(ctx,

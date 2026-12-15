@@ -16,7 +16,7 @@ import (
 )
 
 // ---------------------------------------------------------------------------
-// Webhook ingestion — every handler stores the raw body first, then processes.
+// Webhook ingestion - every handler stores the raw body first, then processes.
 // The callbacks are unsigned; the {token} path segment is the shared secret.
 // ---------------------------------------------------------------------------
 
@@ -72,7 +72,7 @@ func (s *Service) HandleSTKCallback(ctx context.Context, tenantID uint64, raw []
 }
 
 // HandleC2BConfirmation processes a confirmed customer payment. Dedupe is by
-// TransID — Daraja re-sends confirmations and also fires C2B for STK-originated
+// TransID - Daraja re-sends confirmations and also fires C2B for STK-originated
 // payments, so an existing row just gets its event logged (and merged if the
 // STK callback hasn't landed yet).
 func (s *Service) HandleC2BConfirmation(ctx context.Context, tenantID uint64, raw []byte) {
@@ -115,7 +115,7 @@ func (s *Service) HandleC2BConfirmation(ctx context.Context, tenantID uint64, ra
 		if !errors.Is(err, errDup) {
 			slog.Error("mpesa: c2b insert failed", "tenant", tenantID, "err", err)
 		}
-		return // concurrent duplicate — the unique key already deduped
+		return // concurrent duplicate - the unique key already deduped
 	}
 	LogEvent(ctx, s.conn, tenantID, &t.ID, EvC2BConfirm, p.TransID,
 		fmt.Sprintf("c2b %s from %s", amount.StringFixed(0), p.MSISDN), raw)
@@ -123,7 +123,7 @@ func (s *Service) HandleC2BConfirmation(ctx context.Context, tenantID uint64, ra
 }
 
 // HandleC2BValidation answers the pre-payment check. Confirmation is the
-// source of truth — validation only accepts and logs so a flaky validation
+// source of truth - validation only accepts and logs so a flaky validation
 // endpoint can never block collections.
 func (s *Service) HandleC2BValidation(ctx context.Context, tenantID uint64, raw []byte) {
 	var p daraja.C2BPayment
@@ -172,7 +172,7 @@ func (s *Service) HandleReversalResult(ctx context.Context, tenantID uint64, raw
 	if status == "reversed" {
 		next = StReversed
 	} else if t.Status == StRevPending {
-		next = StSuccess // failed/timed-out reversal — collection stands
+		next = StSuccess // failed/timed-out reversal - collection stands
 	}
 	if next == "" {
 		return

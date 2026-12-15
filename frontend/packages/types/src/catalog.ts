@@ -5,6 +5,8 @@ export interface Category {
   parent_id: string | null;
   name: string;
   sort: number;
+  /** Default minimum buyer age for products without their own (liquor). */
+  min_age: number | null;
   product_count: number;
   created_at: string;
 }
@@ -69,13 +71,15 @@ export interface Product {
   price: string;
   cost: string | null;
   vat_rate: string | null;
-  /** KRA tax type (A–E); null = derived from vat_rate. */
+  /** KRA tax type (A-E); null = derived from vat_rate. */
   tax_code: string | null;
   etims_item_class: string | null;
   etims_pkg_unit: string | null;
   etims_qty_unit: string | null;
   origin_country: string | null;
   deposit: string | null;
+  /** Minimum buyer age; null = inherit the category's restriction. */
+  min_age: number | null;
   track_stock: boolean;
   attributes: Record<string, string> | null;
   status: string;
@@ -87,7 +91,7 @@ export interface Product {
   updated_at: string;
 }
 
-/** GET /t/catalog/overview — KPI cards on the products page. */
+/** GET /t/catalog/overview - KPI cards on the products page. */
 export interface CatalogOverview {
   total: number;
   active: number;

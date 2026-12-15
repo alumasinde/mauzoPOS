@@ -135,7 +135,7 @@ func (s *Service) Mpesa(ctx context.Context, actor identity.Actor, f Filter) (Mp
 	return rep, nil
 }
 
-// Branches is GET /t/reports/branches — the consolidated multi-branch view.
+// Branches is GET /t/reports/branches - the consolidated multi-branch view.
 func (s *Service) Branches(ctx context.Context, actor identity.Actor, f Filter) ([]BranchRow, error) {
 	f = scope(f, actor)
 	return s.repo.BranchRows(ctx, actor.TenantID, f)

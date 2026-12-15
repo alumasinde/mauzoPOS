@@ -1,7 +1,7 @@
 <script lang="ts">
   import { errMsg } from '../errors';
   // "Lipa kwa simu": send a PIN prompt to the customer's phone for the balance
-  // (rounded up to whole shillings — M-Pesa has no cents). The result arrives
+  // (rounded up to whole shillings - M-Pesa has no cents). The result arrives
   // on the live feed; a slow status poll is only the fallback.
   import { Icon } from '@mauzo/ui';
   import { cart } from '../cart.svelte';
@@ -47,7 +47,7 @@
         t.status === 'cancelled'
           ? 'The customer cancelled the prompt.'
           : t.status === 'timeout'
-            ? 'No answer — the prompt expired.'
+            ? 'No answer - the prompt expired.'
             : t.result_desc || 'The payment did not go through.';
     }
   }
@@ -78,7 +78,7 @@
       try {
         settle(await bridge.MpesaStatus(txn.public_id));
       } catch {
-        /* transient — keep waiting */
+        /* transient - keep waiting */
       }
       if (phase === 'waiting') poll();
     }, 5000);

@@ -42,7 +42,7 @@ type Held struct {
 	Source string `json:"source"` // server | local
 }
 
-// Hold parks the cart — server-side when online (visible to other tills),
+// Hold parks the cart - server-side when online (visible to other tills),
 // always mirrored locally so offline holds still work.
 func (a *App) Hold(label, cartJSON string) (Held, error) {
 	if a.db == nil {

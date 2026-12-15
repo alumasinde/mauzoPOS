@@ -120,8 +120,8 @@
     </label>
     <label class="lbl" for="rs-copies">Copies per sale</label>
     <select id="rs-copies" bind:value={form.copies} disabled={!canEdit}>
-      <option value={1}>1 — customer copy</option>
-      <option value={2}>2 — customer + shop copy</option>
+      <option value={1}>1 - customer copy</option>
+      <option value={2}>2 - customer + shop copy</option>
       <option value={3}>3</option>
     </select>
     <p class="hint">

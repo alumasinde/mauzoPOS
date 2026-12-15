@@ -9,7 +9,7 @@ var (
 	ErrNotConfirmed     = httpx.NewError(422, "mpesa_not_confirmed", "This M-Pesa payment has not completed.")
 	ErrAlreadyAllocated = httpx.NewError(422, "mpesa_already_allocated", "This M-Pesa payment is already allocated to a sale.")
 	ErrAmountMismatch   = httpx.NewError(422, "mpesa_amount_mismatch", "The M-Pesa amount does not match the sale payment.")
-	ErrInvalidPhone     = httpx.NewError(422, "mpesa_invalid_phone", "Enter a Safaricom number — 07…, 01… or 2547…")
+	ErrInvalidPhone     = httpx.NewError(422, "mpesa_invalid_phone", "Enter a Safaricom number - 07…, 01… or 2547…")
 	ErrInvalidAmount    = httpx.NewError(422, "mpesa_invalid_amount", "Amount must be a whole-shilling value of at least 1.")
 	ErrRateLimited      = httpx.NewError(429, "mpesa_rate_limited", "Too many M-Pesa prompts today for this business.")
 	ErrNoInitiator      = httpx.NewError(422, "mpesa_no_initiator", "Reversal needs initiator credentials in M-Pesa settings.")

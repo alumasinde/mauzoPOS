@@ -27,7 +27,7 @@ const (
 	// None answers normally.
 	None Mode = iota
 	// DropAfterSave records the invoice, then drops the connection (the
-	// answer is lost — the integration must resend the same number).
+	// answer is lost - the integration must resend the same number).
 	DropAfterSave
 	// ServerError answers HTTP 500 without recording anything.
 	ServerError

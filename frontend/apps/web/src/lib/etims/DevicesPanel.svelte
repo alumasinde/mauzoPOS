@@ -67,7 +67,7 @@
     if (!d.configured) return 'Not set up';
     if (d.status === 'error') return 'KRA refused the device';
     if (d.status === 'active') return d.enabled ? 'Live' : 'Initialised (off)';
-    return 'Saved — not initialised';
+    return 'Saved - not initialised';
   }
 </script>
 
@@ -80,11 +80,11 @@
           <span class="mark">{c.ok ? '✓' : '•'}</span>
           <div>
             {c.label}
-            {#if !c.ok && c.count}<strong> — {c.count} to fix</strong>{/if}
+            {#if !c.ok && c.count}<strong> - {c.count} to fix</strong>{/if}
             {#if c.detail && !c.ok}<small>{c.detail}</small>{/if}
             {#if !c.ok && c.sample?.length}
               <small>
-                e.g. {c.sample.map((p) => p.name).join(', ')}{(c.count ?? 0) > c.sample.length ? '…' : ''} — edit
+                e.g. {c.sample.map((p) => p.name).join(', ')}{(c.count ?? 0) > c.sample.length ? '…' : ''} - edit
                 them under <a href={resolve('/catalog')}>Products</a> (or import a CSV with the tax_code / etims_item_class
                 columns).
               </small>
@@ -118,11 +118,11 @@
           {#if d.taxpayer_name}<dt>Taxpayer</dt>
             <dd>{d.taxpayer_name}</dd>{/if}
           <dt>Last invoice no.</dt>
-          <dd>{d.last_invoice_no || '—'}</dd>
+          <dd>{d.last_invoice_no || '-'}</dd>
           <dt>Codes</dt>
           <dd>{d.codes_synced_at ? formatDate(d.codes_synced_at) : 'not downloaded'}</dd>
           <dt>Last KRA OK</dt>
-          <dd>{d.last_ok_at ? formatDate(d.last_ok_at) : '—'}</dd>
+          <dd>{d.last_ok_at ? formatDate(d.last_ok_at) : '-'}</dd>
         </dl>
         {#if d.last_error}<p class="err">{d.last_error}</p>{/if}
       {:else}

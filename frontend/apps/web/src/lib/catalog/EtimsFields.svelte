@@ -30,7 +30,7 @@
     value: EtimsAttrs;
     weighted: boolean;
     errors: Record<string, string>;
-    /** The picked classification's suggested tax type (A–E). */
+    /** The picked classification's suggested tax type (A-E). */
     onclass?: (taxCode: string) => void;
   }
   let { value = $bindable(), weighted, errors, onclass }: Props = $props();

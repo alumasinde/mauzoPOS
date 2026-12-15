@@ -5,7 +5,7 @@
   import { SvelteDate } from 'svelte/reactivity';
   import { ApiError } from '@mauzo/api-client';
   import { Badge, DataTable, PageHeader, Select, toast } from '@mauzo/ui';
-  import { formatDate, formatMoney } from '@mauzo/utils';
+  import { dayISO, formatDate, formatMoney } from '@mauzo/utils';
   import type { Branch } from '@mauzo/types';
   import { api } from '#lib/api.ts';
   import { branch } from '#lib/branch.svelte.ts';
@@ -81,8 +81,8 @@
     const u = new SvelteDate();
     const f = new SvelteDate();
     f.setDate(f.getDate() - 29);
-    until = u.toISOString().slice(0, 10);
-    from = f.toISOString().slice(0, 10);
+    until = dayISO(u);
+    from = dayISO(f);
   }
 
   async function load() {
@@ -162,7 +162,7 @@
     {#snippet cell(r, col)}
       {#if col.key === 'avg_cost' || col.key === 'value'}{formatMoney(r[col.key])}
       {:else if col.key === 'product'}<strong>{r.product}</strong>
-      {:else}{r[col.key as 'sku' | 'variant' | 'branch' | 'qty'] || '—'}{/if}
+      {:else}{r[col.key as 'sku' | 'variant' | 'branch' | 'qty'] || '-'}{/if}
     {/snippet}
   </DataTable>
   <div class="foot">Total stock value: <strong>{formatMoney(String(valuationTotal))}</strong></div>
@@ -194,7 +194,7 @@
       {:else if col.key === 'expiry'}{formatDate(r.expiry)}
       {:else if col.key === 'days'}
         <Badge tone={r.days <= 7 ? 'danger' : r.days <= 30 ? 'warning' : 'neutral'}>{r.days}d</Badge>
-      {:else}{r[col.key as 'product' | 'batch_no' | 'branch' | 'qty'] || '—'}{/if}
+      {:else}{r[col.key as 'product' | 'batch_no' | 'branch' | 'qty'] || '-'}{/if}
     {/snippet}
   </DataTable>
 {:else}
@@ -209,7 +209,7 @@
       {#if col.key === 'value'}{formatMoney(r.value)}
       {:else if col.key === 'last_sale'}{r.last_sale ? formatDate(r.last_sale) : 'never'}
       {:else if col.key === 'product'}<strong>{r.product}</strong>
-      {:else}{r[col.key as 'sku' | 'branch' | 'qty'] || '—'}{/if}
+      {:else}{r[col.key as 'sku' | 'branch' | 'qty'] || '-'}{/if}
     {/snippet}
   </DataTable>
 {/if}

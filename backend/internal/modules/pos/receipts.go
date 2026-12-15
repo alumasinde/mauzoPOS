@@ -62,7 +62,7 @@ type ReprintRequest struct {
 	SupervisorGrant string `json:"supervisor_grant"`
 }
 
-// Reprint handles POST /pos/sales/{ref}/reprint — an audited copy of a
+// Reprint handles POST /pos/sales/{ref}/reprint - an audited copy of a
 // receipt from this branch. The cashier needs pos.receipt.reprint or a
 // supervisor grant for it.
 func (h *Handler) Reprint(w http.ResponseWriter, r *http.Request) {

@@ -3,7 +3,7 @@ package settings
 import coresettings "mauzo/internal/core/settings"
 
 // Registered settings schemas. Every key stored in tenant_settings must be
-// listed here — unknown keys are rejected. Modules that add settings keys
+// listed here - unknown keys are rejected. Modules that add settings keys
 // register their own schemas in their package init.
 func init() {
 	coresettings.RegisterSchema("business.currency", map[string]any{
@@ -15,7 +15,7 @@ func init() {
 	coresettings.RegisterSchema("payments.methods", map[string]any{
 		"type": "array",
 		"items": map[string]any{"type": "string",
-			"enum": []any{"cash", "card", "mpesa", "bank", "credit"}}})
+			"enum": []any{"cash", "card", "mpesa", "bank", "credit", "loyalty"}}})
 	coresettings.RegisterSchema("receipt.footer", map[string]any{
 		"type": "string", "maxLength": 500})
 	coresettings.RegisterSchema("receipt.paper_width", map[string]any{
@@ -40,4 +40,10 @@ func init() {
 		"type": "array", "items": map[string]any{"type": "string", "maxLength": 60}})
 	coresettings.RegisterSchema("pos.scale_barcode_prefix", map[string]any{
 		"type": "array", "items": map[string]any{"type": "string", "minLength": 2, "maxLength": 3}})
+	// Serial scales: the COM port a continuous-read scale hangs off and its
+	// baud rate (9600 is near-universal for retail scales).
+	coresettings.RegisterSchema("pos.scale_serial_port", map[string]any{
+		"type": "string", "maxLength": 20})
+	coresettings.RegisterSchema("pos.scale_serial_baud", map[string]any{
+		"type": "integer", "enum": []any{1200, 2400, 4800, 9600, 19200, 38400, 57600, 115200}})
 }

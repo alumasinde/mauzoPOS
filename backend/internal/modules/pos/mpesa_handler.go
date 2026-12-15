@@ -10,9 +10,9 @@ import (
 	"mauzo/internal/modules/mpesa"
 )
 
-// STKRequest is POST /pos/mpesa/stk — send a customer PIN prompt.
+// STKRequest is POST /pos/mpesa/stk - send a customer PIN prompt.
 type STKRequest struct {
-	CashierID  string `json:"cashier_id"` // user public id — must hold pos.sale.create
+	CashierID  string `json:"cashier_id"` // user public id - must hold pos.sale.create
 	Phone      string `json:"phone"`
 	Amount     string `json:"amount"`
 	AccountRef string `json:"account_ref"` // shown on the customer's prompt (≤12 chars)
@@ -49,7 +49,7 @@ func (h *Handler) STK(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, t)
 }
 
-// STKStatus handles GET /pos/mpesa/{id}/status — the till polls this while the
+// STKStatus handles GET /pos/mpesa/{id}/status - the till polls this while the
 // customer types their PIN; the service asks Daraja when the callback is late.
 func (h *Handler) STKStatus(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
@@ -69,7 +69,7 @@ func (h *Handler) STKStatus(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, t)
 }
 
-// MpesaFeed handles GET /pos/mpesa/feed — a long-lived SSE stream of confirmed
+// MpesaFeed handles GET /pos/mpesa/feed - a long-lived SSE stream of confirmed
 // collections (and prompt results) for this till's branch.
 func (h *Handler) MpesaFeed(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
@@ -80,7 +80,7 @@ func (h *Handler) MpesaFeed(w http.ResponseWriter, r *http.Request) {
 	h.svc.mpesa.ServeFeed(w, r, d.TenantID, d.BranchID)
 }
 
-// MpesaRecent handles GET /pos/mpesa/recent — this branch's unclaimed
+// MpesaRecent handles GET /pos/mpesa/recent - this branch's unclaimed
 // collections from the last few hours (feed hydration after a reconnect).
 func (h *Handler) MpesaRecent(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
@@ -99,10 +99,10 @@ func (h *Handler) MpesaRecent(w http.ResponseWriter, r *http.Request) {
 // MpesaAllocateRequest is POST /pos/mpesa/{id}/allocate.
 type MpesaAllocateRequest struct {
 	CashierID string `json:"cashier_id"`
-	SaleRef   string `json:"sale_ref"` // receipt number — resolves within this till's branch
+	SaleRef   string `json:"sale_ref"` // receipt number - resolves within this till's branch
 }
 
-// MpesaAllocate handles POST /pos/mpesa/{id}/allocate — links a feed
+// MpesaAllocate handles POST /pos/mpesa/{id}/allocate - links a feed
 // collection to a completed sale at this branch.
 func (h *Handler) MpesaAllocate(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())

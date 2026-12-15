@@ -29,7 +29,7 @@
     error = null;
     try {
       await api.post(`/api/v1/t/employees/${employee.id}/${kind}`, { value });
-      toast.success(kind === 'pin' ? 'PIN updated' : 'Password updated — the employee was signed out');
+      toast.success(kind === 'pin' ? 'PIN updated' : 'Password updated - the employee was signed out');
       open = false;
       onsaved();
     } catch (e) {
@@ -42,7 +42,7 @@
 
 <Modal
   bind:open
-  title={`${kind === 'pin' ? 'Set POS PIN' : 'Set password'} — ${employee?.name ?? ''}`}
+  title={`${kind === 'pin' ? 'Set POS PIN' : 'Set password'} - ${employee?.name ?? ''}`}
   locked={saving}
 >
   <form
@@ -57,7 +57,7 @@
         inputmode="numeric"
         autocomplete="off"
         bind:value
-        hint="4–6 digits, not repeated or sequential"
+        hint="4-6 digits, not repeated or sequential"
         {error}
       />
     {:else}

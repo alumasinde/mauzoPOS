@@ -1,6 +1,6 @@
 <script lang="ts">
   // Saved versions of a layout; loading one puts it in the editor (saving
-  // then makes it the newest version — history is never rewritten).
+  // then makes it the newest version - history is never rewritten).
   import type { ReceiptTemplateVersion } from '@mauzo/types';
   import { Button, Modal } from '@mauzo/ui';
   import { formatDate } from '@mauzo/utils';

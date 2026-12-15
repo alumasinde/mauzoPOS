@@ -16,7 +16,7 @@ func (s *Service) SyncPermissions(ctx context.Context, log *slog.Logger) error {
 	// A binary that did not link every module would delete real grants via
 	// the stale-row cleanup below.
 	if !authz.IsComplete() {
-		return fmt.Errorf("roles: permission registry incomplete — import modules/registerall")
+		return fmt.Errorf("roles: permission registry incomplete - import modules/registerall")
 	}
 	all := authz.All()
 	codes := make([]any, 0, len(all))

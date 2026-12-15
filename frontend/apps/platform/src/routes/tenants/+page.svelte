@@ -173,7 +173,7 @@
       label="Sign-in code (slug)"
       bind:value={form.slug}
       required
-      hint="lowercase, digits, hyphens — staff use it to sign in"
+      hint="lowercase, digits, hyphens - staff use it to sign in"
     />
     <TextField label="Email" type="email" bind:value={form.email} />
     <TextField label="Phone" bind:value={form.phone} />
@@ -185,7 +185,7 @@
   {/snippet}
 </Modal>
 
-<Modal bind:open={editOpen} title="Edit — {editTarget?.name ?? ''}" locked={saving}>
+<Modal bind:open={editOpen} title="Edit - {editTarget?.name ?? ''}" locked={saving}>
   <form
     class="form"
     onsubmit={(e) => {

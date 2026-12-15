@@ -9,7 +9,7 @@ import (
 	"mauzo/internal/modules/sales"
 )
 
-// SaleRequest is POST /pos/sales — a completed checkout from a terminal —
+// SaleRequest is POST /pos/sales - a completed checkout from a terminal -
 // and one item of POST /pos/sync/upload.
 type SaleRequest struct {
 	IdempotencyKey  string               `json:"idempotency_key"`
@@ -34,9 +34,11 @@ type SaleRequest struct {
 	// (business customers claiming input VAT).
 	BuyerPIN  string `json:"buyer_pin,omitempty"`
 	BuyerName string `json:"buyer_name,omitempty"`
+	// AgeVerified is the cashier's attestation for age-restricted lines.
+	AgeVerified bool `json:"age_verified,omitempty"`
 }
 
-// Sale handles POST /pos/sales. Idempotent on idempotency_key — a retried
+// Sale handles POST /pos/sales. Idempotent on idempotency_key - a retried
 // upload after a network drop returns the original receipt, never a second
 // sale.
 func (h *Handler) Sale(w http.ResponseWriter, r *http.Request) {
@@ -70,7 +72,7 @@ func (h *Handler) Sale(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// SaleLookup handles GET /pos/sales/{ref} — transaction lookup by receipt
+// SaleLookup handles GET /pos/sales/{ref} - transaction lookup by receipt
 // number or public id, scoped to the terminal's branch.
 func (h *Handler) SaleLookup(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())

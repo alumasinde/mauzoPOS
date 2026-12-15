@@ -21,7 +21,7 @@
 </div>
 {#if templates.length === 0}
   <p class="muted">
-    No custom layouts yet — tills print the default for your business type. Create one from a starting layout.
+    No custom layouts yet - tills print the default for your business type. Create one from a starting layout.
   </p>
 {/if}
 <ul>
@@ -35,7 +35,7 @@
           {applied === 'all'
             ? 'Prints on all branches'
             : applied === 0
-              ? 'Not applied — tills print the default'
+              ? 'Not applied - tills print the default'
               : `Prints on ${applied} branch${applied === 1 ? '' : 'es'}`}
         </small>
       </button>

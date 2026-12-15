@@ -1,5 +1,7 @@
 <script lang="ts">
   import { cart } from '../cart.svelte';
+  import { desktop } from '../desktop';
+  import { errMsg } from '../errors';
   import { formatMoney } from '../money';
   import { pulse } from '../pulse.svelte';
   import PaidDone from './PaidDone.svelte';
@@ -7,6 +9,25 @@
   let { currency = 'KSh' }: { currency?: string } = $props();
 
   const money = (s: string | number) => formatMoney(String(s), currency);
+
+  // Serial scale read for a weight line; the last stable frame wins.
+  let weighing = $state(-1);
+  let weighError = $state('');
+  async function weigh(i: number) {
+    const bridge = desktop();
+    if (!bridge || weighing >= 0) return;
+    weighing = i;
+    weighError = '';
+    try {
+      const r = await bridge.ReadScale();
+      if (r.kg > 0) await cart.setQty(i, r.kg);
+      else weighError = 'The scale reads zero.';
+    } catch (e) {
+      weighError = errMsg(e, 'Could not read the scale');
+    } finally {
+      weighing = -1;
+    }
+  }
 
   // The next item scanned starts a new sale: the last sale's card goes.
   $effect(() => {
@@ -56,9 +77,22 @@
           >
             +
           </button>
+          {#if row.sell_by === 'weight'}
+            <button
+              class="step kg"
+              class:busy={weighing === i}
+              title="Read weight from the scale"
+              onclick={(e) => {
+                e.stopPropagation();
+                void weigh(i);
+              }}
+            >
+              {weighing === i ? '…' : 'kg'}
+            </button>
+          {/if}
         </span>
-        <span class="num">{money(row.priced?.unit_price ?? '—')}</span>
-        <span class="num">{money(row.priced?.total ?? '—')}</span>
+        <span class="num">{money(row.priced?.unit_price ?? '-')}</span>
+        <span class="num">{money(row.priced?.total ?? '-')}</span>
       </div>
     {:else}
       {#if pulse.lastSale}
@@ -70,6 +104,7 @@
       {/if}
     {/each}
   </div>
+  {#if weighError}<p class="werr">{weighError}</p>{/if}
   <div class="totals">
     <div><span>Subtotal</span><b>{money(cart.totals.subtotal)}</b></div>
     <div class:neg={cart.totals.discount !== '0.00'}>
@@ -158,6 +193,22 @@
     min-width: 30px;
     text-align: center;
     font-weight: 600;
+  }
+  .step.kg {
+    color: var(--color-primary);
+    font-size: var(--text-xs);
+    font-weight: 800;
+  }
+  .step.kg.busy {
+    opacity: 0.5;
+  }
+  .werr {
+    margin: 0;
+    padding: 4px var(--space-3);
+    color: var(--color-danger);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    border-top: 1px solid var(--color-border);
   }
   .num {
     text-align: right;

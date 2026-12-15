@@ -1,6 +1,6 @@
 // Package pricecalc evaluates promotions against cart lines. It is pure and
 // storage-free: the pricing module loads promotions and lines, the engine
-// decides which single promotion wins each line (the largest discount — POS
+// decides which single promotion wins each line (the largest discount - POS
 // convention, promos never stack on one line).
 package pricecalc
 
@@ -74,7 +74,7 @@ type Totals struct {
 }
 
 // Apply prices lines under promos active at now. Each line keeps at most one
-// promotion — the one giving the biggest absolute discount (ties: higher
+// promotion - the one giving the biggest absolute discount (ties: higher
 // Priority, then lower promotion id for determinism).
 func Apply(lines []Line, promos []Promotion, now time.Time) Totals {
 	var t Totals
@@ -131,7 +131,7 @@ func (p Promotion) live(now time.Time) bool {
 
 // targets reports whether the promotion covers the line. A promotion with no
 // targets covers everything; product targets cover all of a product's
-// variants (targets are product/category — there is no per-variant targeting).
+// variants (targets are product/category - there is no per-variant targeting).
 func (p Promotion) targets(l Line) bool {
 	if len(p.Products) == 0 && len(p.Categories) == 0 {
 		return true

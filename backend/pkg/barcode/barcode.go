@@ -12,14 +12,14 @@ const (
 	TypeEAN8  Type = "ean8"
 	TypeEAN13 Type = "ean13"
 	TypeUPCA  Type = "upca"
-	TypeOther Type = "other" // Code39/128, QR — no checksum we can verify
+	TypeOther Type = "other" // Code39/128, QR - no checksum we can verify
 )
 
 // MaxLen is the longest barcode we store.
 const MaxLen = 64
 
 // Classify reports the symbology of code by length and charset. It does not
-// verify the check digit — use Valid for that.
+// verify the check digit - use Valid for that.
 func Classify(code string) Type {
 	if !isDigits(code) {
 		return TypeOther

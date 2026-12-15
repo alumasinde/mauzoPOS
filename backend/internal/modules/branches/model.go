@@ -1,4 +1,4 @@
-// Package branches implements minimal tenant branch management — enough for
+// Package branches implements minimal tenant branch management - enough for
 // onboarding (first/main branch) and back-office settings.
 package branches
 

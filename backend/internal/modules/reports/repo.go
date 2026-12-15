@@ -9,7 +9,7 @@ import (
 )
 
 // Repo runs the report queries. Reports are read-only views over the sales,
-// inventory, M-Pesa and purchasing tables — no schema of their own.
+// inventory, M-Pesa and purchasing tables - no schema of their own.
 type Repo struct {
 	db *sqlx.DB
 }
@@ -194,7 +194,7 @@ func (r *Repo) MovementRows(ctx context.Context, tenantID uint64, f Filter) ([]M
 func (r *Repo) ExpiryRows(ctx context.Context, tenantID uint64, f Filter) ([]ExpiryRow, error) {
 	where := `b.tenant_id = ? AND b.qty > 0 AND pb.expiry_date IS NOT NULL
 		AND pb.expiry_date > '1000-01-01'
-		AND pb.expiry_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)`
+		AND pb.expiry_date <= DATE_ADD(DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR), INTERVAL ? DAY)`
 	args := []any{tenantID, f.Days}
 	if f.BranchID != 0 {
 		where += ` AND b.branch_id = ?`
@@ -209,7 +209,7 @@ func (r *Repo) ExpiryRows(ctx context.Context, tenantID uint64, f Filter) ([]Exp
 	return rows, r.db.SelectContext(ctx, &rows,
 		`SELECT p.name AS product, p.sku AS sku, COALESCE(v.name,'') AS variant,
 			br.name AS branch, pb.batch_no, pb.expiry_date AS expiry,
-			COALESCE(DATEDIFF(pb.expiry_date, CURDATE()),0) AS days,
+			COALESCE(DATEDIFF(pb.expiry_date, DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)),0) AS days,
 			SUM(b.qty) AS qty, SUM(b.qty * b.avg_cost) AS value
 		 FROM stock_balances b
 		 JOIN product_batches pb ON pb.id = b.batch_id

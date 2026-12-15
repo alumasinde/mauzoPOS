@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Payment method cards: icon, name and what it is for, F1–F4 shortcuts.
+  // Payment method cards: icon, name and what it is for, F1-F4 shortcuts.
   import { Icon } from '@mauzo/ui';
   import { METHOD_INFO } from './methods.svelte';
   import type { Method } from './tender.svelte';

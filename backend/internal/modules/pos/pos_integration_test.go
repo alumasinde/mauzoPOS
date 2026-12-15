@@ -225,7 +225,7 @@ func TestSyncSignInAndHeld(t *testing.T) {
 	}
 
 	// A product plus an out-of-window promo and price list: their child rows
-	// must not reach the bundle either — the terminal mirrors them under FK
+	// must not reach the bundle either - the terminal mirrors them under FK
 	// constraints and orphan rows would fail the sync apply.
 	if _, err := f.conn.ExecContext(f.ctx,
 		`INSERT INTO products (tenant_id, public_id, sku, name, price) VALUES (?, ?, 'P1', 'Widget', 100)`,

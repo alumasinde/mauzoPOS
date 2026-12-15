@@ -27,7 +27,7 @@
     bind:value={note}
     rows="3"
     maxlength="255"
-    placeholder="e.g. Checked with the supervisor — price was correct"></textarea>
+    placeholder="e.g. Checked with the supervisor - price was correct"></textarea>
   {#snippet footer()}
     <Button variant="secondary" onclick={onclose} disabled={busy}>Cancel</Button>
     <Button loading={busy} disabled={!note.trim()} onclick={() => onconfirm(note.trim())}>{action}</Button>

@@ -5,7 +5,7 @@
   import { SvelteDate } from 'svelte/reactivity';
   import { ApiError } from '@mauzo/api-client';
   import { Badge, DataTable, PageHeader, Select, StatCard, toast } from '@mauzo/ui';
-  import { formatMoney } from '@mauzo/utils';
+  import { dayISO, formatMoney } from '@mauzo/utils';
   import type { Branch } from '@mauzo/types';
   import { api } from '#lib/api.ts';
   import { auth } from '#lib/auth.svelte.ts';
@@ -72,8 +72,8 @@
     const u = new SvelteDate();
     const f = new SvelteDate();
     f.setDate(f.getDate() - 29);
-    until = u.toISOString().slice(0, 10);
-    from = f.toISOString().slice(0, 10);
+    until = dayISO(u);
+    from = dayISO(f);
   }
 
   async function load() {
@@ -174,7 +174,7 @@
       {:else if col.key === 'label'}
         <strong>{r.label}</strong>
       {:else}
-        {r[col.key as 'detail' | 'count' | 'qty'] ?? '—'}
+        {r[col.key as 'detail' | 'count' | 'qty'] ?? '-'}
       {/if}
     {/snippet}
   </DataTable>

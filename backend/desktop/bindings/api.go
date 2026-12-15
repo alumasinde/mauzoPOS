@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-// ErrOffline is returned when the API cannot be reached — callers then fall
+// ErrOffline is returned when the API cannot be reached - callers then fall
 // back to the local database.
 var ErrOffline = errors.New("offline")
 
@@ -28,7 +28,7 @@ type apiError struct {
 func (e *apiError) Error() string { return e.msg }
 
 // refused reports a definitive rejection of the request itself (4xx other
-// than auth, timeouts and rate limits) — retrying the same body cannot help.
+// than auth, timeouts and rate limits) - retrying the same body cannot help.
 func (e *apiError) refused() bool {
 	switch e.status {
 	case 401, 403, 408, 429:
@@ -47,7 +47,7 @@ func (a *App) request(method, path string, body any, out any) error {
 	return a.do(a.http, true, method, path, body, out)
 }
 
-// requestLong is for background work — catalog download, outbox upload: the
+// requestLong is for background work - catalog download, outbox upload: the
 // long timeout, and it always tries (a success is also what tells the
 // cashier-facing calls that the server is back).
 func (a *App) requestLong(method, path string, body any, out any) error {

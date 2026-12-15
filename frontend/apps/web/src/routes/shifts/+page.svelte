@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Cashier shifts — open drawers across tills, close reports, cash variance
+  // Cashier shifts - open drawers across tills, close reports, cash variance
   // review. The back-office mirror of what happens at the till.
   import { onMount } from 'svelte';
   import { ApiError } from '@mauzo/api-client';
@@ -116,7 +116,7 @@
   {rows}
   rowKey={(s) => s.id}
   {loading}
-  empty="No shifts match — tills open one with a float from More → Open shift."
+  empty="No shifts match - tills open one with a float from More → Open shift."
   onrowclick={(s) => (detail = s)}
 >
   {#snippet cell(s: Shift, col)}
@@ -125,7 +125,7 @@
     {:else if col.key === 'cashier'}{s.opened_by_name}
     {:else if col.key === 'branch'}{s.branch}
     {:else if col.key === 'float'}{formatMoney(s.float)}
-    {:else if col.key === 'expected'}{s.expected !== null ? formatMoney(s.expected) : '—'}
+    {:else if col.key === 'expected'}{s.expected !== null ? formatMoney(s.expected) : '-'}
     {:else if col.key === 'variance'}
       {#if s.variance !== null}
         <Badge tone={varianceTone(s)}>
@@ -136,7 +136,7 @@
             {s.variance_status}
           </Badge>
         {/if}
-      {:else}—{/if}
+      {:else}-{/if}
     {:else if col.key === 'status'}
       <Badge tone={s.status === 'open' ? 'success' : 'neutral'}>{s.status}</Badge>
     {/if}

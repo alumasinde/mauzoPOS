@@ -4,7 +4,7 @@
   import { ApiError } from '@mauzo/api-client';
   import { AreaChart, Icon } from '@mauzo/ui';
   import type { AreaPoint } from '@mauzo/ui';
-  import { formatMoney } from '@mauzo/utils';
+  import { dayISO, formatMoney } from '@mauzo/utils';
   import WidgetCard from '../WidgetCard.svelte';
   import type { WidgetProps } from '../types';
   import { fetchDaily, windowFor, type DailyPoint } from './salesApi';
@@ -15,17 +15,15 @@
   let loading = $state(true);
   let error = $state<string | null>(null);
 
-  // Fill gaps so the chart shows quiet days as zero, not missing.
+  // Fill gaps so the chart shows quiet days as zero, not missing. Keys are
+  // EAT calendar days, matching the API's day buckets.
   function fill(days: DailyPoint[]): AreaPoint[] {
     const { from, to } = windowFor(period);
     const byDay = new Map(days.map((d) => [d.day, Number(d.total)]));
     const out: AreaPoint[] = [];
-    const d = new SvelteDate(from + 'T00:00:00');
-    const end = new SvelteDate(to + 'T00:00:00');
-    while (d <= end) {
-      const key = d.toISOString().slice(0, 10);
+    const d = new SvelteDate(from + 'T12:00:00+03:00');
+    for (let key = dayISO(d); key <= to; d.setDate(d.getDate() + 1), key = dayISO(d)) {
       out.push({ label: key.slice(5), value: byDay.get(key) ?? 0 });
-      d.setDate(d.getDate() + 1);
     }
     return out;
   }

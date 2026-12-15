@@ -78,7 +78,7 @@ type Status struct {
 	LastSync     string `json:"last_sync"`
 	Printer      string `json:"printer"` // none | ready | not_configured
 	PendingSales int    `json:"pending_sales"`
-	FailedSales  int    `json:"failed_sales"` // refused on upload — needs attention
+	FailedSales  int    `json:"failed_sales"` // refused on upload - needs attention
 	// Outbox detail for the sync indicator.
 	OldestPendingAt string `json:"oldest_pending_at"` // RFC3339 UTC, "" when empty
 	NextAttemptAt   string `json:"next_attempt_at"`   // RFC3339 UTC, "" = on the next pass

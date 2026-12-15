@@ -1,5 +1,5 @@
 -- +goose Up
--- Phase 12: cashier shifts — float, cash movements, blind-count close and
+-- Phase 12: cashier shifts - float, cash movements, blind-count close and
 -- variance. A shift belongs to one terminal's drawer; one shift per terminal
 -- may be open at a time (enforced by uq_shift_open on the open marker).
 
@@ -10,7 +10,7 @@ CREATE TABLE cash_shifts (
     terminal_id     BIGINT UNSIGNED NOT NULL,
     public_id       VARCHAR(30)     NOT NULL,
     opened_by       BIGINT UNSIGNED NOT NULL, -- users.id (cashier)
-    closed_by       BIGINT UNSIGNED NULL,     -- NULL when force-closed by back-office? no — reviewer id lives on variance fields
+    closed_by       BIGINT UNSIGNED NULL,     -- NULL when force-closed by back-office? no - reviewer id lives on variance fields
     status          VARCHAR(12)     NOT NULL DEFAULT 'open', -- open | closed
     float_amount    DECIMAL(15,4)   NOT NULL DEFAULT 0,
     opened_at       DATETIME(3)     NOT NULL,

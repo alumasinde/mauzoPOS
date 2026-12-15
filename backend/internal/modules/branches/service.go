@@ -122,7 +122,7 @@ func (s *Service) Update(ctx context.Context, tenantID uint64, publicID string,
 	}
 	if b.Status == StatusClosed && b.IsMain {
 		return Branch{}, httpx.NewError(422, "main_closed",
-			"The main branch cannot be closed — make another branch main first.")
+			"The main branch cannot be closed - make another branch main first.")
 	}
 	err = db.WithTx(ctx, s.conn, func(tx *sqlx.Tx) error {
 		if err := s.repo.Update(ctx, tx, b); err != nil {
@@ -162,7 +162,7 @@ func nilIfEmpty(s string) *string {
 	return &v
 }
 
-// BranchByPublicID resolves a public id to an internal id within the tenant —
+// BranchByPublicID resolves a public id to an internal id within the tenant -
 // implements terminals.BranchResolver.
 func (s *Service) BranchByPublicID(ctx context.Context, tenantID uint64, publicID string) (uint64, error) {
 	b, err := s.repo.ByPublicID(ctx, tenantID, publicID)

@@ -32,7 +32,7 @@ type OrderInput struct {
 
 // ReceiveItemInput is one line on a GRN.
 type ReceiveItemInput struct {
-	ProductID  string  `json:"product_id"`           // public id — matched to the open order line
+	ProductID  string  `json:"product_id"`           // public id - matched to the open order line
 	VariantID  string  `json:"variant_id,omitempty"` // public id
 	Qty        string  `json:"qty"`
 	UnitCost   *string `json:"unit_cost,omitempty"` // defaults to the order line cost

@@ -36,7 +36,7 @@ func refresh(w http.ResponseWriter, r *http.Request, svc *Service, id uint64) {
 	httpx.OK(w, st)
 }
 
-// Get handles GET /t/onboarding — current state + option lists.
+// Get handles GET /t/onboarding - current state + option lists.
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	id, ok := tenantID(w, r)
 	if !ok {

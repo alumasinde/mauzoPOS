@@ -1,7 +1,7 @@
 <script lang="ts">
   // Uploads the server refused. Fix the cause (re-activate a product, a
-  // cashier, raise a limit) then Retry — the sale is replayed as the till
-  // sent it — or Dismiss with a note if it was handled another way.
+  // cashier, raise a limit) then Retry - the sale is replayed as the till
+  // sent it - or Dismiss with a note if it was handled another way.
   import { Badge, Button, DataTable, Pager, Select, toast } from '@mauzo/ui';
   import { formatDate, formatMoney } from '@mauzo/utils';
   import { ApiError } from '@mauzo/api-client';
@@ -49,7 +49,7 @@
       if (r.status === 'accepted' || r.status === 'duplicate') {
         toast.success(r.receipt_no ? `Recorded as receipt #${r.receipt_no}.` : 'Sale recorded.');
       } else if (r.status === 'retry') {
-        toast.error('The server could not record it right now — try again shortly.');
+        toast.error('The server could not record it right now - try again shortly.');
       } else {
         toast.error(`Still refused: ${r.message || r.code}`);
       }
@@ -109,7 +109,7 @@
       {#if d.sale}
         <strong>{formatMoney(d.sale.paid)}</strong>
         <small>
-          {d.sale.lines} line{d.sale.lines === 1 ? '' : 's'} · {d.sale.methods || '—'} · {d.sale.cashier ||
+          {d.sale.lines} line{d.sale.lines === 1 ? '' : 's'} · {d.sale.methods || '-'} · {d.sale.cashier ||
             'unknown cashier'}
         </small>
       {:else}<span class="muted">Unreadable payload</span>{/if}
@@ -117,7 +117,7 @@
       <span class="err" title={d.error_message}>{d.error_message || d.error_code}</span>
       <small>{d.attempts} attempt{d.attempts === 1 ? '' : 's'} · last {formatDate(d.last_seen_at)}</small>
       {#if d.status !== 'open' && d.resolution_note}<small>
-          {d.resolution_note}{d.resolved_by ? ` — ${d.resolved_by}` : ''}
+          {d.resolution_note}{d.resolved_by ? ` - ${d.resolved_by}` : ''}
         </small>{/if}
     {:else if col.key === 'till'}{d.terminal_name}<small>{d.branch_name}</small>
     {:else if col.key === 'action'}

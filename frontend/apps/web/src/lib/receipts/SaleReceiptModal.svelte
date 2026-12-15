@@ -50,7 +50,7 @@
   }
 
   // Printing from the back office hands out another copy, so it is a
-  // numbered, audited reprint — never the original again.
+  // numbered, audited reprint - never the original again.
   async function printCopy() {
     if (!saleId) return;
     printing = true;

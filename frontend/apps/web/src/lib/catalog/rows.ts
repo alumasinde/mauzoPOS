@@ -1,5 +1,5 @@
 /** Editable row shapes for ProductForm's repeating child lists. `variant`
- *  holds the variant *name* during editing — the server resolves it to an id. */
+ *  holds the variant *name* during editing - the server resolves it to an id. */
 export interface VariantRow {
   name: string;
   sku: string;

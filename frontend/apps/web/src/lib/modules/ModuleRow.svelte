@@ -19,7 +19,9 @@
     dependency_off: 'A module it needs is off',
   };
   const recommended = $derived(!!businessType && m.recommended_for.includes(businessType));
-  const locked = $derived(m.core || (!m.enabled && (m.in_plan === false || m.platform_active === false)));
+  const locked = $derived(
+    m.core || m.source === 'platform' || (!m.enabled && (m.in_plan === false || m.platform_active === false)),
+  );
 </script>
 
 <li class="row" class:off={!m.effective}>

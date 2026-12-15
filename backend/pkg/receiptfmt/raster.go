@@ -40,7 +40,7 @@ var ErrBadImage = errors.New("receiptfmt: unsupported or empty image")
 
 // LogoFromImage decodes a PNG/JPEG/GIF, scales it to fit maxW×maxH (never
 // up), flattens transparency onto white and dithers it to 1 bit
-// (Floyd–Steinberg), which keeps photos and gradients legible on thermal
+// (Floyd-Steinberg), which keeps photos and gradients legible on thermal
 // paper.
 func LogoFromImage(data []byte, maxW, maxH int) (Raster, error) {
 	img, _, err := image.Decode(bytes.NewReader(data))

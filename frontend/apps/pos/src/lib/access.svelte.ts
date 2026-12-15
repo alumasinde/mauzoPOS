@@ -18,7 +18,7 @@ export const APPROVE = {
 export interface ApprovalRequest {
   /** Permission the supervisor must hold (APPROVE.*). */
   perm: string;
-  /** Why approval is needed — shown above the PIN pad. */
+  /** Why approval is needed - shown above the PIN pad. */
   reason: string;
   title?: string;
 }

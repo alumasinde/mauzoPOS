@@ -15,7 +15,7 @@ import (
 const resetTokenTTL = 30 * time.Minute
 
 // ForgotPassword issues a reset token and emails a link. It never reveals
-// whether the identity exists — callers always get nil unless mailing fails.
+// whether the identity exists - callers always get nil unless mailing fails.
 func (s *Service) ForgotPassword(ctx context.Context, actorType identity.ActorType, slug, identityName string) error {
 	identityName = strings.TrimSpace(identityName)
 	var acct Account

@@ -119,10 +119,10 @@
   {#snippet cell(c: Customer, col)}
     {#if col.key === 'name'}<strong>{c.name}</strong>{#if c.code}
         <span class="dim">· {c.code}</span>{/if}
-    {:else if col.key === 'phone'}{c.phone || '—'}
-    {:else if col.key === 'email'}{c.email || '—'}
+    {:else if col.key === 'phone'}{c.phone || '-'}
+    {:else if col.key === 'email'}{c.email || '-'}
     {:else if col.key === 'credit'}<span class="num">
-        {#if Number(c.credit_balance)}<span class="owed">{formatMoney(c.credit_balance)}</span>{:else}—{/if}
+        {#if Number(c.credit_balance)}<span class="owed">{formatMoney(c.credit_balance)}</span>{:else}-{/if}
         {#if c.credit_limit}<span class="dim"> / {formatMoney(c.credit_limit)}</span>{/if}
       </span>
     {:else if col.key === 'status'}<Badge tone={c.status === 'active' ? 'success' : 'neutral'}>

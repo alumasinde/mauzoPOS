@@ -2,7 +2,7 @@
   import { errMsg } from '../errors';
   // Offline sales the server refused on upload. They are parked here (not
   // retried forever) so a supervisor can see why and retry once the cause is
-  // fixed — e.g. a product re-activated in the back office.
+  // fixed - e.g. a product re-activated in the back office.
   import { onMount } from 'svelte';
   import { desktop, type FailedSale } from '../desktop';
   import { formatMoney } from '../money';
@@ -25,7 +25,7 @@
       const p = JSON.parse(s.payload) as { payments?: { amount: string }[] };
       return formatMoney(String((p.payments ?? []).reduce((n, x) => n + Number(x.amount), 0)));
     } catch {
-      return '—';
+      return '-';
     }
   }
 
@@ -35,7 +35,7 @@
     message = '';
     try {
       const n = await bridge.RetryFailedSale(s.id);
-      message = n > 0 ? 'Uploaded.' : 'Still refused — see the reason.';
+      message = n > 0 ? 'Uploaded.' : 'Still refused - see the reason.';
     } catch (e) {
       message = errMsg(e, 'Retry failed');
     } finally {
@@ -50,7 +50,7 @@
   <div class="modal">
     <h3>Sales needing attention</h3>
     <p class="muted">
-      Recorded while offline but refused by the server. Stock and cash already moved — fix the cause, then
+      Recorded while offline but refused by the server. Stock and cash already moved - fix the cause, then
       retry.
     </p>
     {#if rows.length === 0}

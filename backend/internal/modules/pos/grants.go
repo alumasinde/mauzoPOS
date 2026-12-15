@@ -11,7 +11,7 @@ import (
 // Supervisor grants are the proof that a sensitive action was authorized on
 // this terminal: /pos/authorize mints a single-use token bound to the device,
 // the authorizing user and the permission; the action endpoint consumes it.
-// Like PIN lockout they live in memory — a restart simply requires
+// Like PIN lockout they live in memory - a restart simply requires
 // re-authorization.
 const grantTTL = 2 * time.Minute
 

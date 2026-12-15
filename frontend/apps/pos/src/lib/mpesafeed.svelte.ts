@@ -1,4 +1,4 @@
-// M-Pesa collection feed — keeps the till's unallocated-payments list fresh
+// M-Pesa collection feed - keeps the till's unallocated-payments list fresh
 // from the SSE pump (Go side) plus a hydration call on reconnect. Feed events
 // also surface a toast so a walk-in payment is visible the moment it lands.
 import { toast } from '@mauzo/ui';
@@ -20,14 +20,14 @@ export const mpesafeed = {
     return items.length;
   },
 
-  /** Open the SSE pump and hydrate the unallocated list. Safe to call again —
+  /** Open the SSE pump and hydrate the unallocated list. Safe to call again -
    * the Go side ignores duplicate starts. */
   async start() {
     if (!bridge) return;
     try {
       await bridge.MpesaFeedStart();
     } catch {
-      return; // not activated / offline — retry on next heartbeat
+      return; // not activated / offline - retry on next heartbeat
     }
     await this.refresh();
     if (listening) return;
@@ -37,7 +37,7 @@ export const mpesafeed = {
         const ev = typeof raw === 'string' ? (JSON.parse(raw) as MpesaFeedEvent) : (raw as MpesaFeedEvent);
         this.onEvent(ev);
       } catch {
-        /* malformed event — ignore */
+        /* malformed event - ignore */
       }
     });
   },
@@ -53,7 +53,7 @@ export const mpesafeed = {
       const res = await bridge.MpesaRecent();
       items = res.items ?? [];
     } catch {
-      /* offline — keep last known list */
+      /* offline - keep last known list */
     }
   },
 
@@ -86,7 +86,7 @@ export const mpesafeed = {
     items = items.filter((t) => t.public_id !== publicID);
   },
 
-  /** Drop by M-Pesa code — what a payment row cites. */
+  /** Drop by M-Pesa code - what a payment row cites. */
   dropByTrans(transID: string) {
     items = items.filter((t) => t.trans_id !== transID);
   },

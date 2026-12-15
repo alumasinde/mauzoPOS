@@ -62,7 +62,7 @@ func (s *Store) Set(ctx context.Context, tenantID uint64, key string, value json
 	return err
 }
 
-// SetDefaults inserts keys that are absent and never overwrites existing ones —
+// SetDefaults inserts keys that are absent and never overwrites existing ones -
 // used by the profile engine so applying a profile stays idempotent.
 func (s *Store) SetDefaults(ctx context.Context, tenantID uint64, defaults map[string]json.RawMessage) error {
 	for key, value := range defaults {

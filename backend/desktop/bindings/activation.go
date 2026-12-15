@@ -53,7 +53,7 @@ func (a *App) Activate(req ActivateRequest) (ActivateResult, error) {
 	if err != nil {
 		return out, err
 	}
-	// A device may have run a different terminal (or tenant) before — wipe the
+	// A device may have run a different terminal (or tenant) before - wipe the
 	// previous working set so nothing stale survives into the new identity.
 	// Unsent sales survive, tagged with the business they belong to.
 	prevTenant, _ := a.db.Meta(a.ctx, "tenant_slug")
@@ -80,7 +80,7 @@ func (a *App) Activate(req ActivateRequest) (ActivateResult, error) {
 	return out, nil
 }
 
-// deviceFingerprint is a stable per-machine identifier (best effort — it only
+// deviceFingerprint is a stable per-machine identifier (best effort - it only
 // needs to distinguish tills, not survive a reinstall).
 func deviceFingerprint() string {
 	host, _ := os.Hostname()

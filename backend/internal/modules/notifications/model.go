@@ -1,7 +1,7 @@
 // Package notifications produces the top-bar bell feed. Notifications are
 // derived live from operational state (low stock, expiring batches,
 // unallocated M-Pesa, pending variance reviews, overdue supplier invoices)
-// rather than stored — a dismissal row per user marks what has been read.
+// rather than stored - a dismissal row per user marks what has been read.
 package notifications
 
 import "time"

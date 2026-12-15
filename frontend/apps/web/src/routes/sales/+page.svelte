@@ -4,5 +4,5 @@
 
 <SaleList
   title="Transactions"
-  subtitle="Every completed sale across your tills — click a row for items, payments and returns."
+  subtitle="Every completed sale across your tills - click a row for items, payments and returns."
 />

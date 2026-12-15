@@ -23,7 +23,7 @@
     <span class="ico"><Icon name={icon} size={30} strokeWidth={1.7} /></span>
     <div class="text">
       <h3>{title}</h3>
-      <p class="value">{value ?? '—'}</p>
+      <p class="value">{value ?? '-'}</p>
       {#if value === null}
         <p class="sub">{pendingNote ?? 'No data yet'}</p>
       {:else if delta !== null}

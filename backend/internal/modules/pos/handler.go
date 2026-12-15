@@ -33,7 +33,7 @@ func (h *Handler) Activate(w http.ResponseWriter, r *http.Request) {
 	httpx.Created(w, out)
 }
 
-// Whoami handles GET /pos/whoami — also the heartbeat.
+// Whoami handles GET /pos/whoami - also the heartbeat.
 func (h *Handler) Whoami(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
 	out, err := h.svc.Whoami(r.Context(), d)
@@ -70,7 +70,7 @@ type SignInRequest struct {
 	PIN    string `json:"pin"`
 }
 
-// SignIn handles POST /pos/signin — online PIN verification.
+// SignIn handles POST /pos/signin - online PIN verification.
 func (h *Handler) SignIn(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
 	var req SignInRequest
@@ -91,7 +91,7 @@ func (h *Handler) SignIn(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]any{"ok": true, "permissions": perms})
 }
 
-// AuthorizeRequest is POST /pos/authorize — supervisor PIN check.
+// AuthorizeRequest is POST /pos/authorize - supervisor PIN check.
 type AuthorizeRequest struct {
 	Permission string `json:"permission"`
 	PIN        string `json:"pin"`

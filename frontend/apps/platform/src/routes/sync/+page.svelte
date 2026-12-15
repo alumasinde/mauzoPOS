@@ -68,9 +68,9 @@
     {:else if col.key === 'review'}
       {#if r.open_dead_letters}<Badge tone="danger">{r.open_dead_letters} refused</Badge>{/if}
       {#if r.open_conflicts}<Badge tone="warning">{r.open_conflicts} conflicts</Badge>{/if}
-      {#if !r.open_dead_letters && !r.open_conflicts}<span class="muted">—</span>{/if}
+      {#if !r.open_dead_letters && !r.open_conflicts}<span class="muted">-</span>{/if}
     {:else if col.key === 'error'}
-      <span class="err" title={r.last_error}>{r.last_error || '—'}</span>
+      <span class="err" title={r.last_error}>{r.last_error || '-'}</span>
     {/if}
   {/snippet}
 </DataTable>

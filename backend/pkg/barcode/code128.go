@@ -3,7 +3,7 @@ package barcode
 import "fmt"
 
 // Code 128 symbol patterns: each entry is six module widths alternating
-// bar/space/bar/space/bar/space for symbols 0–105. The stop symbol (106)
+// bar/space/bar/space/bar/space for symbols 0-105. The stop symbol (106)
 // uses the fixed 7-width pattern stopPattern.
 var code128 = [...]string{
 	"212222", "222122", "222221", "121223", "121322", "131222", "122213", "122312",
@@ -30,7 +30,7 @@ const (
 
 // Code128 encodes text as Code 128 set B and returns the full symbol pattern:
 // a flat slice of booleans (true = bar/ink) including quiet zones. It returns
-// an error for empty input or characters outside printable ASCII 32–126.
+// an error for empty input or characters outside printable ASCII 32-126.
 func Code128(text string) ([]bool, error) {
 	if text == "" {
 		return nil, fmt.Errorf("barcode: empty input")

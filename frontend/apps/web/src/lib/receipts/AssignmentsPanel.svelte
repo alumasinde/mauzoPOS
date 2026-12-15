@@ -35,7 +35,7 @@
         branch_id: branchId,
         template_id: templateId,
       });
-      toast.success('Saved — tills pick it up on their next sync');
+      toast.success('Saved - tills pick it up on their next sync');
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'Could not save');
     } finally {

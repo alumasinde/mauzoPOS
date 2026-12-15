@@ -127,13 +127,13 @@
 >
   {#snippet cell(o: PurchaseOrder, col)}
     {#if col.key === 'order_no'}<strong>#{o.order_no}</strong>
-    {:else if col.key === 'expected'}{o.expected_date ? formatDate(o.expected_date) : '—'}
+    {:else if col.key === 'expected'}{o.expected_date ? formatDate(o.expected_date) : '-'}
     {:else if col.key === 'items'}{o.line_count}
     {:else if col.key === 'total'}{formatMoney(o.total)}
     {:else if col.key === 'status'}
       <Badge tone={tone(o.status)}>{o.status.replaceAll('_', ' ')}</Badge>
     {:else}
-      {(o as unknown as Record<string, string>)[col.key] ?? '—'}
+      {(o as unknown as Record<string, string>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>

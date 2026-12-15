@@ -59,7 +59,7 @@
         {#each branches as b (b.id)}<option value={b.id}>{b.name}</option>{/each}
       </select>
     </label>
-    <p class="hint">You get the activation code straight away — type it on the till to pair it.</p>
+    <p class="hint">You get the activation code straight away - type it on the till to pair it.</p>
     {#if error}<p class="err">{error}</p>{/if}
   </form>
   {#snippet footer()}

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Fallback: the customer shows the confirmation SMS. The server checks the
   // code against Safaricom's record (online), or flags it for reconciliation
-  // (offline) — the till never trusts a typed code on its own.
+  // (offline) - the till never trusts a typed code on its own.
   import { formatMoney } from '../money';
   import { type Tender, fromCents, toCents } from './tender.svelte';
 
@@ -53,7 +53,7 @@
   {/if}
   {#if used}<p class="err">That code is already on this sale.</p>{/if}
   <button disabled={!validCode || cents <= 0 || used} onclick={() => ontake(clean, cents)}>
-    Use code — {currency}
+    Use code - {currency}
     {formatMoney(fromCents(cents))}
   </button>
 </section>

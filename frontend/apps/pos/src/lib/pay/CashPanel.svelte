@@ -12,7 +12,7 @@
   }: {
     tender: Tender;
     currency: string;
-    /** Called when a cash payment settles the sale — the drawer completes it. */
+    /** Called when a cash payment settles the sale - the drawer completes it. */
     onsettle?: () => void;
   } = $props();
 
@@ -58,7 +58,7 @@
       <em class:short={givenCents < tender.remaining}>
         {givenCents >= tender.remaining
           ? `Change ${currency} ${formatMoney(fromCents(changeIf))}`
-          : `Part payment — ${currency} ${formatMoney(fromCents(tender.remaining - givenCents))} still due`}
+          : `Part payment - ${currency} ${formatMoney(fromCents(tender.remaining - givenCents))} still due`}
       </em>
     {/if}
   </div>

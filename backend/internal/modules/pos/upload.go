@@ -16,11 +16,11 @@ import (
 	"mauzo/internal/modules/sales"
 )
 
-// Offline synchronization — the upload side (Phase 14).
+// Offline synchronization - the upload side (Phase 14).
 //
 // A till keeps every sale it could not post in a local outbox and uploads
 // them in batches to POST /pos/sync/upload. Each item is acknowledged on its
-// own: accepted (recorded now), duplicate (recorded before — the idempotency
+// own: accepted (recorded now), duplicate (recorded before - the idempotency
 // key matched), refused (the server will refuse it every time: parked on
 // the till and copied to the dead-letter queue here) or retry (a temporary
 // server problem: the till backs off and tries again).
@@ -28,7 +28,7 @@ import (
 // maxUploadBatch bounds one upload request.
 const maxUploadBatch = 50
 
-// permOfflineSupervisor is what an offline supervisor PIN stands in for —
+// permOfflineSupervisor is what an offline supervisor PIN stands in for -
 // the same permission an online grant is minted for.
 const permOfflineSupervisor = "pos.discount.override"
 
@@ -53,7 +53,7 @@ type UploadAck struct {
 
 // RecordSale records one sale from a terminal (online checkout or offline
 // upload). The idempotency key is checked first, so a sale that reached the
-// server once always deduplicates — even when the cashier's permissions or
+// server once always deduplicates - even when the cashier's permissions or
 // the supervisor grant it carried have changed or expired since.
 func (s *Service) RecordSale(ctx context.Context, d Device, req SaleRequest) (sales.SaleDetail, bool, error) {
 	if s.sales == nil {
@@ -68,7 +68,7 @@ func (s *Service) RecordSale(ctx context.Context, d Device, req SaleRequest) (sa
 			return *dup, true, nil
 		}
 	}
-	// The cashier must hold pos.sale.create — the PIN session is not the
+	// The cashier must hold pos.sale.create - the PIN session is not the
 	// security boundary for uploads.
 	cashierID, err := s.userByPublicID(ctx, d.TenantID, req.CashierID)
 	if err != nil {
@@ -99,6 +99,7 @@ func (s *Service) RecordSale(ctx context.Context, d Device, req SaleRequest) (sa
 		DiscountNote: req.DiscountNote, Offline: req.Offline,
 		TillLines: req.TillLines, Conflicts: conflicts,
 		BuyerPIN: req.BuyerPIN, BuyerName: req.BuyerName,
+		AgeVerified: req.AgeVerified,
 	})
 }
 
@@ -255,7 +256,7 @@ type UploadRequest struct {
 	Sales []json.RawMessage `json:"sales"`
 }
 
-// Upload handles POST /pos/sync/upload — a batch of outbox sales.
+// Upload handles POST /pos/sync/upload - a batch of outbox sales.
 func (h *Handler) Upload(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
 	var req UploadRequest
@@ -284,7 +285,7 @@ type SyncReport struct {
 	Channel string `json:"channel,omitempty"`
 }
 
-// Heartbeat handles POST /pos/heartbeat — the device-auth middleware already
+// Heartbeat handles POST /pos/heartbeat - the device-auth middleware already
 // refreshed last_seen. A till may send its outbox state (SyncReport) as the
 // body so the back office can see sales waiting to upload; older tills send
 // no body. Returns server time for the status bar.

@@ -149,7 +149,7 @@
       </button>
     {:else}
       <p class="empty">
-        {searching ? `No products match “${query}”.` : 'No products — sync from the server.'}
+        {searching ? `No products match “${query}”.` : 'No products - sync from the server.'}
       </p>
     {/each}
   </div>

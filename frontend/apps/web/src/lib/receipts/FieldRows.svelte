@@ -5,7 +5,7 @@
 
   interface Props {
     fields: ReceiptField[];
-    /** The row/part last focused — where "Insert a variable" goes. */
+    /** The row/part last focused - where "Insert a variable" goes. */
     focused: { i: number; part: 'label' | 'value' } | null;
     onchange: () => void;
   }

@@ -7,7 +7,7 @@ import (
 	"errors"
 )
 
-// enabledMethods returns the payment methods the tenant accepts — its
+// enabledMethods returns the payment methods the tenant accepts - its
 // payments.methods setting, or DefaultMethods plus credit when unset. A
 // switched-off method is refused here, not just hidden on the till.
 func (s *Service) enabledMethods(ctx context.Context, tenantID uint64) (map[string]bool, error) {
@@ -16,7 +16,7 @@ func (s *Service) enabledMethods(ctx context.Context, tenantID uint64) (map[stri
 		return nil, err
 	}
 	if len(list) == 0 {
-		list = append(append([]string{}, DefaultMethods...), "credit", "bank")
+		list = append(append([]string{}, DefaultMethods...), "credit", "bank", "loyalty")
 	}
 	out := make(map[string]bool, len(list))
 	for _, m := range list {
@@ -65,6 +65,20 @@ func (s *Service) checkMethods(ctx context.Context, tenantID uint64, in []Paymen
 		}
 		if !allowed[pi.Method] {
 			return ErrMethodDisabled
+		}
+		// The loyalty tender also requires the module to be on: a tenant
+		// switching it off refuses points redemptions, not just hides them.
+		if pi.Method == "loyalty" {
+			if s.loyalty == nil {
+				return ErrMethodDisabled
+			}
+			on, err := s.loyalty.Enabled(ctx, tenantID)
+			if err != nil {
+				return err
+			}
+			if !on {
+				return ErrMethodDisabled
+			}
 		}
 	}
 	return nil

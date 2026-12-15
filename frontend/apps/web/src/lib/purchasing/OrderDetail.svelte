@@ -67,7 +67,7 @@
     <div class="meta">
       <Badge tone={tone(order.status)}>{order.status.replaceAll('_', ' ')}</Badge>
       <span>Branch: <strong>{order.branch}</strong></span>
-      <span>Created {formatDate(order.created_at)} by {order.created_by_name || '—'}</span>
+      <span>Created {formatDate(order.created_at)} by {order.created_by_name || '-'}</span>
       {#if order.expected_date}<span>Expected {formatDate(order.expected_date)}</span>{/if}
       {#if order.approved_at}<span>Approved {formatDate(order.approved_at)}</span>{/if}
       {#if order.cancel_reason}<span>Cancelled: {order.cancel_reason}</span>{/if}
@@ -83,7 +83,7 @@
         {:else if col.key === 'unit_cost' || col.key === 'total'}
           {formatMoney(i[col.key])}
         {:else}
-          {i[col.key as 'name' | 'sku' | 'qty'] ?? '—'}
+          {i[col.key as 'name' | 'sku' | 'qty'] ?? '-'}
         {/if}
       {/snippet}
     </DataTable>

@@ -71,7 +71,7 @@ func (h *Handler) toggle(w http.ResponseWriter, r *http.Request, tenantID uint64
 	if req.Enabled {
 		changed, err = h.svc.Enable(r.Context(), tenantID, code, source)
 	} else {
-		changed, err = h.svc.Disable(r.Context(), tenantID, code, req.Cascade || source == SourcePlatform)
+		changed, err = h.svc.Disable(r.Context(), tenantID, code, source, req.Cascade || source == SourcePlatform)
 	}
 	if err != nil {
 		httpx.WriteError(w, r, err)

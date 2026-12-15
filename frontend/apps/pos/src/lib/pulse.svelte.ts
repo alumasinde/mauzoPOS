@@ -1,5 +1,5 @@
 import { errMsg } from './errors';
-// Terminal pulse — device info, server status, layout, and the sync/heartbeat
+// Terminal pulse - device info, server status, layout, and the sync/heartbeat
 // lifecycle that keeps the back office's online flag fresh and queued offline
 // sales flowing. Owns the state so App.svelte stays under the line budget.
 import { toast } from '@mauzo/ui';
@@ -48,7 +48,7 @@ export const pulse = {
       const sent = await bridge.SyncPending().catch(() => 0);
       if (sent > 0) toast.success(`Uploaded ${sent} queued sale${sent === 1 ? '' : 's'}.`);
     }
-    if (online) void mpesafeed.start(); // idempotent — reconnects when dropped
+    if (online) void mpesafeed.start(); // idempotent - reconnects when dropped
     void this.refresh();
   },
 
@@ -88,7 +88,7 @@ export const pulse = {
     }
   },
 
-  /** The sale just completed — shown in the empty cart until the next scan. */
+  /** The sale just completed - shown in the empty cart until the next scan. */
   get lastSale() {
     return lastSale;
   },
@@ -100,7 +100,7 @@ export const pulse = {
     lastSale = r;
     await cart.clear();
     toast.success(
-      r.offline ? 'Sale queued — will upload on next sync.' : `Sale complete — receipt #${r.receipt_no}.`,
+      r.offline ? 'Sale queued - will upload on next sync.' : `Sale complete - receipt #${r.receipt_no}.`,
     );
     void this.refresh();
   },

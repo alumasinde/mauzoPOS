@@ -6,6 +6,8 @@ import (
 	"github.com/shopspring/decimal"
 
 	"github.com/jmoiron/sqlx"
+
+	"mauzo/internal/core/db"
 )
 
 // Repo stores customers.
@@ -19,7 +21,9 @@ const cols = `c.id, c.tenant_id, c.public_id, c.code, c.name, c.phone, c.email,
 	(SELECT COALESCE(SUM(p.amount),0) FROM sale_payments p
 	 JOIN sales s ON s.id = p.sale_id
 	 WHERE p.tenant_id = c.tenant_id AND p.method = 'credit' AND p.status = 'confirmed'
-	   AND s.customer_id = c.id AND s.status <> 'voided') AS credit_balance`
+	   AND s.customer_id = c.id AND s.status <> 'voided')
+	- (SELECT COALESCE(SUM(r.amount),0) FROM credit_payments r
+	   WHERE r.tenant_id = c.tenant_id AND r.customer_id = c.id) AS credit_balance`
 
 // List returns customers, optionally filtered by a name/phone/code search.
 func (r *Repo) List(ctx context.Context, tenantID uint64, search string, activeOnly bool) ([]Customer, error) {
@@ -70,14 +74,23 @@ func (r *Repo) Update(ctx context.Context, c *Customer) error {
 	return err
 }
 
-// OutstandingCredit is a customer's current confirmed-credit balance.
+// OutstandingCredit is a customer's current confirmed-credit balance:
+// credit-method sale payments minus recorded repayments.
 func (r *Repo) OutstandingCredit(ctx context.Context, tenantID, customerID uint64) (decimal.Decimal, error) {
+	return r.OutstandingCreditOn(ctx, r.conn, tenantID, customerID)
+}
+
+// OutstandingCreditOn is OutstandingCredit on the caller's querier - pass the
+// transaction so a balance read sees rows written inside it.
+func (r *Repo) OutstandingCreditOn(ctx context.Context, q db.Querier, tenantID, customerID uint64) (decimal.Decimal, error) {
 	var v decimal.Decimal
-	err := r.conn.GetContext(ctx, &v,
-		`SELECT COALESCE(SUM(p.amount),0) FROM sale_payments p
-		 JOIN sales s ON s.id = p.sale_id
-		 WHERE p.tenant_id = ? AND p.method = 'credit' AND p.status = 'confirmed'
-		   AND s.customer_id = ? AND s.status <> 'voided'`, tenantID, customerID)
+	err := q.GetContext(ctx, &v,
+		`SELECT (SELECT COALESCE(SUM(p.amount),0) FROM sale_payments p
+		  JOIN sales s ON s.id = p.sale_id
+		  WHERE p.tenant_id = ? AND p.method = 'credit' AND p.status = 'confirmed'
+		    AND s.customer_id = ? AND s.status <> 'voided')
+		 - (SELECT COALESCE(SUM(r.amount),0) FROM credit_payments r
+		    WHERE r.tenant_id = ? AND r.customer_id = ?)`, tenantID, customerID, tenantID, customerID)
 	return v, err
 }
 

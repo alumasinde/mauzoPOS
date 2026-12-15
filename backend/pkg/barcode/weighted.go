@@ -16,7 +16,7 @@ const (
 // the item code (matched to product SKU or barcode), VVVVV the embedded price
 // or weight, and C the standard check digit.
 type ScaleConfig struct {
-	Prefixes []string // e.g. {"20", "21"}; 20–29 are reserved in-store prefixes
+	Prefixes []string // e.g. {"20", "21"}; 20-29 are reserved in-store prefixes
 	Embedded EmbeddedKind
 }
 
@@ -26,7 +26,7 @@ type Scale struct {
 	Value decimal.Decimal `json:"value"` // price in KES or weight in kg
 }
 
-// DefaultScale is the common Kenyan scale configuration: prefixes 20–29 with a
+// DefaultScale is the common Kenyan scale configuration: prefixes 20-29 with a
 // price field. Tenants can override via module config later.
 func DefaultScale() ScaleConfig {
 	return ScaleConfig{Prefixes: []string{"20", "21", "22", "23", "24", "25", "26", "27", "28", "29"},
@@ -63,7 +63,7 @@ func ParseScale(code string, cfg ScaleConfig) (Scale, bool) {
 }
 
 // IsScalePrefix reports whether code would be treated as a scale label under
-// cfg — used to reserve those prefixes so real products cannot collide.
+// cfg - used to reserve those prefixes so real products cannot collide.
 func IsScalePrefix(code string, cfg ScaleConfig) bool {
 	if len(code) < 2 {
 		return false

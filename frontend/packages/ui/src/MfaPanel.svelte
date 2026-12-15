@@ -110,7 +110,7 @@
     <Button onclick={confirm} loading={busy}>Enable</Button>
   </div>
 {:else if step === 'codes'}
-  <p class="muted">Two-factor is on. Save these recovery codes — each works once in place of a TOTP code.</p>
+  <p class="muted">Two-factor is on. Save these recovery codes - each works once in place of a TOTP code.</p>
   <div class="codes">
     {#each codes as c (c)}<code>{c}</code>{/each}
   </div>

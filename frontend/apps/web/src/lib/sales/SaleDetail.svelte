@@ -51,7 +51,7 @@
     busy = true;
     try {
       await api.post(`/api/v1/t/sales/${sale.id}/void`, { reason: voidReason.trim() });
-      toast.success(`Sale #${sale.receipt_no} voided — stock restored`);
+      toast.success(`Sale #${sale.receipt_no} voided - stock restored`);
       voidOpen = false;
       voidReason = '';
       await load(sale.id);
@@ -80,8 +80,8 @@
     <div class="meta">
       <div><span>Status</span><Badge tone={STATUS[sale.status]}>{sale.status.replace('_', ' ')}</Badge></div>
       <div><span>Branch</span><strong>{sale.branch}</strong></div>
-      <div><span>Terminal</span><strong>{sale.terminal || '—'}</strong></div>
-      <div><span>Cashier</span><strong>{sale.cashier || '—'}</strong></div>
+      <div><span>Terminal</span><strong>{sale.terminal || '-'}</strong></div>
+      <div><span>Cashier</span><strong>{sale.cashier || '-'}</strong></div>
       <div><span>Customer</span><strong>{sale.customer || 'Walk-in'}</strong></div>
       {#if sale.buyer_pin}
         <div>
@@ -113,9 +113,9 @@
             </td>
             <td>{it.qty}</td>
             <td>{formatMoney(it.unit_price)}</td>
-            <td>{Number(it.discount) ? formatMoney(it.discount) : '—'}</td>
+            <td>{Number(it.discount) ? formatMoney(it.discount) : '-'}</td>
             <td>{formatMoney(it.total)}</td>
-            <td>{Number(it.returned_qty) ? it.returned_qty : '—'}</td>
+            <td>{Number(it.returned_qty) ? it.returned_qty : '-'}</td>
           </tr>
         {/each}
       </tbody>

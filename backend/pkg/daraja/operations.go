@@ -12,10 +12,10 @@ type STKPushRequest struct {
 	Passkey        string // portal-issued STK password key
 	TxType         string // TypePayBill or TypeTill
 	Amount         int64  // whole KES
-	Payer          string // 254XXXXXXXXX — debited phone
+	Payer          string // 254XXXXXXXXX - debited phone
 	Receiver       string // usually == ShortCode
 	CallbackURL    string
-	AccountRef     string // ≤ 12 chars — shown in the prompt
+	AccountRef     string // ≤ 12 chars - shown in the prompt
 	TransactionRef string // ≤ 13 chars
 }
 
@@ -83,7 +83,7 @@ func (r *STKQueryResponse) ResultInt() int {
 	return n
 }
 
-// STKQuery asks Daraja for the outcome of a push — the fallback when the
+// STKQuery asks Daraja for the outcome of a push - the fallback when the
 // callback is delayed or never arrives.
 func (c *Client) STKQuery(ctx context.Context, shortCode, passkey, checkoutID string) (*STKQueryResponse, error) {
 	pw, ts := c.password(shortCode, passkey)
@@ -108,7 +108,7 @@ type C2BRegisterResponse struct {
 }
 
 // RegisterC2B registers validation/confirmation URLs on the shortcode.
-// ResponseType is "Completed" or "Cancelled" — what Daraja does when the
+// ResponseType is "Completed" or "Cancelled" - what Daraja does when the
 // validation URL cannot answer.
 func (c *Client) RegisterC2B(ctx context.Context, shortCode, responseType, confirmationURL, validationURL string) (*C2BRegisterResponse, error) {
 	body := map[string]any{
@@ -127,7 +127,7 @@ func (c *Client) RegisterC2B(ctx context.Context, shortCode, responseType, confi
 	return &out, nil
 }
 
-// SimulateC2B fires a fake customer payment — sandbox only.
+// SimulateC2B fires a fake customer payment - sandbox only.
 func (c *Client) SimulateC2B(ctx context.Context, shortCode, commandID, billRef string, amount int64, msisdn string) (*C2BRegisterResponse, error) {
 	body := map[string]any{
 		"ShortCode":     shortCode,

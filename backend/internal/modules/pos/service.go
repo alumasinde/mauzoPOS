@@ -24,7 +24,7 @@ import (
 // Sentinel errors.
 var (
 	ErrBadActivationCode = httpx.NewError(422, "bad_activation_code",
-		"That code is not valid. Check it on the back-office screen (letters and digits, e.g. ABCDE-FGH23) — or issue a new one.")
+		"That code is not valid. Check it on the back-office screen (letters and digits, e.g. ABCDE-FGH23) - or issue a new one.")
 	ErrActivationExpired = httpx.NewError(422, "activation_code_expired",
 		"That code has expired. Issue a new one in the back office (Team & access → POS terminals).")
 	ErrTerminalDisabled = httpx.NewError(403, "terminal_disabled", "This terminal is disabled.")
@@ -80,7 +80,7 @@ type Sales interface {
 // BindMpesa attaches the M-Pesa service (nil when the module is disabled).
 func (s *Service) BindMpesa(v Mpesa) { s.mpesa = v }
 
-// Mpesa is the M-Pesa surface the till uses — STK pushes, status polls, the
+// Mpesa is the M-Pesa surface the till uses - STK pushes, status polls, the
 // live collection feed and allocation.
 type Mpesa interface {
 	InitiateSTK(ctx context.Context, tenantID, branchID, byUserID uint64,
@@ -114,7 +114,7 @@ type ActivateRequest struct {
 	DeviceID   string `json:"device_id"`
 }
 
-// Activation is the activation result — the device token is shown once.
+// Activation is the activation result - the device token is shown once.
 type Activation struct {
 	Token    string   `json:"token"`
 	Terminal Terminal `json:"terminal"`
@@ -213,7 +213,7 @@ func (s *Service) SignIn(ctx context.Context, d Device, userID uint64, pin strin
 	return &SyncCashier{ID: userID}, perms, nil
 }
 
-// Authorize verifies a PIN against any user holding the given permission —
+// Authorize verifies a PIN against any user holding the given permission -
 
 func (s *Service) rolePermissions(ctx context.Context, roleID uint64) ([]string, error) {
 	var locked bool

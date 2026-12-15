@@ -108,7 +108,7 @@ type ReversalResult struct {
 	} `json:"Result"`
 }
 
-// Ack is the JSON a webhook answers with — ResultCode 0/"0" accepts.
+// Ack is the JSON a webhook answers with - ResultCode 0/"0" accepts.
 var Ack = map[string]any{"ResultCode": "0", "ResultDesc": "Accepted"}
 
 // Reject refuses a C2B validation request.
@@ -116,7 +116,7 @@ func Reject(desc string) map[string]any {
 	return map[string]any{"ResultCode": "C2B00016", "ResultDesc": desc}
 }
 
-// EAT is Africa/Nairobi — Daraja timestamps are local Kenyan time.
+// EAT is Africa/Nairobi - Daraja timestamps are local Kenyan time.
 var eat = func() *time.Location {
 	l, err := time.LoadLocation("Africa/Nairobi")
 	if err != nil {

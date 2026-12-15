@@ -25,7 +25,7 @@ func actorOf(r *http.Request) (identity.Actor, bool) {
 
 // --- configuration ----------------------------------------------------------
 
-// Config handles GET /t/mpesa/config — masked credentials view.
+// Config handles GET /t/mpesa/config - masked credentials view.
 func (h *Handler) Config(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {
@@ -59,7 +59,7 @@ func (h *Handler) SaveConfig(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]any{"saved": true})
 }
 
-// RegisterC2B handles POST /t/mpesa/config/register — pushes the webhook URLs
+// RegisterC2B handles POST /t/mpesa/config/register - pushes the webhook URLs
 // to Daraja.
 func (h *Handler) RegisterC2B(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
@@ -74,7 +74,7 @@ func (h *Handler) RegisterC2B(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]any{"registered": true})
 }
 
-// testRequest is POST /t/mpesa/test — a 1-KES prompt proving the credentials
+// testRequest is POST /t/mpesa/test - a 1-KES prompt proving the credentials
 // work end to end.
 type testRequest struct {
 	Phone string `json:"phone"`
@@ -119,7 +119,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	if !a.Access.AllBranches {
 		// Branch-scoped users see only their branches' till activity; C2B rows
-		// (branch NULL) stay visible — they still need allocating.
+		// (branch NULL) stay visible - they still need allocating.
 		if len(a.Access.Branches) > 0 {
 			f.BranchID = a.Access.Branches[0]
 		}
@@ -135,7 +135,7 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]any{"items": rows, "total": total, "page": pg.Page, "per_page": pg.PerPage})
 }
 
-// Get handles GET /t/mpesa/transactions/{id} — detail plus the event timeline.
+// Get handles GET /t/mpesa/transactions/{id} - detail plus the event timeline.
 func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {
@@ -165,7 +165,7 @@ func (h *Handler) Get(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]any{"txn": t, "events": events, "sale": sale})
 }
 
-// Summary handles GET /t/mpesa/summary — stat cards and the dashboard widget.
+// Summary handles GET /t/mpesa/summary - stat cards and the dashboard widget.
 func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {
@@ -180,7 +180,7 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, s)
 }
 
-// Suggestions handles GET /t/mpesa/suggestions — candidate allocations.
+// Suggestions handles GET /t/mpesa/suggestions - candidate allocations.
 func (h *Handler) Suggestions(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {
@@ -328,7 +328,7 @@ func (h *Handler) ReversalHook(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, daraja.Ack)
 }
 
-// BranchTills handles GET /t/mpesa/branch-tills — till / store number → branch.
+// BranchTills handles GET /t/mpesa/branch-tills - till / store number → branch.
 func (h *Handler) BranchTills(w http.ResponseWriter, r *http.Request) {
 	a, ok := identity.ActorFrom(r.Context())
 	if !ok || a.TenantID == 0 {
@@ -343,7 +343,7 @@ func (h *Handler) BranchTills(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, rows)
 }
 
-// SetBranchTills handles PUT /t/mpesa/branch-tills — replaces the mapping.
+// SetBranchTills handles PUT /t/mpesa/branch-tills - replaces the mapping.
 func (h *Handler) SetBranchTills(w http.ResponseWriter, r *http.Request) {
 	a, ok := identity.ActorFrom(r.Context())
 	if !ok || a.TenantID == 0 {

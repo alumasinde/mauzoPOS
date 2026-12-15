@@ -129,7 +129,7 @@
       screen = 'checkout';
       startScanner();
       // Soft shift gate: prompt for the float when this till has no open
-      // shift. Skippable — offline tills and un-shifted selling still work.
+      // shift. Skippable - offline tills and un-shifted selling still work.
       void refreshShift().then(() => {
         if (pulse.status?.online && shift.checked && !shift.current) {
           modals?.open('shiftopen');
@@ -202,7 +202,7 @@
         break;
       case 'discount':
         // The discount dialog asks for the supervisor itself, once, when the
-        // amount is known — and only if this cashier needs one.
+        // amount is known - and only if this cashier needs one.
         if (cart.count > 0) modals?.open('discount');
         break;
       case 'more':

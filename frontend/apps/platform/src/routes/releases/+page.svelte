@@ -59,7 +59,7 @@
     saving = true;
     try {
       await api.post('/api/v1/platform/app-releases', form);
-      toast.success(`v${form.version} published — tills see it within a minute.`);
+      toast.success(`v${form.version} published - tills see it within a minute.`);
       open = false;
       await load();
     } catch (e) {
@@ -111,7 +111,7 @@
     {:else if col.key === 'channel'}
       <Badge tone={r.channel === 'beta' ? 'warning' : 'info'}>{r.channel}</Badge>
     {:else if col.key === 'min'}
-      {r.min_supported ? `v${r.min_supported}` : '—'}
+      {r.min_supported ? `v${r.min_supported}` : '-'}
     {:else if col.key === 'notes'}
       <span class="notes">{r.notes ?? ''}</span>
       <small title={r.sha256}>{r.download_url}</small>

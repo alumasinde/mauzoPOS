@@ -83,7 +83,7 @@
         <label class="field">
           <span>{label(key)}</span>
           <select bind:value={values[key]}>
-            <option value="">—</option>
+            <option value="">-</option>
             {#each sch.enum as opt (opt)}<option value={String(opt)}>{opt}</option>{/each}
           </select>
         </label>

@@ -406,7 +406,7 @@ func TestExportShapes(t *testing.T) {
 		t.Fatalf("csv = %q", buf.String())
 	}
 	var pdf strings.Builder
-	if err := tab.WritePDF(&pdf, "Sales report — by product", "this week", time.Now()); err != nil {
+	if err := tab.WritePDF(&pdf, "Sales report - by product", "this week", time.Now()); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.HasPrefix(pdf.String(), "%PDF-") || !strings.Contains(pdf.String(), "(Bread)") {

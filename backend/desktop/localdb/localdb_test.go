@@ -42,6 +42,7 @@ func TestSyncAndLookup(t *testing.T) {
 		Price      string    `json:"price"`
 		VatRate    *string   `json:"vat_rate"`
 		TrackStock bool      `json:"track_stock"`
+		MinAge     *int      `json:"min_age"`
 		UpdatedAt  time.Time `json:"updated_at"`
 	}{ID: 10, PublicID: "p1", SKU: "MILK500", Name: "Fresh Milk 500ml", Kind: "stock",
 		CategoryID: 1, UnitCode: "pc", SellBy: "unit", Price: "110.00", TrackStock: true,
@@ -104,6 +105,7 @@ func TestQuoteTiersAndPromos(t *testing.T) {
 		Price      string    `json:"price"`
 		VatRate    *string   `json:"vat_rate"`
 		TrackStock bool      `json:"track_stock"`
+		MinAge     *int      `json:"min_age"`
 		UpdatedAt  time.Time `json:"updated_at"`
 	}{ID: 10, PublicID: "p1", SKU: "M", Name: "Milk", Kind: "stock", UnitCode: "pc",
 		SellBy: "unit", Price: "65", VatRate: &vat, UpdatedAt: time.Now()})

@@ -23,7 +23,7 @@ type Kit struct {
 // Policy is the tenant's printing preferences.
 type Policy struct {
 	AutoPrint  bool `json:"auto_print"`  // print when a sale completes
-	Copies     int  `json:"copies"`      // 1–3
+	Copies     int  `json:"copies"`      // 1-3
 	OpenDrawer bool `json:"open_drawer"` // kick the drawer on cash sales
 }
 

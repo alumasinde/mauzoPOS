@@ -12,7 +12,8 @@ func ToCategoryResponse(c Category, pubs map[uint64]string) CategoryResponse {
 			parent = &pub
 		}
 	}
-	return CategoryResponse{ID: c.PublicID, ParentID: parent, Name: c.Name, Sort: c.Sort, ProductCount: c.ProductCount, CreatedAt: c.CreatedAt}
+	return CategoryResponse{ID: c.PublicID, ParentID: parent, Name: c.Name, Sort: c.Sort,
+		MinAge: c.MinAge, ProductCount: c.ProductCount, CreatedAt: c.CreatedAt}
 }
 
 // ToBrandResponse maps a Brand to its API shape.
@@ -46,7 +47,7 @@ func ToProductResponse(p Product, catPub, brandPub, unitCode *string) ProductRes
 		SellBy: p.SellBy, Price: p.Price.String(), Cost: decString(p.Cost),
 		VatRate: decString(p.VatRate), Deposit: decString(p.Deposit),
 		TaxCode: p.TaxCode, EtimsItemClass: p.EtimsItemClass, EtimsPkgUnit: p.EtimsPkgUnit,
-		EtimsQtyUnit: p.EtimsQtyUnit, OriginCountry: p.OriginCountry,
+		EtimsQtyUnit: p.EtimsQtyUnit, OriginCountry: p.OriginCountry, MinAge: p.MinAge,
 		TrackStock: p.TrackStock, Attributes: attrsMap(p.Attributes),
 		Status: p.Status, UpdatedAt: p.UpdatedAt,
 	}

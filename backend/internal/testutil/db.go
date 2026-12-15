@@ -38,7 +38,7 @@ func checkTestDBName(devName, testName string) error {
 		return fmt.Errorf("testutil: TEST_DB_NAME (%q) must be set and differ from DB_NAME (%q)", testName, devName)
 	}
 	if !strings.Contains(strings.ToLower(testName), "test") {
-		return fmt.Errorf("testutil: TEST_DB_NAME %q must contain \"test\" — refusing to truncate tables in it", testName)
+		return fmt.Errorf("testutil: TEST_DB_NAME %q must contain \"test\" - refusing to truncate tables in it", testName)
 	}
 	return nil
 }
@@ -85,7 +85,7 @@ func DB(t testing.TB) *sqlx.DB {
 }
 
 // acquireSuiteLock takes the named MySQL lock on a dedicated connection that is
-// never returned to the pool — it releases automatically when the test binary
+// never returned to the pool - it releases automatically when the test binary
 // exits. Waits up to 5 minutes for other package binaries to finish.
 func acquireSuiteLock(ctx context.Context, conn *sqlx.DB) error {
 	c, err := conn.Conn(ctx)

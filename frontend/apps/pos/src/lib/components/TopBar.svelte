@@ -44,9 +44,9 @@
     </div>
   </div>
   <div class="meta">
-    <span>Branch: <b>{info?.branch ?? '—'}</b></span>
+    <span>Branch: <b>{info?.branch ?? '-'}</b></span>
     <span class="sep">|</span>
-    <span>Till: <b>{info?.terminal ?? '—'}</b></span>
+    <span>Till: <b>{info?.terminal ?? '-'}</b></span>
     <span class="sep">|</span>
     <span>Cashier: <b>{session.name}</b></span>
     <SyncState {status} {now} {onsync} />
@@ -60,7 +60,7 @@
     <button
       class="till-btn feed"
       onclick={onmpesa}
-      title="M-Pesa payments — collections arriving at this till"
+      title="M-Pesa payments - collections arriving at this till"
     >
       <Icon name="phone" size={17} />
       {#if mpesafeed.count > 0}<em class="feed-badge">{mpesafeed.count}</em>{/if}
@@ -81,7 +81,7 @@
         class="update"
         class:required={update.required}
         onclick={openUpdate}
-        title={`${update.notes ? update.notes + ' — ' : ''}Download the installer, then close the till and run it.` +
+        title={`${update.notes ? update.notes + ' - ' : ''}Download the installer, then close the till and run it.` +
           (update.sha256 ? ` SHA-256 ${update.sha256}` : '')}
       >
         <Icon name="download" size={15} />

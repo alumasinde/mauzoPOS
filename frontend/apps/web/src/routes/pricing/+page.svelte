@@ -99,7 +99,7 @@
   {rows}
   rowKey={(r) => r.id}
   {loading}
-  empty="No price lists — the catalog base price is always used."
+  empty="No price lists - the catalog base price is always used."
 >
   {#snippet cell(row, col)}
     {#if col.key === 'scope'}
@@ -112,7 +112,7 @@
       <Button size="sm" variant="ghost" onclick={() => edit(row)}>Edit</Button>
       <Button size="sm" variant="ghost" disabled={busy !== null} onclick={() => remove(row)}>Delete</Button>
     {:else}
-      {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+      {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>

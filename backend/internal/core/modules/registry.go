@@ -1,7 +1,7 @@
 // Package modules is the module registry: the code-defined description of
 // every feature module (dependencies, config schema, navigation, business-type
 // recommendations). The platform-wide on/off switch lives in the modules
-// table and a tenant's enablement in tenant_modules — both owned by
+// table and a tenant's enablement in tenant_modules - both owned by
 // internal/modules/registry. Feature code never checks business types; it
 // asks whether a module is enabled.
 package modules
@@ -71,7 +71,7 @@ type Module struct {
 	// Depends lists module codes that must be enabled first.
 	Depends []string
 	// RecommendedFor lists business type codes this module suits. It is a hint
-	// for onboarding/UI only — any tenant may enable any module.
+	// for onboarding/UI only - any tenant may enable any module.
 	RecommendedFor []string
 	// ConfigSchema validates tenant_modules.config (core/settings subset).
 	ConfigSchema map[string]any

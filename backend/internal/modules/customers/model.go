@@ -1,4 +1,4 @@
-// Package customers implements basic customer accounts — needed by credit
+// Package customers implements basic customer accounts - needed by credit
 // sales now and loyalty/statements later.
 package customers
 

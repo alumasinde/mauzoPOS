@@ -80,7 +80,7 @@ func (r *Repo) InsertPayment(ctx context.Context, tx *sqlx.Tx, p *SalePayment) e
 	return err
 }
 
-// ByIdempotencyKey finds an existing sale by its device key — the dedupe
+// ByIdempotencyKey finds an existing sale by its device key - the dedupe
 // path for retried uploads.
 func (r *Repo) ByIdempotencyKey(ctx context.Context, tenantID uint64, key string) (*Sale, error) {
 	var s Sale
@@ -395,7 +395,7 @@ func (r *Repo) MethodTotals(ctx context.Context, tenantID uint64, f ListFilter) 
 	return out, err
 }
 
-// CashierAuthz loads a user's role permissions and discount/refund limits —
+// CashierAuthz loads a user's role permissions and discount/refund limits -
 // the server-side re-check of what the PIN screen allowed.
 type CashierAuthz struct {
 	UserID      uint64
@@ -448,7 +448,7 @@ func (r *Repo) CashierAuthz(ctx context.Context, tenantID, userID uint64) (*Cash
 	return out, nil
 }
 
-// InsertAudit writes an audit row inside the sale transaction — completion,
+// InsertAudit writes an audit row inside the sale transaction - completion,
 // void and refund are one atomic record with their ledger entries.
 func (r *Repo) InsertAudit(ctx context.Context, tx *sqlx.Tx, tenantID, branchID, actorID uint64,
 	actorType, action, entityID string, data any) error {
@@ -487,13 +487,13 @@ func (r *Repo) Daily(ctx context.Context, tenantID uint64, f ListFilter) ([]Dail
 	where += ` AND s.status IN ('completed','partially_returned','returned')`
 	out := []DailyPoint{}
 	err := r.conn.SelectContext(ctx, &out,
-		`SELECT DATE_FORMAT(s.sold_at, '%Y-%m-%d') AS day, COALESCE(SUM(s.total),0) AS total, COUNT(*) AS cnt
-		 FROM sales s `+saleJoins+where+` GROUP BY DATE(s.sold_at) ORDER BY day`, args...)
+		`SELECT DATE_FORMAT(s.sold_at + INTERVAL 3 HOUR, '%Y-%m-%d') AS day, COALESCE(SUM(s.total),0) AS total, COUNT(*) AS cnt
+		 FROM sales s `+saleJoins+where+` GROUP BY DATE(s.sold_at + INTERVAL 3 HOUR) ORDER BY day`, args...)
 	return out, err
 }
 
 // MpesaCandidates returns completed sales carrying mpesa tender since `since`
-// — the mpesa reconciliation screen matches collections against these.
+// - the mpesa reconciliation screen matches collections against these.
 func (r *Repo) MpesaCandidates(ctx context.Context, tenantID uint64, since time.Time) ([]MpesaCandidate, error) {
 	var rows []MpesaCandidate
 	err := r.conn.SelectContext(ctx, &rows,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Transaction lookup — find a sale by receipt number or id (this branch only).
+  // Transaction lookup - find a sale by receipt number or id (this branch only).
   import { desktop } from '../desktop';
   import { formatMoney } from '../money';
   import ReprintButton from './ReprintButton.svelte';
@@ -33,7 +33,7 @@
       sale = (await bridge.SaleDetail(ref.trim())) as typeof sale;
       if (!sale) error = 'Sale not found on this terminal.';
     } catch {
-      error = 'Sale not found — check the number, or the till may be offline.';
+      error = 'Sale not found - check the number, or the till may be offline.';
     } finally {
       busy = false;
     }
@@ -60,7 +60,7 @@
         <span class="amt">{currency} {formatMoney(sale.total)}</span>
       </div>
       <div class="meta">
-        {new Date(sale.sold_at).toLocaleString()} · {sale.cashier || '—'}
+        {new Date(sale.sold_at).toLocaleString()} · {sale.cashier || '-'}
         {#if sale.customer}
           · {sale.customer}{/if}
       </div>

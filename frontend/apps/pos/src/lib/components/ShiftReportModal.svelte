@@ -1,6 +1,6 @@
 <script lang="ts">
   import { errMsg } from '../errors';
-  // X/Z shift report — totals grid + optional print. X for an open shift,
+  // X/Z shift report - totals grid + optional print. X for an open shift,
   // Z after close (includes the blind count and variance).
   import { Icon } from '@mauzo/ui';
   import { formatMoney } from '../money';
@@ -38,7 +38,7 @@
 
 <div class="modal">
   <div class="head">
-    <h3>{z ? 'Z report — shift closed' : 'X report'}</h3>
+    <h3>{z ? 'Z report - shift closed' : 'X report'}</h3>
     <span class="chip">{report.shift.terminal}</span>
   </div>
   <p class="muted">
@@ -81,7 +81,7 @@
             {new Date(mv.created_at).toLocaleTimeString()} · {mv.kind}
             {mv.reason && mv.reason !== 'float' ? `· ${mv.reason}` : ''}
           </span>
-          <span>{mv.kind === 'drawer_open' ? '—' : formatMoney(mv.amount)}</span>
+          <span>{mv.kind === 'drawer_open' ? '-' : formatMoney(mv.amount)}</span>
         </div>
       {/each}
     </details>

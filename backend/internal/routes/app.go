@@ -17,11 +17,15 @@ import (
 	"mauzo/internal/modules/auth"
 	"mauzo/internal/modules/branches"
 	"mauzo/internal/modules/businesstypes"
+	"mauzo/internal/modules/butchery"
 	"mauzo/internal/modules/catalog"
+	"mauzo/internal/modules/credit"
 	"mauzo/internal/modules/customers"
 	"mauzo/internal/modules/dashboard"
+	"mauzo/internal/modules/delivery"
 	"mauzo/internal/modules/etims"
 	"mauzo/internal/modules/inventory"
+	"mauzo/internal/modules/loyalty"
 	"mauzo/internal/modules/mpesa"
 	"mauzo/internal/modules/notifications"
 	"mauzo/internal/modules/onboarding"
@@ -121,6 +125,10 @@ func tenantRoutes(r chi.Router, c *app.Container) {
 		pricing.TenantRoutes(r, c.Pricing)
 		customers.TenantRoutes(r, c.Customers)
 		sales.TenantRoutes(r, c.Sales)
+		credit.TenantRoutes(r, c.Credit)
+		loyalty.TenantRoutes(r, c.Loyalty)
+		delivery.TenantRoutes(r, c.Delivery)
+		butchery.TenantRoutes(r, c.Butchery)
 		receipts.TenantRoutes(r, c.Receipts)
 		mpesa.TenantRoutes(r, c.MPesa)
 		shifts.TenantRoutes(r, c.Shifts)
@@ -144,7 +152,7 @@ func posRoutes(r chi.Router, c *app.Container) {
 	})
 }
 
-// webhookRoutes: provider callbacks — M-Pesa Daraja now, eTIMS later.
+// webhookRoutes: provider callbacks - M-Pesa Daraja now, eTIMS later.
 func webhookRoutes(r chi.Router, c *app.Container) {
 	mpesa.HookRoutes(r, c.MPesa)
 }

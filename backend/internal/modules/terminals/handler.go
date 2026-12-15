@@ -58,7 +58,7 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	httpx.Created(w, ToResponse(t))
 }
 
-// IssueCode handles POST /t/terminals/{id}/code — mints an activation code.
+// IssueCode handles POST /t/terminals/{id}/code - mints an activation code.
 func (h *Handler) IssueCode(w http.ResponseWriter, r *http.Request) {
 	actor, ok := identity.ActorFrom(r.Context())
 	if !ok || actor.TenantID == 0 {
@@ -73,7 +73,7 @@ func (h *Handler) IssueCode(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, code)
 }
 
-// Update handles PATCH /t/terminals/{id} — rename, disable, enable.
+// Update handles PATCH /t/terminals/{id} - rename, disable, enable.
 func (h *Handler) Update(w http.ResponseWriter, r *http.Request) {
 	actor, ok := identity.ActorFrom(r.Context())
 	if !ok || actor.TenantID == 0 {

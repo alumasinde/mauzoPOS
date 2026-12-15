@@ -42,14 +42,14 @@
 
 <PageHeader
   title="Held sales"
-  sub="Carts parked on the tills right now — recall or cancel them from the POS."
+  sub="Carts parked on the tills right now - recall or cancel them from the POS."
   icon="pause"
 />
 
 <DataTable {columns} {rows} rowKey={(h) => h.id} {loading} empty="No held sales at the moment.">
   {#snippet cell(h: HeldSale, col)}
     {#if col.key === 'label'}<strong>{h.label || 'Held sale'}</strong>
-    {:else if col.key === 'held_by'}{h.held_by || '—'}
+    {:else if col.key === 'held_by'}{h.held_by || '-'}
     {:else if col.key === 'branch'}{h.branch}
     {:else if col.key === 'terminal'}{h.terminal}
     {:else if col.key === 'lines'}{lineCount(h.cart)}

@@ -92,7 +92,7 @@ type SaleItem struct {
 	UnitPrice     decimal.Decimal  `db:"unit_price"`
 	Discount      decimal.Decimal  `db:"discount"`
 	TaxRate       *decimal.Decimal `db:"tax_rate"`
-	TaxCode       *string          `db:"tax_code"` // KRA tax type A–E charged on the line
+	TaxCode       *string          `db:"tax_code"` // KRA tax type A-E charged on the line
 	Tax           decimal.Decimal  `db:"tax"`
 	Total         decimal.Decimal  `db:"total"`
 	ReturnedQty   decimal.Decimal  `db:"returned_qty"`

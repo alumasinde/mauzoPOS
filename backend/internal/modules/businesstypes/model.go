@@ -1,5 +1,5 @@
-// Package businesstypes implements business types and profile templates — the
-// data side of the Business Profile Engine — plus the tenant_modules store.
+// Package businesstypes implements business types and profile templates - the
+// data side of the Business Profile Engine - plus the tenant_modules store.
 package businesstypes
 
 import (

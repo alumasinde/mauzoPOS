@@ -130,7 +130,7 @@ export const KIND_LABELS: Record<ConflictKind, string> = {
 export function ago(iso: string | null | undefined): string {
   if (!iso) return 'never';
   const t = Date.parse(iso);
-  if (Number.isNaN(t)) return '—';
+  if (Number.isNaN(t)) return '-';
   const s = Math.max(0, Math.round((Date.now() - t) / 1000));
   if (s < 60) return 'just now';
   const m = Math.round(s / 60);

@@ -63,7 +63,7 @@
   }
 
   function agent(ua: string | undefined): string {
-    if (!ua) return '—';
+    if (!ua) return '-';
     return ua.length > 60 ? ua.slice(0, 57) + '…' : ua;
   }
 
@@ -91,14 +91,14 @@
     <DataTable columns={sessionCols} rows={sessions} rowKey={(r) => r.id} {loading} empty="No sessions.">
       {#snippet cell(row: SessionInfo, col)}
         {#if col.key === 'ip'}
-          {row.ip_address ?? '—'}{#if row.current}
+          {row.ip_address ?? '-'}{#if row.current}
             <span class="current">(this device)</span>{/if}
         {:else if col.key === 'agent'}
           {agent(row.user_agent)}
         {:else if col.key === 'created_at'}
           {formatDate(row.created_at)} {formatTime(row.created_at)}
         {:else if col.key === 'last_used_at'}
-          {row.last_used_at ? `${formatDate(row.last_used_at)} ${formatTime(row.last_used_at)}` : '—'}
+          {row.last_used_at ? `${formatDate(row.last_used_at)} ${formatTime(row.last_used_at)}` : '-'}
         {:else if col.key === 'actions' && !row.current}
           <Button size="sm" variant="danger" onclick={() => revoke(row)}>Revoke</Button>
         {/if}
@@ -124,7 +124,7 @@
             label={row.success ? 'success' : (row.failure_reason ?? 'failed')}
           />
         {:else}
-          {(row as unknown as Record<string, string>)[col.key] ?? '—'}
+          {(row as unknown as Record<string, string>)[col.key] ?? '-'}
         {/if}
       {/snippet}
     </DataTable>

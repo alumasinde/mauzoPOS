@@ -34,7 +34,7 @@ type OpenInput struct {
 	Float      string // decimal
 }
 
-// Open starts a drawer session. One per terminal — a concurrent open fails
+// Open starts a drawer session. One per terminal - a concurrent open fails
 // on the open-marker unique key.
 func (s *Service) Open(ctx context.Context, in OpenInput) (*Shift, error) {
 	if cur, err := s.repo.Current(ctx, in.TenantID, in.TerminalID); err != nil {
@@ -59,7 +59,7 @@ func (s *Service) Open(ctx context.Context, in OpenInput) (*Shift, error) {
 			}
 			return err
 		}
-		// The float is the first cash_in — the drawer statement balances.
+		// The float is the first cash_in - the drawer statement balances.
 		m := &Movement{
 			TenantID: in.TenantID, ShiftID: &sh.ID, BranchID: in.BranchID,
 			TerminalID: in.TerminalID, PublicID: security.NewPublicID(),
@@ -79,7 +79,7 @@ func (s *Service) Current(ctx context.Context, tenantID, terminalID uint64) (*Sh
 	return s.repo.Current(ctx, tenantID, terminalID)
 }
 
-// ShiftForSale resolves which shift a completed sale belongs to — the
+// ShiftForSale resolves which shift a completed sale belongs to - the
 // terminal's open shift, or the closed window covering a late offline sale.
 func (s *Service) ShiftForSale(ctx context.Context, tenantID, branchID, terminalID uint64,
 	soldAt time.Time) (uint64, error) {
@@ -192,7 +192,7 @@ func (s *Service) Report(ctx context.Context, sh Shift) (*Report, error) {
 		return nil, err
 	}
 	// Expected = numerarul aplicat + mișcările nete − refundurile cash. Floatul
-	// este deja înregistrat ca primul cash_in — în raport îl afișăm pe linia lui
+	// este deja înregistrat ca primul cash_in - în raport îl afișăm pe linia lui
 	// și-l scădem din „Cash in" ca să nu apară de două ori.
 	extraIn := cin.Sub(sh.FloatAmount)
 	if extraIn.IsNegative() {
@@ -215,7 +215,7 @@ func (s *Service) ReportByPublic(ctx context.Context, tenantID uint64, publicID 
 	return s.Report(ctx, sh)
 }
 
-// CloseInput is POST /pos/shift/close — a blind count.
+// CloseInput is POST /pos/shift/close - a blind count.
 type CloseInput struct {
 	TenantID   uint64
 	BranchID   uint64
@@ -322,4 +322,10 @@ func (s *Service) List(ctx context.Context, tenantID uint64, f ListFilter) ([]Sh
 // Summary returns the dashboard rollup.
 func (s *Service) Summary(ctx context.Context, tenantID uint64, branchIDs []uint64) (Summary, error) {
 	return s.repo.Summary(ctx, tenantID, branchIDs)
+}
+
+// RecentMovements returns the latest drawer movements across the actor's
+// branches for the cash-management feed.
+func (s *Service) RecentMovements(ctx context.Context, tenantID uint64, branchIDs []uint64, limit int) ([]MovementRow, error) {
+	return s.repo.RecentMovements(ctx, tenantID, branchIDs, limit)
 }

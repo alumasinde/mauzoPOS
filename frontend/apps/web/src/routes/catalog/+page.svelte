@@ -164,7 +164,7 @@
   });
 </script>
 
-<svelte:head><title>Products — Mauzo</title></svelte:head>
+<svelte:head><title>Products - Mauzo</title></svelte:head>
 
 <PageHeader title="Products" sub="Manage your catalogue, pricing and product availability" icon="box">
   {#snippet actions()}

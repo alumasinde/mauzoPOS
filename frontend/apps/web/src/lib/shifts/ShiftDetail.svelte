@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Shift detail — Z/X report for the row, movements, variance review and
+  // Shift detail - Z/X report for the row, movements, variance review and
   // force-close (permission-gated).
   import { Badge, Button, Icon, Modal, toast } from '@mauzo/ui';
   import { formatDate, formatMoney } from '@mauzo/utils';
@@ -37,7 +37,7 @@
     busy = kind;
     try {
       if (kind === 'force') {
-        if (!confirm('Force-close this shift? No blind count — variance cannot be computed.')) {
+        if (!confirm('Force-close this shift? No blind count - variance cannot be computed.')) {
           busy = '';
           return;
         }
@@ -59,7 +59,7 @@
   load();
 </script>
 
-<Modal open title="Shift — {shift.terminal}" size="lg" {onclose}>
+<Modal open title="Shift - {shift.terminal}" size="lg" {onclose}>
   {#if !report}
     <p class="muted">Loading…</p>
   {:else}
@@ -75,7 +75,7 @@
       </div>
       {#if report.shift.closed_at}
         <div><span>Closed</span><b>{formatDate(report.shift.closed_at)}</b></div>
-        <div><span>Closed by</span><b>{report.shift.closed_by_name || '—'}</b></div>
+        <div><span>Closed by</span><b>{report.shift.closed_by_name || '-'}</b></div>
       {/if}
     </div>
 
@@ -131,7 +131,7 @@
     {#if report.shift.status === 'closed' && report.shift.variance_status !== 'pending'}
       <p class="muted">
         Variance {report.shift.variance_status}
-        {report.shift.variance_note ? `— ${report.shift.variance_note}` : ''}
+        {report.shift.variance_note ? `- ${report.shift.variance_note}` : ''}
       </p>
     {/if}
   {/if}

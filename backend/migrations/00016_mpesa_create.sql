@@ -1,8 +1,8 @@
 -- +goose Up
--- Phase 9: M-Pesa (Daraja) — per-tenant credentials, the incoming payment
+-- Phase 9: M-Pesa (Daraja) - per-tenant credentials, the incoming payment
 -- feed, callback audit and reversal tracking.
 
--- Daraja app credentials, one row per tenant. Secrets are AES-256-GCM blobs —
+-- Daraja app credentials, one row per tenant. Secrets are AES-256-GCM blobs -
 -- never plaintext, never returned by the API (masked views only). The
 -- callback_token makes webhook URLs unguessable: Daraja callbacks carry no
 -- signature, so the path secret is the verification boundary alongside the
@@ -70,7 +70,7 @@ CREATE TABLE mpesa_transactions (
 );
 
 -- Audit log of every inbound Daraja payload, including ones that fail to
--- match a transaction (wrong tenant token never reaches this table — those
+-- match a transaction (wrong tenant token never reaches this table - those
 -- 404 before decode). Store-before-process: if handling breaks we still have
 -- exactly what Safaricom sent.
 CREATE TABLE mpesa_events (

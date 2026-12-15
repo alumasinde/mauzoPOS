@@ -12,7 +12,7 @@ import (
 type Bundle struct {
 	ServerTime time.Time `json:"server_time"`
 	Cursor     time.Time `json:"cursor"`
-	// Full: the bundle is the whole catalog — products missing from it are
+	// Full: the bundle is the whole catalog - products missing from it are
 	// gone. RemovedProducts: archived since the cursor (delta bundles).
 	Full            bool     `json:"full"`
 	RemovedProducts []uint64 `json:"removed_products"`
@@ -42,6 +42,7 @@ type Bundle struct {
 		Price      string    `json:"price"`
 		VatRate    *string   `json:"vat_rate"`
 		TrackStock bool      `json:"track_stock"`
+		MinAge     *int      `json:"min_age"`
 		UpdatedAt  time.Time `json:"updated_at"`
 	} `json:"products"`
 	Variants []struct {
@@ -198,14 +199,15 @@ func applyCatalog(ctx context.Context, tx *sqlx.Tx, b Bundle) (int, error) {
 	for _, p := range b.Products {
 		if _, err := tx.ExecContext(ctx,
 			`INSERT INTO products (id, public_id, sku, name, kind, category_id, unit_code,
-				sell_by, price, vat_rate, track_stock, updated_at)
-			 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+				sell_by, price, vat_rate, track_stock, min_age, updated_at)
+			 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
 			 ON CONFLICT(id) DO UPDATE SET public_id=excluded.public_id, sku=excluded.sku,
 				name=excluded.name, kind=excluded.kind, category_id=excluded.category_id,
 				unit_code=excluded.unit_code, sell_by=excluded.sell_by, price=excluded.price,
-				vat_rate=excluded.vat_rate, track_stock=excluded.track_stock, updated_at=excluded.updated_at`,
+				vat_rate=excluded.vat_rate, track_stock=excluded.track_stock,
+				min_age=excluded.min_age, updated_at=excluded.updated_at`,
 			p.ID, p.PublicID, p.SKU, p.Name, p.Kind, p.CategoryID, p.UnitCode,
-			p.SellBy, p.Price, p.VatRate, b2i(p.TrackStock), p.UpdatedAt.Format(time.RFC3339Nano)); err != nil {
+			p.SellBy, p.Price, p.VatRate, b2i(p.TrackStock), p.MinAge, p.UpdatedAt.Format(time.RFC3339Nano)); err != nil {
 			return 0, err
 		}
 	}
@@ -336,8 +338,8 @@ func u8Ptr(u *uint8) *int {
 // a new terminal (or a different tenant's till) never sees the previous
 // terminal's catalog, cashiers or parked work.
 //
-// The sales outbox is the exception: those are completed sales — money
-// already taken — and deleting them would lose them. Each row is tagged with
+// The sales outbox is the exception: those are completed sales - money
+// already taken - and deleting them would lose them. Each row is tagged with
 // the business it belongs to (prevTenant for rows written before tagging
 // existed) and only ever uploads to that business, so re-pairing the till to
 // the same business uploads them, and pairing it to another business never

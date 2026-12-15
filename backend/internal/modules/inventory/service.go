@@ -190,7 +190,7 @@ func (s *Service) locationOrDefault(ctx context.Context, q db.Querier, tenantID,
 }
 
 // post appends ledger rows and updates balances in one transaction. All stock
-// changes — receive, wastage, documents — funnel through here.
+// changes - receive, wastage, documents - funnel through here.
 func (s *Service) post(ctx context.Context, tenantID, actorID uint64, kind, refType, refID, reason, note string, lines []stockLine, sign int) error {
 	return db.WithTx(ctx, s.conn, func(tx *sqlx.Tx) error {
 		return s.postInTx(ctx, tx, tenantID, actorID, kind, refType, refID, reason, note, lines, sign)
@@ -198,7 +198,7 @@ func (s *Service) post(ctx context.Context, tenantID, actorID uint64, kind, refT
 }
 
 // PostStockInTx resolves item rows and posts ledger movements inside a
-// caller-owned transaction — the sales module decrements stock atomically
+// caller-owned transaction - the sales module decrements stock atomically
 // with the sale row this way. sign < 0 decrements (sale/wastage), > 0
 // increments (receive/return restock).
 func (s *Service) PostStockInTx(ctx context.Context, tx *sqlx.Tx, tenantID, actorID, branchID uint64,

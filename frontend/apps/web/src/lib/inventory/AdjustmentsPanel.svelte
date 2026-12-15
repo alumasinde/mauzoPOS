@@ -99,7 +99,7 @@
     }
   }
 
-  const fmt = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : '—');
+  const fmt = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : '-');
 </script>
 
 <div class="bar">
@@ -139,7 +139,7 @@
         <Button size="sm" disabled={busy !== null} onclick={() => act(row, 'post')}>Post</Button>
       {/if}
     {:else}
-      {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+      {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>
@@ -161,7 +161,7 @@
     <span>Note</span>
     <input bind:value={note} placeholder="Optional" />
   </label>
-  <p class="hint">Quantities are signed deltas — negative reduces stock.</p>
+  <p class="hint">Quantities are signed deltas - negative reduces stock.</p>
   <LinePicker bind:lines {products} qtyPlaceholder="+5 or -5" />
   {#snippet footer()}
     <Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>

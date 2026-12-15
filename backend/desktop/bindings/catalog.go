@@ -14,7 +14,7 @@ type ScannedItem struct {
 	Product       localdb.Product `json:"product"`
 	Qty           string          `json:"qty"`            // decimal; pack qty or embedded weight
 	PriceOverride string          `json:"price_override"` // embedded price wins when set
-	Unknown       bool            `json:"unknown"`        // code not found — UI shows the not-found panel
+	Unknown       bool            `json:"unknown"`        // code not found - UI shows the not-found panel
 	ScaleCode     string          `json:"scale_code"`     // the price-embedded label, sent with the sale
 }
 

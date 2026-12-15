@@ -96,7 +96,7 @@ func (r *Repo) Touch(ctx context.Context, terminalID uint64) {
 // ---- sync bundle ------------------------------------------------------------
 
 // DBNow reads the database clock (the session runs in UTC), the clock that
-// stamps updated_at — so sync cursors compare like with like.
+// stamps updated_at - so sync cursors compare like with like.
 func (r *Repo) DBNow(ctx context.Context) (time.Time, error) {
 	var t time.Time
 	err := r.conn.GetContext(ctx, &t, `SELECT CURRENT_TIMESTAMP(3)`)
@@ -137,8 +137,11 @@ func (r *Repo) Products(ctx context.Context, tenantID uint64, since time.Time) (
 		`SELECT p.id, p.public_id, p.sku, p.name, p.kind,
 			COALESCE(p.category_id,0) AS category_id,
 			COALESCE(u.code,'pc') AS unit_code,
-			p.sell_by, p.price, p.vat_rate, p.track_stock, p.updated_at
-		 FROM products p LEFT JOIN units u ON u.id = p.unit_id
+			p.sell_by, p.price, p.vat_rate, p.track_stock,
+			COALESCE(p.min_age, c.min_age) AS min_age, p.updated_at
+		 FROM products p
+		 LEFT JOIN units u ON u.id = p.unit_id
+		 LEFT JOIN categories c ON c.id = p.category_id
 		 WHERE p.tenant_id = ? AND p.status = 'active' AND p.updated_at > ?
 		 ORDER BY p.name`, tenantID, since)
 	return out, err

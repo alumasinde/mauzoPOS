@@ -22,7 +22,7 @@ var ErrBranchForbidden = httpx.NewError(http.StatusForbidden, "branch_forbidden"
 
 // Can allows the request when the actor holds perm. For tenant users this
 // also requires the permission's module to be enabled (see identity.Actor.Can).
-// It panics on unregistered permissions — a programming error caught at boot.
+// It panics on unregistered permissions - a programming error caught at boot.
 func Can(perm string) func(http.Handler) http.Handler {
 	p, ok := authz.Lookup(perm)
 	if !ok {

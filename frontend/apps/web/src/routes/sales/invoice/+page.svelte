@@ -1,5 +1,5 @@
 <script lang="ts">
-  // A4 tax invoice / receipt for one sale — print it or "Save as PDF" from
+  // A4 tax invoice / receipt for one sale - print it or "Save as PDF" from
   // the browser's print dialog. Data comes from the same receipt document the
   // till prints, so totals and VAT always agree with the thermal receipt.
   import { onMount } from 'svelte';
@@ -34,7 +34,7 @@
 </script>
 
 <svelte:head>
-  <title>{doc ? `Invoice ${doc.sale.receipt_no} — ${doc.business.name}` : 'Invoice'}</title>
+  <title>{doc ? `Invoice ${doc.sale.receipt_no} - ${doc.business.name}` : 'Invoice'}</title>
 </svelte:head>
 
 <div class="bar noprint">

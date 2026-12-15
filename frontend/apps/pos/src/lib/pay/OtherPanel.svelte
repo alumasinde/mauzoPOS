@@ -1,6 +1,6 @@
 <script lang="ts">
   // Card (separate bank terminal), bank transfer and customer account. These
-  // are charged exactly — no change.
+  // are charged exactly - no change.
   import { cart } from '../cart.svelte';
   import CustomerPick from '../components/CustomerPick.svelte';
   import { formatMoney } from '../money';
@@ -27,6 +27,8 @@
       tender.take('card', tender.remaining, ref, last4 ? `Card ••••${last4}` : 'Card');
     } else if (method === 'bank') {
       tender.take('bank', tender.remaining, reference.trim(), 'Bank transfer');
+    } else if (method === 'loyalty') {
+      tender.take('loyalty', tender.remaining, '', cart.customerName);
     } else {
       tender.take('credit', tender.remaining, '', cart.customerName);
     }
@@ -57,6 +59,9 @@
       <span>Transfer reference *</span>
       <input bind:value={reference} maxlength="40" autocomplete="off" />
     </label>
+  {:else if method === 'loyalty'}
+    <p class="hint">Redeem the customer's points (points balance is checked).</p>
+    <CustomerPick />
   {:else}
     <p class="hint">Charge to the customer's account (credit limit is checked).</p>
     <CustomerPick />

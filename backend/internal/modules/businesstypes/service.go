@@ -15,14 +15,14 @@ import (
 	"mauzo/internal/core/settings"
 )
 
-// TenantWriter sets the business_type column on a tenant — implemented by
+// TenantWriter sets the business_type column on a tenant - implemented by
 // modules/tenants so this module never writes another module's table.
 type TenantWriter interface {
 	SetBusinessType(ctx context.Context, tenantID uint64, code string) error
 }
 
 // ModuleEnabler enables modules (with dependencies) inside a caller's
-// transaction — implemented by modules/registry, which owns tenant_modules.
+// transaction - implemented by modules/registry, which owns tenant_modules.
 type ModuleEnabler interface {
 	EnableAll(ctx context.Context, q db.Querier, tenantID uint64, codes []string) error
 	Invalidate(tenantID uint64)
@@ -133,7 +133,7 @@ func (s *Service) UpdateProfile(ctx context.Context, publicID string, req Profil
 }
 
 // saveProfile inserts or updates p and, when it is the default, clears the
-// flag on its siblings — in one transaction so a type never has two defaults.
+// flag on its siblings - in one transaction so a type never has two defaults.
 func (s *Service) saveProfile(ctx context.Context, p *Profile, create bool) error {
 	return s.repo.InTx(ctx, func(_ *sqlx.Tx, r *Repo) error {
 		var err error

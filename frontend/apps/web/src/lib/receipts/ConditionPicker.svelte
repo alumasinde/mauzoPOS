@@ -1,6 +1,6 @@
 <script lang="ts">
   // "Show this block": always, when a flag holds, or when a variable has a
-  // value — optionally inverted ("!has.customer").
+  // value - optionally inverted ("!has.customer").
   import type { NamedDoc } from '@mauzo/types';
 
   interface Props {

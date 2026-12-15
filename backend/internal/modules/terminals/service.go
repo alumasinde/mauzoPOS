@@ -9,7 +9,7 @@ import (
 	"mauzo/internal/core/security"
 )
 
-// BranchResolver validates a branch belongs to the tenant — implemented by
+// BranchResolver validates a branch belongs to the tenant - implemented by
 // the branches module.
 type BranchResolver interface {
 	BranchByPublicID(ctx context.Context, tenantID uint64, publicID string) (uint64, error)
@@ -53,11 +53,11 @@ type Response struct {
 	LastSeenAt  *time.Time `json:"last_seen_at"`
 	Online      bool       `json:"online"`
 	// CodeExpiresAt is set while an activation code is waiting (not shown
-	// again — only that one exists and when it lapses).
+	// again - only that one exists and when it lapses).
 	CodeExpiresAt *time.Time `json:"code_expires_at,omitempty"`
 }
 
-// IssuedCode is a freshly minted activation code — shown once.
+// IssuedCode is a freshly minted activation code - shown once.
 type IssuedCode struct {
 	Code      string    `json:"code"`
 	ExpiresAt time.Time `json:"expires_at"`
@@ -145,7 +145,7 @@ func (s *Service) Update(ctx context.Context, tenantID uint64, publicID string, 
 	if req.Name != nil {
 		name := strings.TrimSpace(*req.Name)
 		if name == "" || len(name) > 80 {
-			return Terminal{}, httpx.ErrValidation.WithDetails(map[string]any{"name": "1–80 characters"})
+			return Terminal{}, httpx.ErrValidation.WithDetails(map[string]any{"name": "1-80 characters"})
 		}
 		if err := s.repo.Rename(ctx, t.ID, name); err != nil {
 			return Terminal{}, err
@@ -169,7 +169,7 @@ func (s *Service) Update(ctx context.Context, tenantID uint64, publicID string, 
 
 func ptr[T any](v T) *T { return &v }
 
-// onlineWindow is how fresh last_seen must be to count as online — the
+// onlineWindow is how fresh last_seen must be to count as online - the
 // desktop heartbeats every 45s, so a device quiet for 3 minutes is offline.
 const onlineWindow = 3 * time.Minute
 

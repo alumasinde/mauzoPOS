@@ -1,9 +1,9 @@
 <script lang="ts">
-  // Tax types — the KRA classification every product carries, with the
+  // Tax types - the KRA classification every product carries, with the
   // VAT rate in force today and any change already scheduled.
   import { ApiError } from '@mauzo/api-client';
   import { Badge, PageHeader, toast } from '@mauzo/ui';
-  import { formatDate } from '@mauzo/utils';
+  import { dayISO, formatDate } from '@mauzo/utils';
   import { taxApi, type TaxType } from '#lib/tax/api.ts';
 
   let types = $state<TaxType[]>([]);
@@ -25,7 +25,7 @@
       .finally(() => (loading = false));
   });
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayISO();
   function scheduled(t: TaxType) {
     return t.history.filter((h) => h.effective_from.slice(0, 10) > today);
   }
@@ -55,8 +55,8 @@
           <td class="use">{USE[t.code] ?? ''}</td>
           <td>
             {#each scheduled(t) as h (h.id)}
-              <div>{Number(h.rate)}% from {formatDate(h.effective_from)}{h.note ? ` — ${h.note}` : ''}</div>
-            {:else}<span class="dim">—</span>{/each}
+              <div>{Number(h.rate)}% from {formatDate(h.effective_from)}{h.note ? ` - ${h.note}` : ''}</div>
+            {:else}<span class="dim">-</span>{/each}
           </td>
         </tr>
       {/each}

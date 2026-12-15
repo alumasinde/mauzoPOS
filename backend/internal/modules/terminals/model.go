@@ -1,4 +1,4 @@
-// Package terminals implements minimal POS terminal registration — enough for
+// Package terminals implements minimal POS terminal registration - enough for
 // onboarding. Device activation and binding land in Phase 6.
 package terminals
 

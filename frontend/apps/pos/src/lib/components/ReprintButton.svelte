@@ -31,7 +31,7 @@
     try {
       const res = await bridge.Authorize(PERM, pin);
       if (!res.grant) {
-        pinError = 'Reprints need the server — try again when online.';
+        pinError = 'Reprints need the server - try again when online.';
         return;
       }
       asking = false;

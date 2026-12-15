@@ -22,7 +22,7 @@ type LineInput struct {
 	ProductID     string  `json:"product_id"` // public id
 	VariantID     string  `json:"variant_id"` // public id, optional
 	Qty           string  `json:"qty"`
-	PriceOverride *string `json:"price_override"` // final unit price — needs pos.price.override
+	PriceOverride *string `json:"price_override"` // final unit price - needs pos.price.override
 	Discount      string  `json:"discount"`       // manual absolute discount
 	// ScaleCode is the scale label the line was scanned from. A price-embedded
 	// label's price is accepted as the line price without pos.price.override
@@ -64,6 +64,9 @@ type CompleteInput struct {
 	ActorType    string
 	SupervisorID *uint64
 	DiscountNote string
+	// AgeVerified is the cashier's attestation for age-restricted lines
+	// (liquor). Required online when the cart's max min_age > 0.
+	AgeVerified bool
 	// Offline marks a sale the till completed without the server. Its M-Pesa
 	// codes are verified on upload; one that cannot be matched is recorded
 	// as unverified instead of rejecting a sale that already happened.
@@ -96,8 +99,18 @@ type line struct {
 	taxCode    string
 }
 
+// offlineConflicts collects review flags for a sale the till recorded while
+// disconnected: the till's own conflicts plus any lines the server has since
+// archived. Online sales carry none.
+func offlineConflicts(in CompleteInput, lines []line) []Conflict {
+	if !in.Offline {
+		return nil
+	}
+	return append(in.Conflicts, archivedConflicts(lines)...)
+}
+
 // Complete records a sale atomically: lines + payments + stock decrement +
-// audit row in one transaction. Idempotent on IdempotencyKey — a retried
+// audit row in one transaction. Idempotent on IdempotencyKey - a retried
 // upload returns the original sale with deduplicated=true.
 func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, bool, error) {
 	if in.IdempotencyKey != "" {
@@ -122,12 +135,11 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 	if err != nil {
 		return SaleDetail{}, false, err
 	}
-
-	var conflicts []Conflict
-	if in.Offline {
-		conflicts = append(conflicts, in.Conflicts...)
-		conflicts = append(conflicts, archivedConflicts(lines)...)
+	if err := s.checkAge(ctx, in, lines); err != nil {
+		return SaleDetail{}, false, err
 	}
+
+	conflicts := offlineConflicts(in, lines)
 
 	customer, err := s.resolveCustomer(ctx, in)
 	if err != nil {
@@ -168,7 +180,7 @@ func (s *Service) Complete(ctx context.Context, in CompleteInput) (SaleDetail, b
 
 	if err := s.insertSale(ctx, in, &sale, lines, payments, &conflicts); err != nil {
 		if errors.Is(err, ErrDuplicateSale) && in.IdempotencyKey != "" {
-			// Concurrent retry won the insert — return its sale.
+			// Concurrent retry won the insert - return its sale.
 			dup, derr := s.repo.ByIdempotencyKey(ctx, in.TenantID, in.IdempotencyKey)
 			if derr == nil && dup != nil {
 				d, derr := s.detail(ctx, *dup)
@@ -233,7 +245,7 @@ func (s *Service) insertSale(ctx context.Context, in CompleteInput, sale *Sale,
 				stockItems = append(stockItems, req)
 			}
 		}
-		// Claim the M-Pesa transactions cited by payment references — a
+		// Claim the M-Pesa transactions cited by payment references - a
 		// mismatched or unconfirmed code rolls the whole sale back (online),
 		// or is recorded as unverified (offline upload).
 		if err := s.consumeMpesa(ctx, tx, sale.TenantID, payments, sale.ID, in.Offline); err != nil {
@@ -242,6 +254,15 @@ func (s *Service) insertSale(ctx context.Context, in CompleteInput, sale *Sale,
 		for i := range payments {
 			payments[i].SaleID = sale.ID
 			if err := s.repo.InsertPayment(ctx, tx, &payments[i]); err != nil {
+				return err
+			}
+		}
+		// Loyalty: debit tendered points and credit the earn on the
+		// non-points spend, atomically with the sale.
+		if s.loyalty != nil && sale.CustomerID != nil {
+			redeem, earnBase := loyaltyAmounts(payments, sale.Total)
+			if err := s.loyalty.PostSaleTx(ctx, tx, sale.TenantID, sale.ID, *sale.CustomerID,
+				redeem, earnBase, in.CashierID); err != nil {
 				return err
 			}
 		}
@@ -312,7 +333,7 @@ func (s *Service) repriceAtTill(ctx context.Context, in CompleteInput, authz *Ca
 
 // priceSale resolves the lines and prices them: list prices, promotions, the
 // cashier's discounts and the order discount. The acting user's permissions
-// and role limits govern overrides and discounts server-side — the PIN screen
+// and role limits govern overrides and discounts server-side - the PIN screen
 // is not the security boundary.
 func (s *Service) priceSale(ctx context.Context, in CompleteInput) (*CashierAuthz, []line, saleTotals, error) {
 	var t saleTotals

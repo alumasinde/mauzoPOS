@@ -43,7 +43,7 @@
     }
   });
 
-  // Masked values ("••••xxxx") round-trip unchanged — the server ignores them.
+  // Masked values ("••••xxxx") round-trip unchanged - the server ignores them.
   async function save() {
     busy = true;
     busyAction = 'save';
@@ -79,7 +79,7 @@
     busyAction = 'test';
     try {
       await mpesaApi.testPush(testPhone.trim());
-      toast.success('Prompt sent — check the phone for the PIN request.');
+      toast.success('Prompt sent - check the phone for the PIN request.');
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'Test failed');
     } finally {
@@ -98,7 +98,7 @@
   {#if cfg}
     {#if cfg.secrets_unreadable}
       <p class="warn">
-        Stored credentials can no longer be read (encryption key changed). Re-enter them below and save —
+        Stored credentials can no longer be read (encryption key changed). Re-enter them below and save -
         existing secrets will be replaced.
       </p>
     {/if}
@@ -123,34 +123,34 @@
         id="ck"
         label="Consumer key"
         bind:value={form.consumer_key}
-        placeholder={cfg.has_consumer_secret ? '•••• — saved' : 'Daraja consumer key'}
+        placeholder={cfg.has_consumer_secret ? '•••• - saved' : 'Daraja consumer key'}
       />
       <TextField
         id="cs"
         label="Consumer secret"
         type="password"
         bind:value={form.consumer_secret}
-        placeholder={cfg.has_consumer_secret ? '•••• — saved' : 'Daraja consumer secret'}
+        placeholder={cfg.has_consumer_secret ? '•••• - saved' : 'Daraja consumer secret'}
       />
       <TextField
         id="pk"
         label="STK passkey"
         type="password"
         bind:value={form.passkey}
-        placeholder={cfg.has_passkey ? '•••• — saved' : 'Lipa Na M-Pesa passkey'}
+        placeholder={cfg.has_passkey ? '•••• - saved' : 'Lipa Na M-Pesa passkey'}
       />
       <TextField
         id="scred"
         label="Security credential (reversals)"
         type="password"
         bind:value={form.security_credential}
-        placeholder={cfg.has_security_credential ? '•••• — saved' : 'Encrypted initiator password'}
+        placeholder={cfg.has_security_credential ? '•••• - saved' : 'Encrypted initiator password'}
       />
     </div>
     <p class="hint">Masked fields keep the stored secret unless you type a new value.</p>
 
     <h4>Webhook URLs</h4>
-    <p class="hint">Register these on the Daraja portal (or use the button — it does it for you).</p>
+    <p class="hint">Register these on the Daraja portal (or use the button - it does it for you).</p>
     <div class="urls">
       {#each [['STK callback', cfg.stk_callback_url], ['C2B confirmation', cfg.c2b_confirmation_url], ['C2B validation', cfg.c2b_validation_url], ['Reversal result', cfg.reversal_result_url]] as [label, url] (label)}
         {#if url}
@@ -164,7 +164,7 @@
         {/if}
       {/each}
       {#if !cfg.stk_callback_url}
-        <p class="hint">Save credentials first — the URLs are generated from them.</p>
+        <p class="hint">Save credentials first - the URLs are generated from them.</p>
       {/if}
     </div>
 
@@ -187,7 +187,7 @@
 
     <h4>Test the setup</h4>
     <div class="testrow">
-      <input bind:value={testPhone} inputmode="tel" placeholder="Phone — 07XXXXXXXX" />
+      <input bind:value={testPhone} inputmode="tel" placeholder="Phone - 07XXXXXXXX" />
       <Button
         variant="secondary"
         onclick={test}

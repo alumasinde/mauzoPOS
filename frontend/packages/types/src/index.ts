@@ -57,7 +57,7 @@ export interface Profile {
   role_name?: string;
   mfa_enabled: boolean;
   tenant?: TenantRef;
-  /** Effective permissions (tenant users: module-gated). UI hint only — the API enforces. */
+  /** Effective permissions (tenant users: module-gated). UI hint only - the API enforces. */
   permissions: string[];
   /** Tenant users: enabled module codes. */
   modules?: string[];
@@ -200,7 +200,7 @@ export interface PosTerminal {
   code_expires_at?: string | null;
 }
 
-/** A freshly issued activation code — shown once. */
+/** A freshly issued activation code - shown once. */
 export interface IssuedTerminalCode {
   code: string;
   expires_at: string;

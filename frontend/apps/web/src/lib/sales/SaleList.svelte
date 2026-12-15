@@ -3,7 +3,7 @@
   import { ApiError } from '@mauzo/api-client';
   import type { Branch, Sale, SaleSummary } from '@mauzo/types';
   import { Badge, Button, DataTable, PageHeader, Pager, Select, StatCard, TextField, toast } from '@mauzo/ui';
-  import { formatDate, formatMoney } from '@mauzo/utils';
+  import { dayISO, formatDate, formatMoney } from '@mauzo/utils';
   import { api } from '#lib/api.ts';
   import SaleDetail from '#lib/sales/SaleDetail.svelte';
 
@@ -44,7 +44,7 @@
   let detailOpen = $state(false);
 
   function today() {
-    return new Date().toISOString().slice(0, 10);
+    return dayISO();
   }
 
   function params() {
@@ -171,7 +171,7 @@
     {#if col.key === 'receipt'}<strong>#{s.receipt_no}</strong>
     {:else if col.key === 'when'}{formatDate(s.sold_at)}
     {:else if col.key === 'branch'}{s.branch}
-    {:else if col.key === 'cashier'}{s.cashier || '—'}
+    {:else if col.key === 'cashier'}{s.cashier || '-'}
     {:else if col.key === 'customer'}{s.customer || 'Walk-in'}
     {:else if col.key === 'status'}<Badge tone={TONE[s.status]}>{s.status.replace('_', ' ')}</Badge>
     {:else if col.key === 'total'}<span class="num">{formatMoney(s.total)}</span>

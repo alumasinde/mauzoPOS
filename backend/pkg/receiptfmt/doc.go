@@ -240,7 +240,7 @@ func (d Doc) flags() map[string]bool {
 	return f
 }
 
-// shortRef keeps the tail of a long public id — enough to find the sale.
+// shortRef keeps the tail of a long public id - enough to find the sale.
 func shortRef(ref string) string {
 	if len(ref) > 10 {
 		return ref[len(ref)-10:]

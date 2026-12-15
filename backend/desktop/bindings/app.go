@@ -95,7 +95,7 @@ func (a *App) Startup(ctx context.Context) {
 	}
 }
 
-// Quit exits the app — the frameless kiosk build has no close button, so the
+// Quit exits the app - the frameless kiosk build has no close button, so the
 // More sheet calls this (Alt+F4 also still works).
 func (a *App) Quit() { runtime.Quit(a.ctx) }
 

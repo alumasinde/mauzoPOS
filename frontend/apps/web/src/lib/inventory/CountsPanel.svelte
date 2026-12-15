@@ -101,7 +101,7 @@
     try {
       await saveCountsQuiet();
       await api.post(`/api/v1/t/inventory/counts/${sheet.id}/post`);
-      toast.success('Count posted — variances applied');
+      toast.success('Count posted - variances applied');
       sheet = null;
       load();
     } catch (e) {
@@ -130,7 +130,7 @@
     }
   }
 
-  const fmt = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : '—');
+  const fmt = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : '-');
 </script>
 
 <div class="bar">
@@ -165,7 +165,7 @@
         </Button>
       {/if}
     {:else}
-      {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+      {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>
@@ -188,7 +188,7 @@
 </Modal>
 
 {#if sheet}
-  <Modal open={true} title={`Count — ${sheet.branch_name}`} size="lg" onclose={() => (sheet = null)}>
+  <Modal open={true} title={`Count - ${sheet.branch_name}`} size="lg" onclose={() => (sheet = null)}>
     <div class="sheet">
       <div class="srow head">
         <span>Product</span><span>Expected</span><span>Counted</span><span>Variance</span>
@@ -203,7 +203,7 @@
           >
             {counted[it.id!] !== undefined && counted[it.id!] !== ''
               ? (Number(counted[it.id!]) - Number(it.expected_qty)).toString()
-              : '—'}
+              : '-'}
           </span>
         </div>
       {/each}

@@ -62,7 +62,7 @@
   }
 </script>
 
-<Modal bind:open title={`eTIMS device — ${device?.branch_name ?? ''}`} locked={saving}>
+<Modal bind:open title={`eTIMS device - ${device?.branch_name ?? ''}`} locked={saving}>
   <p class="intro">
     Register an <strong>OSCU</strong> device for this branch on the KRA eTIMS portal first, then enter the
     details KRA shows there. Use <strong>Sandbox</strong> until KRA certifies your integration.

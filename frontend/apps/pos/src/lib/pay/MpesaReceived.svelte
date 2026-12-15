@@ -38,7 +38,7 @@
   </header>
   {#if rows.length === 0}
     <p class="empty">
-      Waiting for payments… Ask the customer to pay to your till number — it appears here within seconds.
+      Waiting for payments… Ask the customer to pay to your till number - it appears here within seconds.
     </p>
   {:else}
     <ul>

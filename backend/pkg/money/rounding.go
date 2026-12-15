@@ -56,7 +56,7 @@ func roundDecimal(d decimal.Decimal, places int32, mode Mode) decimal.Decimal {
 		return d.RoundCeil(places)
 	case Down:
 		return d.Truncate(places)
-	default: // HalfUp — shopspring's Round is half away from zero
+	default: // HalfUp - shopspring's Round is half away from zero
 		return d.Round(places)
 	}
 }

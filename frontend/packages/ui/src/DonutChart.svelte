@@ -24,7 +24,7 @@
       return a;
     });
   });
-  const pct = (v: number) => (total ? `${((v / total) * 100).toFixed(1)}%` : '—');
+  const pct = (v: number) => (total ? `${((v / total) * 100).toFixed(1)}%` : '-');
 </script>
 
 <div class="donut">

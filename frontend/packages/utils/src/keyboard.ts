@@ -1,4 +1,4 @@
-// Keyboard shortcut helpers for the POS (Esc, F5–F10, Ctrl+K ...).
+// Keyboard shortcut helpers for the POS (Esc, F5-F10, Ctrl+K ...).
 
 export interface Shortcut {
   /** KeyboardEvent.key, case-insensitive, e.g. "F5", "Escape", "k" */

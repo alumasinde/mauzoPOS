@@ -184,7 +184,7 @@ func supervise(ctx context.Context, specs []spec) error {
 				msg = pr.err.Error()
 			}
 			if pr.critical {
-				return fmt.Errorf("%s stopped (%s) — stopping everything", pr.name, msg)
+				return fmt.Errorf("%s stopped (%s) - stopping everything", pr.name, msg)
 			}
 			warn("%s stopped (%s); the rest keeps running", pr.name, msg)
 		}
@@ -205,7 +205,7 @@ func printReady(specs []spec) {
 	}
 	outMu.Lock()
 	defer outMu.Unlock()
-	fmt.Println(paint("1;32", "\n✓ Mauzo POS is running") + " — Ctrl+C stops everything")
+	fmt.Println(paint("1;32", "\n✓ Mauzo POS is running") + " - Ctrl+C stops everything")
 	fmt.Println(strings.Join(lines, "\n"))
 	fmt.Println(paint("2", "  Demo login: company demo · owner@demo.local · ChangeMe123!") + "\n")
 }

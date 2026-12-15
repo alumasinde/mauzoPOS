@@ -48,7 +48,7 @@
   }
 </script>
 
-<Modal bind:open title={`Modules — ${tenant?.name ?? ''}`}>
+<Modal bind:open title={`Modules - ${tenant?.name ?? ''}`}>
   {#if loading}
     <p class="muted">Loading…</p>
   {:else}

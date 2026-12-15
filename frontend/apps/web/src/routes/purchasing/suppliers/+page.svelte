@@ -15,7 +15,7 @@
     TextField,
     toast,
   } from '@mauzo/ui';
-  import { formatDate, formatMoney } from '@mauzo/utils';
+  import { dayISO, formatDate, formatMoney } from '@mauzo/utils';
   import { auth } from '#lib/auth.svelte.ts';
   import {
     purchasingApi,
@@ -151,7 +151,7 @@
       payments = pay.data ?? [];
       invForm = {
         invoice_no: '',
-        invoice_date: new Date().toISOString().slice(0, 10),
+        invoice_date: dayISO(),
         due_date: '',
         amount: '',
         note: '',
@@ -252,8 +252,8 @@
     {#if col.key === 'name'}<strong>{s.name}</strong>{#if s.code}
         <span class="muted">· {s.code}</span>{/if}
     {:else if col.key === 'contact'}
-      {s.contact_name || s.phone || s.email || '—'}
-    {:else if col.key === 'terms'}{s.payment_terms || '—'}
+      {s.contact_name || s.phone || s.email || '-'}
+    {:else if col.key === 'terms'}{s.payment_terms || '-'}
     {:else if col.key === 'invoiced'}{formatMoney(s.invoiced)}
     {:else if col.key === 'balance'}
       <Badge tone={Number(s.balance) > 0 ? 'warning' : 'success'}>{formatMoney(s.balance)}</Badge>
@@ -407,7 +407,7 @@
     >
       {#snippet cell(i: SupplierInvoice, col)}
         {#if col.key === 'invoice_date' || col.key === 'due_date'}
-          {i[col.key] ? formatDate(i[col.key]!) : '—'}
+          {i[col.key] ? formatDate(i[col.key]!) : '-'}
         {:else if col.key === 'amount' || col.key === 'paid'}
           {formatMoney(i[col.key])}
         {:else if col.key === 'status'}
@@ -442,7 +442,7 @@
       {#snippet cell(p: SupplierPayment, col)}
         {#if col.key === 'paid_at'}{formatDate(p.paid_at)}
         {:else if col.key === 'amount'}{formatMoney(p.amount)}
-        {:else}{p[col.key as 'reference'] ?? '—'}{/if}
+        {:else}{p[col.key as 'reference'] ?? '-'}{/if}
       {/snippet}
     </DataTable>
 

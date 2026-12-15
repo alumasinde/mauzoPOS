@@ -106,7 +106,7 @@
       <span class="cur">{currency}</span>
       <input inputmode="numeric" placeholder={formatMoney(fromCents(due))} bind:value={custom} />
     </span>
-    {#if amount < due}<small class="hint">Part payment — the rest stays to pay by another method.</small>{/if}
+    {#if amount < due}<small class="hint">Part payment - the rest stays to pay by another method.</small>{/if}
   </label>
 
   <p class="info">

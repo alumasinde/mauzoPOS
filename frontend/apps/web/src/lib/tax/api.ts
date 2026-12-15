@@ -28,9 +28,9 @@ export const DEFAULT_TAX_TYPES: Pick<TaxType, 'code' | 'label' | 'charges_vat' |
   { code: 'E', label: 'Reduced VAT', charges_vat: true, current_rate: '8' },
 ];
 
-/** "B — Standard VAT 16%" */
+/** "B - Standard VAT 16%" */
 export function taxTypeLabel(t: Pick<TaxType, 'code' | 'label' | 'charges_vat' | 'current_rate'>): string {
-  return `${t.code} — ${t.label}${t.charges_vat ? ` ${Number(t.current_rate)}%` : ''}`;
+  return `${t.code} - ${t.label}${t.charges_vat ? ` ${Number(t.current_rate)}%` : ''}`;
 }
 
 export const taxApi = {

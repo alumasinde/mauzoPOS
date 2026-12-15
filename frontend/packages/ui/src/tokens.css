@@ -1,4 +1,4 @@
-/* Mauzo design tokens — shared by platform, web and POS.
+/* Mauzo design tokens - shared by platform, web and POS.
    Components only use these variables, never raw colours. */
 :root {
   /* Brand & semantic colours */
@@ -33,7 +33,7 @@
   --color-sidebar-active: #1d5fe0;
   --color-sidebar-border: rgb(255 255 255 / 0.07);
 
-  /* Charts — a categorical palette readable on light and dark surfaces */
+  /* Charts - a categorical palette readable on light and dark surfaces */
   --chart-1: #2f7bf5;
   --chart-2: #18b866;
   --chart-3: #8b5cf6;

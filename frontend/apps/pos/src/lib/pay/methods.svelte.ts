@@ -16,9 +16,10 @@ export const METHOD_INFO: Record<Method, MethodInfo> = {
   card: { label: 'Card', hint: 'Card machine', icon: 'credit-card' },
   bank: { label: 'Bank', hint: 'Bank transfer', icon: 'landmark' },
   credit: { label: 'On account', hint: 'Customer credit', icon: 'book' },
+  loyalty: { label: 'Points', hint: 'Loyalty points', icon: 'star' },
 };
 
-const ALL: Method[] = ['cash', 'mpesa', 'card', 'bank', 'credit'];
+const ALL: Method[] = ['cash', 'mpesa', 'card', 'bank', 'credit', 'loyalty'];
 const FALLBACK: Method[] = ['cash', 'mpesa', 'card'];
 
 class PayMethods {

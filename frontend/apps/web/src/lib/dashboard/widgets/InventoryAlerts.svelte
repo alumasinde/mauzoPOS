@@ -42,7 +42,7 @@
         .sort((a, b) => Number(a.qty) / Number(a.min_qty || 1) - Number(b.qty) / Number(b.min_qty || 1))
         .map((r) => ({
           key: `low-${r.product_id}-${r.variant_id ?? ''}`,
-          name: r.variant_name ? `${r.product_name} — ${r.variant_name}` : r.product_name,
+          name: r.variant_name ? `${r.product_name} - ${r.variant_name}` : r.product_name,
           detail: Number(r.qty) <= 0 ? 'Out of stock' : `Only ${qty(r.qty)} left`,
           level: Number(r.qty) <= 0 || Number(r.qty) <= Number(r.min_qty) / 2 ? 'danger' : 'warning',
         }));

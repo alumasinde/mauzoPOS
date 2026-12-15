@@ -9,7 +9,7 @@ import (
 // ClientIP makes r.RemoteAddr the real client when the request came through
 // a trusted reverse proxy (nginx in production), so rate limiting, audit
 // rows, sign-in records and logs see the customer, not the proxy. Headers
-// from anyone else are ignored — they are trivially forged.
+// from anyone else are ignored - they are trivially forged.
 //
 // X-Forwarded-For is read right to left, skipping trusted proxies: the first
 // address that is not one of ours is the client. X-Real-IP is the fallback.

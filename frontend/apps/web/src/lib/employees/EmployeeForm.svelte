@@ -29,7 +29,7 @@
   let error = $state<string | null>(null);
 
   const isSelf = $derived(employee !== null && employee.id === auth.user?.id);
-  const title = $derived(employee ? `Edit — ${employee.name}` : 'New employee');
+  const title = $derived(employee ? `Edit - ${employee.name}` : 'New employee');
 
   // Reset the form whenever the modal opens for a different target.
   $effect(() => {
@@ -102,14 +102,14 @@
           label="Password"
           type="password"
           bind:value={form.password}
-          hint="Optional — at least 8 characters"
+          hint="Optional - at least 8 characters"
           autocomplete="new-password"
         />
         <TextField
           label="POS PIN"
           inputmode="numeric"
           bind:value={form.pin}
-          hint="Optional — 4–6 digits"
+          hint="Optional - 4-6 digits"
           autocomplete="off"
         />
       </div>
@@ -143,7 +143,7 @@
             {b.name} <span class="muted">{b.code}</span>
           </label>
         {:else}
-          <p class="muted">No branches yet — add one in Setup.</p>
+          <p class="muted">No branches yet - add one in Setup.</p>
         {/each}
       {/if}
     </fieldset>

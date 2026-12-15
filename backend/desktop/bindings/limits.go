@@ -110,7 +110,7 @@ func withoutDiscounts(lines []CartLine) []CartLine {
 // SupervisorReason reports why this cart would need a supervisor PIN with
 // the signed-in cashier's rights ("" when it would not). The checkout calls
 // it the moment a discount or price is entered, so approval is asked for
-// then — not at payment.
+// then - not at payment.
 func (a *App) SupervisorReason(cartJSON string) string {
 	var lines []CartLine
 	if err := json.Unmarshal([]byte(cartJSON), &lines); err != nil {

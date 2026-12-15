@@ -9,7 +9,7 @@ import (
 )
 
 // A nav entry or widget guarded by an unregistered permission would be hidden
-// from everyone, including owners — catch typos at test time.
+// from everyone, including owners - catch typos at test time.
 func TestNavAndWidgetPermissionsAreRegistered(t *testing.T) {
 	for _, m := range modules.All() {
 		for _, n := range m.Nav {

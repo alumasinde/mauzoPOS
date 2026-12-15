@@ -35,14 +35,14 @@ func (a *App) Cashiers() ([]Cashier, error) {
 	return out, nil
 }
 
-// Login verifies a cashier PIN — online against the server when reachable
+// Login verifies a cashier PIN - online against the server when reachable
 // (fresh permissions + revocation), otherwise against the synced argon2 hash.
 func (a *App) Login(cashierID, pin string) (*Session, error) {
 	if a.db == nil {
 		return nil, errors.New("local database not ready")
 	}
 	if a.pinLocked(cashierID) {
-		return nil, errors.New("too many wrong PINs — try again in a few minutes")
+		return nil, errors.New("too many wrong PINs - try again in a few minutes")
 	}
 	sess, err := a.loginOnline(cashierID, pin)
 	if err != nil && !errors.Is(err, ErrOffline) {
@@ -169,7 +169,7 @@ func (a *App) grantSupervisor(grant string) string {
 	return a.grants[grant]
 }
 
-// Can reports whether the signed-in cashier holds a permission (UI hint —
+// Can reports whether the signed-in cashier holds a permission (UI hint -
 // sensitive actions still go through Authorize).
 func (a *App) Can(permission string) bool {
 	a.mu.Lock()

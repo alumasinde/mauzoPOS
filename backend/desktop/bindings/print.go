@@ -318,7 +318,7 @@ type saleDetailWire struct {
 	} `json:"payments"`
 }
 
-// receiptFromDetail renders a server-confirmed sale locally — used only when
+// receiptFromDetail renders a server-confirmed sale locally - used only when
 // the server committed the sale but could not return its receipt snapshot.
 func (a *App) receiptFromDetail(d saleDetailWire) receiptfmt.Output {
 	k := a.kit()

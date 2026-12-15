@@ -1,4 +1,4 @@
-// Shift state — the till's open drawer session. Refreshed after unlock and
+// Shift state - the till's open drawer session. Refreshed after unlock and
 // on heartbeat; shift actions are online-only (soft-gated: selling is still
 // allowed without one, sales stamp their window on upload).
 import { desktop, type Shift, type ShiftReport } from './desktop';
@@ -19,7 +19,7 @@ export async function refreshShift(): Promise<void> {
     shift.current = r.shift;
     shift.checked = true;
   } catch {
-    // Leave the cached value — a flaky poll shouldn't flap the UI.
+    // Leave the cached value - a flaky poll shouldn't flap the UI.
   }
 }
 

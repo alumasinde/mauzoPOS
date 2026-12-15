@@ -12,7 +12,7 @@ import (
 )
 
 // ProductRepo is the products store (plus variants, barcodes, components,
-// images — all child rows of a product).
+// images - all child rows of a product).
 type ProductRepo struct {
 	db *sqlx.DB
 }
@@ -20,10 +20,8 @@ type ProductRepo struct {
 // NewProductRepo builds a ProductRepo.
 func NewProductRepo(conn *sqlx.DB) *ProductRepo { return &ProductRepo{db: conn} }
 
-const prodCols = `id, tenant_id, public_id, sku, name, description, kind,
-	category_id, brand_id, unit_id, sell_by, price, cost, vat_rate, tax_code,
-	etims_item_class, etims_pkg_unit, etims_qty_unit, origin_country, deposit,
-	track_stock, attributes, status, created_at, updated_at`
+// prodCols stays one line: joined queries qualify it via ReplaceAll(", ", ...).
+const prodCols = `id, tenant_id, public_id, sku, name, description, kind, category_id, brand_id, unit_id, sell_by, price, cost, vat_rate, tax_code, etims_item_class, etims_pkg_unit, etims_qty_unit, origin_country, deposit, min_age, track_stock, attributes, status, created_at, updated_at`
 
 // ListFilter narrows a product list.
 type ListFilter struct {
@@ -133,11 +131,11 @@ func (r *ProductRepo) Create(ctx context.Context, q db.Querier, p *Product) erro
 	res, err := q.ExecContext(ctx,
 		`INSERT INTO products (tenant_id, public_id, sku, name, description, kind, category_id,
 			brand_id, unit_id, sell_by, price, cost, vat_rate, tax_code, etims_item_class,
-			etims_pkg_unit, etims_qty_unit, origin_country, deposit, track_stock, attributes, status)
-		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			etims_pkg_unit, etims_qty_unit, origin_country, deposit, min_age, track_stock, attributes, status)
+		 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		p.TenantID, p.PublicID, p.SKU, p.Name, p.Description, p.Kind, p.CategoryID, p.BrandID,
 		p.UnitID, p.SellBy, p.Price, p.Cost, p.VatRate, p.TaxCode, p.EtimsItemClass,
-		p.EtimsPkgUnit, p.EtimsQtyUnit, p.OriginCountry, p.Deposit, p.TrackStock, p.Attributes, p.Status)
+		p.EtimsPkgUnit, p.EtimsQtyUnit, p.OriginCountry, p.Deposit, p.MinAge, p.TrackStock, p.Attributes, p.Status)
 	if err != nil {
 		return err
 	}
@@ -163,10 +161,10 @@ func (r *ProductRepo) Update(ctx context.Context, q db.Querier, p *Product) erro
 		`UPDATE products SET sku = ?, name = ?, description = ?, kind = ?, category_id = ?,
 			brand_id = ?, unit_id = ?, sell_by = ?, price = ?, cost = ?, vat_rate = ?, tax_code = ?,
 			etims_item_class = ?, etims_pkg_unit = ?, etims_qty_unit = ?, origin_country = ?,
-			deposit = ?, track_stock = ?, attributes = ?, status = ? WHERE id = ?`,
+			deposit = ?, min_age = ?, track_stock = ?, attributes = ?, status = ? WHERE id = ?`,
 		p.SKU, p.Name, p.Description, p.Kind, p.CategoryID, p.BrandID, p.UnitID, p.SellBy,
 		p.Price, p.Cost, p.VatRate, p.TaxCode, p.EtimsItemClass, p.EtimsPkgUnit, p.EtimsQtyUnit,
-		p.OriginCountry, p.Deposit, p.TrackStock, p.Attributes, p.Status, p.ID)
+		p.OriginCountry, p.Deposit, p.MinAge, p.TrackStock, p.Attributes, p.Status, p.ID)
 	return err
 }
 
@@ -290,7 +288,7 @@ func (r *ProductRepo) ReplaceComponents(ctx context.Context, q db.Querier, produ
 	return nil
 }
 
-// KindOf returns a product's kind — used to forbid composite components.
+// KindOf returns a product's kind - used to forbid composite components.
 func (r *ProductRepo) KindOf(ctx context.Context, tenantID, id uint64) (string, error) {
 	var kind string
 	err := r.db.GetContext(ctx, &kind,

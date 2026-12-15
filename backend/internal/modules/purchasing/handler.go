@@ -288,7 +288,7 @@ func (h *Handler) CancelOrder(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, o)
 }
 
-// ReceiveOrder handles POST /t/purchase-orders/{id}/receive — posts a GRN.
+// ReceiveOrder handles POST /t/purchase-orders/{id}/receive - posts a GRN.
 func (h *Handler) ReceiveOrder(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {

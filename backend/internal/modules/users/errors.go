@@ -21,7 +21,7 @@ var (
 	ErrInvalidUsername  = httpx.NewError(http.StatusUnprocessableEntity, "invalid_username", "Usernames cannot contain @ and are at most 60 characters.")
 	ErrIdentityRequired = httpx.NewError(http.StatusUnprocessableEntity, "identity_required", "Give the employee an email or a username.")
 	ErrNameRequired     = httpx.NewError(http.StatusUnprocessableEntity, "name_required", "Name is required (at most 120 characters).")
-	ErrWeakPIN          = httpx.NewError(http.StatusUnprocessableEntity, "weak_pin", "PIN must be 4–6 digits and not a repeated or sequential number.")
+	ErrWeakPIN          = httpx.NewError(http.StatusUnprocessableEntity, "weak_pin", "PIN must be 4-6 digits and not a repeated or sequential number.")
 	ErrSelfChange       = httpx.NewError(http.StatusConflict, "self_change", "You cannot change your own role, branch access or status.")
 	ErrLastOwner        = httpx.NewError(http.StatusConflict, "last_owner", "The business must keep at least one active owner.")
 	ErrOutranked        = httpx.NewError(http.StatusForbidden, "user_outranks_you", "You cannot manage an employee whose role has permissions you lack.")

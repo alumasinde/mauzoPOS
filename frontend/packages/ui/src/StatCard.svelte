@@ -4,7 +4,7 @@
 
 <script lang="ts">
   // Compact KPI card: tinted icon tile, label, headline value, delta chip and
-  // an inline sparkline. All data comes from the caller — never fabricated.
+  // an inline sparkline. All data comes from the caller - never fabricated.
   import Icon from './Icon.svelte';
   import Sparkline from './Sparkline.svelte';
 
@@ -28,11 +28,16 @@
     <span class="tile" aria-hidden="true"><Icon name={icon} size={22} strokeWidth={1.8} /></span>
     <div class="txt">
       <p class="label">{label}</p>
-      <p class="value">{value}</p>
-      {#if delta !== null}
-        <p class="delta" class:neg={delta < 0}>
-          <Icon name={delta >= 0 ? 'arrow-up' : 'arrow-down'} size={12} strokeWidth={2.6} />
-          {Math.abs(delta).toFixed(1)}%{#if deltaLabel}<span class="cmp">{deltaLabel}</span>{/if}
+      <p class="value" class:long={value.length > 14} class:xlong={value.length > 18} title={value}>
+        {value}
+      </p>
+      {#if delta !== null || deltaLabel}
+        <p class="delta" class:neg={delta !== null && delta < 0}>
+          {#if delta !== null}
+            <Icon name={delta >= 0 ? 'arrow-up' : 'arrow-down'} size={12} strokeWidth={2.6} />
+            {Math.abs(delta).toFixed(1)}%
+          {/if}
+          {#if deltaLabel}<span class="cmp">{deltaLabel}</span>{/if}
         </p>
       {/if}
     </div>
@@ -52,11 +57,13 @@
     border-radius: var(--radius-lg);
     min-width: 0;
     overflow: hidden;
+    container-type: inline-size;
   }
   .body {
     display: flex;
     align-items: flex-start;
     gap: var(--space-3);
+    flex: 1;
     min-width: 0;
   }
   .tile {
@@ -92,6 +99,7 @@
     color: var(--color-danger);
   }
   .txt {
+    flex: 1;
     min-width: 0;
   }
   .label {
@@ -107,6 +115,15 @@
     letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .value.long {
+    font-size: var(--text-xl);
+  }
+  .value.xlong {
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
   }
   .delta {
     margin: 0;
@@ -148,9 +165,18 @@
   .red .spark {
     color: var(--color-danger);
   }
-  @media (max-width: 720px) {
+  @container (max-width: 320px) {
     .spark {
       display: none;
+    }
+    .value {
+      font-size: var(--text-xl);
+    }
+  }
+  @container (max-width: 230px) {
+    .value {
+      font-size: var(--text-lg);
+      letter-spacing: -0.01em;
     }
   }
 </style>

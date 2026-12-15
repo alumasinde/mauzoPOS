@@ -1,5 +1,5 @@
 <script lang="ts">
-  // KPI row for the products page — every number comes from /catalog/overview.
+  // KPI row for the products page - every number comes from /catalog/overview.
   import type { CatalogOverview } from '@mauzo/types';
   import { StatCard } from '@mauzo/ui';
 

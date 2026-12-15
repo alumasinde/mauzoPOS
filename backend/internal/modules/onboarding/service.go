@@ -116,7 +116,7 @@ type Service struct {
 // NewService builds a Service.
 func NewService(deps Deps) *Service { return &Service{deps: deps} }
 
-// State is GET /t/onboarding — where the wizard left off plus option lists.
+// State is GET /t/onboarding - where the wizard left off plus option lists.
 type State struct {
 	Step          int                                 `json:"step"`
 	Done          bool                                `json:"done"`
@@ -259,7 +259,7 @@ type ModulesRequest struct {
 }
 
 // SaveModules enables exactly the chosen modules (validated ⊆ plan allowed at
-// a later phase — Phase 3 registry does entitlement checks).
+// a later phase - Phase 3 registry does entitlement checks).
 func (s *Service) SaveModules(ctx context.Context, tenantID uint64, req ModulesRequest) error {
 	if err := s.deps.Mods.SetModules(ctx, tenantID, req.Modules); err != nil {
 		return err
@@ -276,7 +276,7 @@ func (s *Service) SaveBranch(ctx context.Context, tenantID uint64, req branches.
 	return b, s.advance(ctx, tenantID, StepBranch)
 }
 
-// AdminRequest is step 6 — optional extra employee.
+// AdminRequest is step 6 - optional extra employee.
 type AdminRequest struct {
 	Name     string `json:"name"`
 	Email    string `json:"email"`
@@ -297,7 +297,7 @@ func (s *Service) SaveAdmin(ctx context.Context, actor identity.Actor, req Admin
 	return s.advance(ctx, actor.TenantID, StepAdmin)
 }
 
-// PreferencesRequest is step 7 — arbitrary validated settings.
+// PreferencesRequest is step 7 - arbitrary validated settings.
 type PreferencesRequest struct {
 	Values map[string]json.RawMessage `json:"values"`
 }

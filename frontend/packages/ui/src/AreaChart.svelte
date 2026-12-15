@@ -19,16 +19,18 @@
   const fillId = `area-fill-${uid}`;
 
   const max = $derived(niceMax(Math.max(0, ...points.map((p) => p.value))));
-  const plotW = W - PAD.left - PAD.right;
+  const ticks = $derived([0, 0.25, 0.5, 0.75, 1].map((f) => f * max));
+  // Widen the gutter so long y labels (e.g. "KSh 10,000.00") are not clipped.
+  const padL = $derived(Math.max(PAD.left, 8 + Math.max(0, ...ticks.map((t) => format(t).length)) * 7));
+  const plotW = $derived(W - padL - PAD.right);
   const plotH = $derived(height - PAD.top - PAD.bottom);
-  const x = (i: number) => PAD.left + (points.length < 2 ? plotW / 2 : (i * plotW) / (points.length - 1));
+  const x = (i: number) => padL + (points.length < 2 ? plotW / 2 : (i * plotW) / (points.length - 1));
   const y = (v: number) => PAD.top + plotH - (max ? (v / max) * plotH : 0);
 
   const line = $derived(points.map((p, i) => `${i ? 'L' : 'M'}${x(i)} ${y(p.value)}`).join(' '));
   const area = $derived(
     points.length ? `${line} L${x(points.length - 1)} ${PAD.top + plotH} L${x(0)} ${PAD.top + plotH} Z` : '',
   );
-  const ticks = $derived([0, 0.25, 0.5, 0.75, 1].map((f) => f * max));
   // Show at most ~8 x labels.
   const every = $derived(Math.max(1, Math.ceil(points.length / 8)));
 
@@ -44,7 +46,7 @@
     const r = svg.getBoundingClientRect();
     const px = ((e.clientX - r.left) / r.width) * W;
     if (points.length < 2) return void (hover = points.length ? 0 : null);
-    const i = Math.round(((px - PAD.left) / plotW) * (points.length - 1));
+    const i = Math.round(((px - padL) / plotW) * (points.length - 1));
     hover = Math.min(points.length - 1, Math.max(0, i));
   }
 </script>
@@ -64,8 +66,8 @@
     </linearGradient>
   </defs>
   {#each ticks as t (t)}
-    <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} class="grid" />
-    <text x={PAD.left - 8} y={y(t) + 4} text-anchor="end" class="axis">{format(t)}</text>
+    <line x1={padL} x2={W - PAD.right} y1={y(t)} y2={y(t)} class="grid" />
+    <text x={padL - 8} y={y(t) + 4} text-anchor="end" class="axis">{format(t)}</text>
   {/each}
   {#each points as p, i (i)}
     {#if i % every === 0 || i === points.length - 1}
@@ -75,12 +77,17 @@
   {#if points.length}
     <path d={area} fill="url(#{fillId})" />
     <path d={line} fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" />
+    {#if points.length <= 14}
+      {#each points as p, i (i)}
+        <circle cx={x(i)} cy={y(p.value)} r="3" fill="var(--chart-1)" />
+      {/each}
+    {/if}
   {/if}
   {#if hover !== null && points[hover]}
     {@const pt = points[hover]!}
     {@const hx = x(hover)}
     {@const hy = y(pt.value)}
-    {@const tx = Math.min(Math.max(hx - 60, PAD.left), W - PAD.right - 120)}
+    {@const tx = Math.min(Math.max(hx - 60, padL), W - PAD.right - 120)}
     <line x1={hx} x2={hx} y1={PAD.top} y2={PAD.top + plotH} class="cursor" />
     <circle cx={hx} cy={hy} r="5" fill="var(--chart-1)" stroke="var(--color-surface)" stroke-width="2" />
     <g transform="translate({tx} {Math.max(PAD.top, hy - 58)})">

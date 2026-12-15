@@ -133,7 +133,7 @@ var financeModules = []Module{
 		Widgets:     []Widget{{Key: "mpesa_collections", Title: "M-Pesa collections", Size: WidgetKPI, Permission: "mpesa.transaction.view", Order: 4}},
 	},
 	{Code: "tax", Name: "Tax", Group: GroupFinance,
-		Description: "KRA tax types (A–E), effective-dated VAT rates and VAT breakdowns.",
+		Description: "KRA tax types (A-E), effective-dated VAT rates and VAT breakdowns.",
 		Nav:         []NavItem{{Key: "tax", Label: "Tax types", Path: "/tax", Icon: "percent", Section: SectionPayments, Permission: "tax.rate.view", Order: 5}},
 	},
 	{Code: "etims", Name: "eTIMS fiscalisation", Group: GroupFinance, Depends: []string{"tax", "sales"},
@@ -141,12 +141,16 @@ var financeModules = []Module{
 		Nav:         []NavItem{{Key: "etims", Label: "KRA eTIMS", Path: "/etims", Icon: "shield", Section: SectionPayments, Permission: "etims.invoice.view", Order: 6}},
 	},
 	{Code: "credit", Name: "Customer credit", Group: GroupFinance, Depends: []string{"customers", "payments"},
-		Description: "Customer accounts, credit limits and statements.",
+		Description:    "Customer accounts, credit limits and statements.",
+		RecommendedFor: []string{"supermarket", "minimart", "butchery", "liquor"},
 		ConfigSchema: map[string]any{
 			"type": "object", "additionalProperties": false,
 			"properties": map[string]any{
 				"default_limit_kes": map[string]any{"type": "number", "minimum": 0},
 			},
+		},
+		Nav: []NavItem{
+			{Key: "credit", Label: "Credit accounts", Path: "/customers/credit", Icon: "wallet", Section: SectionSales, Permission: "credit.account.view", Order: 6},
 		}},
 }
 
@@ -173,22 +177,46 @@ var industryModules = []Module{
 				"tables_enabled":         map[string]any{"type": "boolean"},
 			},
 		}},
+	{Code: "butchery", Name: "Butchery", Group: GroupIndustry, Depends: []string{"inventory", "purchasing"},
+		Description:    "Carcass register, cut breakdown and yield tracking.",
+		RecommendedFor: []string{"butchery"},
+		Nav: []NavItem{
+			{Key: "butchery", Label: "Butchery", Path: "/butchery", Icon: "box", Section: SectionInventory, Permission: "butchery.carcass.view", Order: 7},
+		}},
+	{Code: "liquor", Name: "Liquor store", Group: GroupIndustry, Depends: []string{"catalog", "sales"},
+		Description:    "Age checks at the till and licensed selling hours.",
+		RecommendedFor: []string{"liquor"},
+		ConfigSchema: map[string]any{
+			"type": "object", "additionalProperties": false,
+			"properties": map[string]any{
+				"licence_open":  map[string]any{"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"},
+				"licence_close": map[string]any{"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]$"},
+			},
+		}},
 	{Code: "loyalty", Name: "Loyalty & rewards", Group: GroupGrowth, Depends: []string{"customers", "sales"},
-		Description: "Points earning and redemption.",
+		Description:    "Points earning and redemption.",
+		RecommendedFor: []string{"supermarket", "minimart", "butchery", "liquor"},
 		ConfigSchema: map[string]any{
 			"type": "object", "additionalProperties": false,
 			"properties": map[string]any{
 				"points_per_100_kes": map[string]any{"type": "number", "minimum": 0},
 				"point_value_kes":    map[string]any{"type": "number", "minimum": 0},
 			},
+		},
+		Nav: []NavItem{
+			{Key: "loyalty", Label: "Loyalty", Path: "/loyalty", Icon: "star", Section: SectionSales, Permission: "loyalty.txn.view", Order: 7},
 		}},
 	{Code: "delivery", Name: "Delivery management", Group: GroupGrowth, Depends: []string{"sales", "customers"},
-		Description: "Delivery orders, riders and fees.",
+		Description:    "Delivery orders, riders and fees.",
+		RecommendedFor: []string{"supermarket", "butchery"},
 		ConfigSchema: map[string]any{
 			"type": "object", "additionalProperties": false,
 			"properties": map[string]any{
 				"fee_kes": map[string]any{"type": "number", "minimum": 0},
 			},
+		},
+		Nav: []NavItem{
+			{Key: "deliveries", Label: "Deliveries", Path: "/deliveries", Icon: "truck", Section: SectionSales, Permission: "delivery.order.view", Order: 8},
 		}},
 }
 

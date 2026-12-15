@@ -189,7 +189,7 @@
     <select id="blk-var" bind:value={pickVar} onchange={() => insertVar(pickVar)}>
       <option value="">Choose…</option>
       {#each variables as v (v.name)}<option value={v.name}>
-          {v.description} — {`{{${v.name}}}`}
+          {v.description} - {`{{${v.name}}}`}
         </option>{/each}
     </select>
   {/if}

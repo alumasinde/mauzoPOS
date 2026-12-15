@@ -75,7 +75,7 @@ type CreateInput struct {
 func (s *Service) CreateTemplate(ctx context.Context, tenantID, userID uint64, in CreateInput) (Template, error) {
 	name := strings.TrimSpace(in.Name)
 	if name == "" || len(name) > 120 {
-		return Template{}, httpx.ErrValidation.WithDetails(map[string]any{"name": "1–120 characters"})
+		return Template{}, httpx.ErrValidation.WithDetails(map[string]any{"name": "1-120 characters"})
 	}
 	body, based := in.Body, ""
 	switch {
@@ -119,7 +119,7 @@ type UpdateInput struct {
 func (s *Service) UpdateTemplate(ctx context.Context, tenantID, userID uint64, publicID string, in UpdateInput) (Template, error) {
 	name := strings.TrimSpace(in.Name)
 	if name == "" || len(name) > 120 {
-		return Template{}, httpx.ErrValidation.WithDetails(map[string]any{"name": "1–120 characters"})
+		return Template{}, httpx.ErrValidation.WithDetails(map[string]any{"name": "1-120 characters"})
 	}
 	tpl, canon, err := parseBody(in.Body)
 	if err != nil {

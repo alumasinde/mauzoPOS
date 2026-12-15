@@ -2,7 +2,7 @@
 // still owed and the change due. Amounts are kept in cents (integers) so
 // splits never drift by a rounding error.
 
-export type Method = 'cash' | 'mpesa' | 'card' | 'bank' | 'credit';
+export type Method = 'cash' | 'mpesa' | 'card' | 'bank' | 'credit' | 'loyalty';
 
 export interface Line {
   method: Method;
@@ -21,6 +21,7 @@ export const LABELS: Record<Method, string> = {
   card: 'Card',
   bank: 'Bank',
   credit: 'On account',
+  loyalty: 'Points',
 };
 
 export const toCents = (v: string | number): number => Math.round((Number(v) || 0) * 100);
@@ -44,7 +45,7 @@ export class Tender {
   /**
    * Takes a payment. received is what the customer gave; at most the
    * remaining balance is applied and any excess becomes change (cash and
-   * M-Pesa only — card/bank/account lines are charged exactly).
+   * M-Pesa only - card/bank/account lines are charged exactly).
    */
   take(method: Method, received: number, reference = '', note = ''): Line | null {
     if (received <= 0 || this.remaining <= 0) return null;

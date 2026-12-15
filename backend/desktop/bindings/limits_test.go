@@ -52,14 +52,14 @@ func TestOfflinePayChecksLimits(t *testing.T) {
 	app.session = &Session{CashierID: "u1", Permissions: []string{"pos.discount.apply"}, MaxDiscount: strp("10")}
 	over := `[{"product_id":10,"qty":"2","line_discount":"100"}]`
 	pay := `[{"method":"cash","amount":"260.00"}]`
-	_, err := app.Pay(pay, over, "", "", "", "", "", "")
+	_, err := app.Pay(pay, over, "", "", "", "", "", "", false)
 	if err == nil || !strings.HasPrefix(err.Error(), NeedsSupervisorPrefix) {
 		t.Fatalf("over-limit offline sale: %v", err)
 	}
 	if n, _ := app.db.PendingCount(app.ctx, ""); n != 0 {
 		t.Fatalf("refused sale was queued: %d", n)
 	}
-	res, err := app.Pay(pay, over, "", "", "offline-grant", "", "", "")
+	res, err := app.Pay(pay, over, "", "", "offline-grant", "", "", "", false)
 	if err != nil || !res.Offline {
 		t.Fatalf("supervised offline sale: %+v %v", res, err)
 	}
@@ -74,7 +74,7 @@ func TestPaySupervisorRefusalIsMarked(t *testing.T) {
 	}))
 	defer srv.Close()
 	app, _ := newPrintApp(t, srv.URL, false)
-	_, err := app.Pay(cashPay, cart, "", "", "", "", "", "")
+	_, err := app.Pay(cashPay, cart, "", "", "", "", "", "", false)
 	if err == nil || err.Error() != NeedsSupervisorPrefix+"Discount is above this role's limit." {
 		t.Fatalf("got %v", err)
 	}

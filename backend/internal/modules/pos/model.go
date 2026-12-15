@@ -48,7 +48,7 @@ type HeldSale struct {
 	Terminal string `db:"terminal_name" json:"terminal_name"`
 }
 
-// Sync row types — flat shapes the terminal writes into its local SQLite.
+// Sync row types - flat shapes the terminal writes into its local SQLite.
 
 // SyncCategory is a catalog category for the tile grid.
 type SyncCategory struct {
@@ -70,18 +70,20 @@ type SyncUnit struct {
 
 // SyncProduct is a sellable product with its resolved unit code.
 type SyncProduct struct {
-	ID         uint64    `db:"id" json:"id"`
-	PublicID   string    `db:"public_id" json:"public_id"`
-	SKU        string    `db:"sku" json:"sku"`
-	Name       string    `db:"name" json:"name"`
-	Kind       string    `db:"kind" json:"kind"`
-	CategoryID uint64    `db:"category_id" json:"category_id"`
-	UnitCode   string    `db:"unit_code" json:"unit_code"`
-	SellBy     string    `db:"sell_by" json:"sell_by"`
-	Price      string    `db:"price" json:"price"`
-	VatRate    *string   `db:"vat_rate" json:"vat_rate"`
-	TrackStock bool      `db:"track_stock" json:"track_stock"`
-	UpdatedAt  time.Time `db:"updated_at" json:"updated_at"`
+	ID         uint64  `db:"id" json:"id"`
+	PublicID   string  `db:"public_id" json:"public_id"`
+	SKU        string  `db:"sku" json:"sku"`
+	Name       string  `db:"name" json:"name"`
+	Kind       string  `db:"kind" json:"kind"`
+	CategoryID uint64  `db:"category_id" json:"category_id"`
+	UnitCode   string  `db:"unit_code" json:"unit_code"`
+	SellBy     string  `db:"sell_by" json:"sell_by"`
+	Price      string  `db:"price" json:"price"`
+	VatRate    *string `db:"vat_rate" json:"vat_rate"`
+	TrackStock bool    `db:"track_stock" json:"track_stock"`
+	// MinAge is the resolved restriction (product's own, else its category's).
+	MinAge    *int      `db:"min_age" json:"min_age"`
+	UpdatedAt time.Time `db:"updated_at" json:"updated_at"`
 }
 
 // SyncVariant is a purchasable variant of a product.

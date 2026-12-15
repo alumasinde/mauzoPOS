@@ -51,11 +51,11 @@ const (
 	// Accepted means KRA processed the request (000, or 001 for searches).
 	Accepted Kind = iota
 	// Unknown means no reliable answer (network, timeout, 5xx, 999). The same
-	// request must be sent again — for an invoice, with the same number.
+	// request must be sent again - for an invoice, with the same number.
 	Unknown
 	// Duplicate means KRA already holds this invoice number (994).
 	Duplicate
-	// DeviceProblem means the device/communication key is not valid (900–903).
+	// DeviceProblem means the device/communication key is not valid (900-903).
 	DeviceProblem
 	// Rejected means KRA refused the data; resending the same body cannot help.
 	Rejected

@@ -1,6 +1,6 @@
 <script lang="ts">
   // Bottom action bar. Buttons follow the cashier's rights: an action the
-  // role cannot do is greyed out — with a lock when a supervisor PIN can
+  // role cannot do is greyed out - with a lock when a supervisor PIN can
   // approve it (the PIN is asked for when the action is used). A payment
   // method button opens the payment drawer on that method in one tap;
   // "Exact cash" (F9) completes a cash sale without opening the keypad.
@@ -11,7 +11,7 @@
   import { formatMoney } from '../money';
   import { METHOD_INFO, paymethods } from '../pay/methods.svelte';
 
-  type Method = 'cash' | 'mpesa' | 'card' | 'bank' | 'credit';
+  type Method = 'cash' | 'mpesa' | 'card' | 'bank' | 'credit' | 'loyalty';
   let {
     currency = 'KSh',
     method = $bindable<Method>('cash'),

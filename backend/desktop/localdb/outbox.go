@@ -10,7 +10,7 @@ import (
 )
 
 // The sales outbox (pending_sales): every sale the till could not post at
-// once, waiting to upload. A row is queued (0), uploaded (1) or refused (2 —
+// once, waiting to upload. A row is queued (0), uploaded (1) or refused (2 -
 // the server will refuse it every time, so it waits for a person). Queued
 // rows that hit a temporary error back off exponentially; refused rows are
 // re-checked now and then (the back office may have replayed or fixed them).
@@ -172,7 +172,7 @@ type OutboxStats struct {
 	NextAttempt   string `json:"next_attempt_at"`
 	LastError     string `json:"last_error"`
 	// OtherBusiness counts sales that belong to a business this till is no
-	// longer paired with — kept, never uploaded elsewhere.
+	// longer paired with - kept, never uploaded elsewhere.
 	OtherBusiness int `json:"other_business"`
 }
 

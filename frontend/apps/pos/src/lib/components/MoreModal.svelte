@@ -10,7 +10,7 @@
   // Buttons for actions this role cannot do are greyed out (the server
   // refuses them anyway).
   const NO = 'Your role cannot do this';
-  // The "More" action sheet — switch cashier, lock, held sales, M-Pesa feed,
+  // The "More" action sheet - switch cashier, lock, held sales, M-Pesa feed,
   // find sale, shift actions, exit. Sync lives on the top bar now.
   let {
     onclose,
@@ -61,7 +61,7 @@
         <span>Shift: <b>{shift.current.opened_by_name}</b> · float {formatMoney(shift.current.float)}</span>
       {:else}
         <Icon name="alert" size={16} />
-        <span>No shift open — sales still work, cash is untracked.</span>
+        <span>No shift open - sales still work, cash is untracked.</span>
       {/if}
     </div>
   {/if}

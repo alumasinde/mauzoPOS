@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Branches — the physical locations of the business. Create, edit,
+  // Branches - the physical locations of the business. Create, edit,
   // mark the main branch and close locations.
   import { onMount } from 'svelte';
   import { ApiError } from '@mauzo/api-client';
@@ -91,7 +91,7 @@
 <PageHeader
   title="Branches"
   icon="building"
-  sub="The physical locations of the business — the main branch is the default for the POS and the back office."
+  sub="The physical locations of the business - the main branch is the default for the POS and the back office."
 >
   {#snippet actions()}
     {#if canManage}
@@ -102,14 +102,14 @@
   {/snippet}
 </PageHeader>
 
-<DataTable {columns} {rows} rowKey={(b) => b.id} {loading} empty="No branches yet — add the first location.">
+<DataTable {columns} {rows} rowKey={(b) => b.id} {loading} empty="No branches yet - add the first location.">
   {#snippet cell(b: Branch, col)}
     {#if col.key === 'code'}<strong>{b.code}</strong>
     {:else if col.key === 'name'}{b.name}
-    {:else if col.key === 'phone'}{b.phone || '—'}
-    {:else if col.key === 'location'}{b.location || '—'}
+    {:else if col.key === 'phone'}{b.phone || '-'}
+    {:else if col.key === 'location'}{b.location || '-'}
     {:else if col.key === 'main'}
-      {#if b.is_main}<Badge tone="info">Main</Badge>{:else}—{/if}
+      {#if b.is_main}<Badge tone="info">Main</Badge>{:else}-{/if}
     {:else if col.key === 'status'}
       <Badge tone={b.status === 'active' ? 'success' : 'neutral'}>{b.status}</Badge>
     {:else if col.key === 'actions'}

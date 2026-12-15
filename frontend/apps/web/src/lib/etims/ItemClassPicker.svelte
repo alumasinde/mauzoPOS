@@ -66,7 +66,7 @@
       aria-invalid={!!error}
     />
     {#if error}<small class="err">{error}</small>
-    {:else if failed}<small class="hint">Search unavailable — type the code from the KRA list.</small>
+    {:else if failed}<small class="hint">Search unavailable - type the code from the KRA list.</small>
     {:else}<small class="hint">
         Required for eTIMS. Downloaded from KRA with the branch device codes.
       </small>{/if}

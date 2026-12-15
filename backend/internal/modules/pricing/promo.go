@@ -188,7 +188,7 @@ func (s *PromoService) ActivePromotions(ctx context.Context, tenantID uint64) ([
 	for _, r := range rows {
 		var cfg pricecalc.Config
 		if err := json.Unmarshal(r.Config, &cfg); err != nil {
-			continue // corrupt row — skip rather than break the till
+			continue // corrupt row - skip rather than break the till
 		}
 		pr := pricecalc.Promotion{
 			ID: r.ID, Name: r.Name, Kind: pricecalc.Kind(r.Kind), Config: cfg,

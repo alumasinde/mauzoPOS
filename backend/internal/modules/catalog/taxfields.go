@@ -66,6 +66,17 @@ func applyTaxFields(p *Product, req ProductRequest, fields map[string]any) {
 	set("etims_pkg_unit", req.EtimsPkgUnit, unitCodeRe, "use a KRA packaging unit code (e.g. NT)", &p.EtimsPkgUnit)
 	set("etims_qty_unit", req.EtimsQtyUnit, unitCodeRe, "use a KRA quantity unit code (e.g. U, KG)", &p.EtimsQtyUnit)
 	set("origin_country", req.OriginCountry, countryRe, "use a 2-letter country code (e.g. KE)", &p.OriginCountry)
+	if req.MinAge != nil {
+		switch {
+		case *req.MinAge < 0 || *req.MinAge > 120:
+			fields["min_age"] = "must be between 0 and 120"
+		case *req.MinAge == 0:
+			p.MinAge = nil
+		default:
+			v := *req.MinAge
+			p.MinAge = &v
+		}
+	}
 }
 
 // keepTaxFields carries stored tax/eTIMS values over when an update leaves
@@ -89,5 +100,8 @@ func keepTaxFields(p *Product, existing Product, req ProductRequest) {
 	}
 	if req.OriginCountry == nil {
 		p.OriginCountry = existing.OriginCountry
+	}
+	if req.MinAge == nil {
+		p.MinAge = existing.MinAge
 	}
 }

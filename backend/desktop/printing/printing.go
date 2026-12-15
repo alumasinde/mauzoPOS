@@ -6,7 +6,7 @@
 //     written RAW through the print spooler, so the driver never re-renders it.
 //   - network: an Ethernet/Wi-Fi printer listening on TCP 9100 (raw port).
 //
-// A "pdf" transport saves each receipt as a PDF file and opens it — for tills
+// A "pdf" transport saves each receipt as a PDF file and opens it - for tills
 // with no thermal printer. Windows' own document printers (Microsoft Print to
 // PDF, XPS Document Writer, OneNote, Fax) cannot take raw ESC/POS: sent RAW
 // they produce an empty file, so receipts for them are saved as PDF too.

@@ -56,7 +56,7 @@ type Block struct {
 	Lines  int     `json:"lines,omitempty"`  // feed
 
 	Data string `json:"data,omitempty"` // qr / barcode payload, with {{variables}}
-	// QRSize is the module size 1–16 (default 6).
+	// QRSize is the module size 1-16 (default 6).
 	QRSize int `json:"qr_size,omitempty"`
 
 	// Items block.
@@ -229,12 +229,12 @@ func (b Block) problems() []string {
 			add("data longer than %d characters", maxData)
 		}
 		if b.QRSize < 0 || b.QRSize > 16 {
-			add("qr_size must be 1–16")
+			add("qr_size must be 1-16")
 		}
 		vars(b.Data)
 	case BlockFeed:
 		if b.Lines < 1 || b.Lines > maxFeed {
-			add("lines must be 1–%d", maxFeed)
+			add("lines must be 1-%d", maxFeed)
 		}
 	default:
 		add("unknown block type")

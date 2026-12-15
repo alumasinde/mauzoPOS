@@ -59,7 +59,7 @@ func (h *Handler) Read(w http.ResponseWriter, r *http.Request) {
 	httpx.NoContent(w)
 }
 
-// ReadAll handles POST /t/notifications/read-all — dismisses the whole feed.
+// ReadAll handles POST /t/notifications/read-all - dismisses the whole feed.
 func (h *Handler) ReadAll(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {

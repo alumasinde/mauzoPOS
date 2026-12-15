@@ -97,7 +97,7 @@ export const WIDGETS: Record<string, WidgetEntry> = {
     load: async () => {
       const s = await fetchMpesaSummary();
       return {
-        value: `KSh ${formatMoney(s.collected_today)}`,
+        value: formatMoney(s.collected_today),
         delta: null,
         deltaLabel: `${s.unallocated} unallocated`,
         trend: [],

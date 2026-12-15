@@ -75,6 +75,15 @@ func (s *TaxonomyService) CreateCategory(ctx context.Context, tenantID uint64, r
 	}
 	c := Category{TenantID: tenantID, PublicID: security.NewPublicID(),
 		ParentID: parentID, Name: name, Sort: req.Sort}
+	if req.MinAge != nil {
+		if *req.MinAge < 0 || *req.MinAge > 120 {
+			return Category{}, httpx.ErrValidation.WithDetails(map[string]any{"min_age": "must be between 0 and 120"})
+		}
+		if *req.MinAge > 0 {
+			v := *req.MinAge
+			c.MinAge = &v
+		}
+	}
 	if err := s.repo.CreateCategory(ctx, &c); err != nil {
 		if db.IsDuplicate(err) {
 			return Category{}, ErrNameTaken
@@ -113,6 +122,17 @@ func (s *TaxonomyService) UpdateCategory(ctx context.Context, tenantID uint64, p
 				return Category{}, httpx.ErrValidation.WithDetails(map[string]any{"parent_id": "cannot be its own parent"})
 			}
 			c.ParentID = &parent.ID
+		}
+	}
+	if req.MinAge != nil {
+		if *req.MinAge < 0 || *req.MinAge > 120 {
+			return Category{}, httpx.ErrValidation.WithDetails(map[string]any{"min_age": "must be between 0 and 120"})
+		}
+		if *req.MinAge == 0 {
+			c.MinAge = nil
+		} else {
+			v := *req.MinAge
+			c.MinAge = &v
 		}
 	}
 	if err := s.repo.UpdateCategory(ctx, &c); err != nil {

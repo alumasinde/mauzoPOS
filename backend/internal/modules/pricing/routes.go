@@ -7,7 +7,7 @@ import (
 )
 
 // TenantRoutes wires /t/pricing. Promotion endpoints carry the promotions
-// module via their permission — they 403 when the module is off even if
+// module via their permission - they 403 when the module is off even if
 // pricing itself is enabled.
 func TenantRoutes(r chi.Router, h *Handler) {
 	r.Route("/pricing", func(r chi.Router) {

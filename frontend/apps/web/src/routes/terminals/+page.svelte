@@ -59,7 +59,7 @@
     if (
       t.status === 'active' &&
       !confirm(
-        `${t.name} is paired with "${t.device_name ?? 'a computer'}". A new code lets you move it to another computer — the current one will be signed out when the code is used. Continue?`,
+        `${t.name} is paired with "${t.device_name ?? 'a computer'}". A new code lets you move it to another computer - the current one will be signed out when the code is used. Continue?`,
       )
     )
       return;
@@ -124,14 +124,14 @@
   {rows}
   rowKey={(t) => t.id}
   {loading}
-  empty="No tills yet — add one to get its activation code."
+  empty="No tills yet - add one to get its activation code."
 >
   {#snippet cell(t: PosTerminal, col)}
     {#if col.key === 'name'}<strong>{t.name}</strong>
-    {:else if col.key === 'branch'}{t.branch ?? '—'}
+    {:else if col.key === 'branch'}{t.branch ?? '-'}
     {:else if col.key === 'status'}<TerminalState {t} />
-    {:else if col.key === 'device'}{t.device_name ?? '—'}
-    {:else if col.key === 'seen'}{t.last_seen_at ? formatDate(t.last_seen_at) : '—'}
+    {:else if col.key === 'device'}{t.device_name ?? '-'}
+    {:else if col.key === 'seen'}{t.last_seen_at ? formatDate(t.last_seen_at) : '-'}
     {:else if col.key === 'actions'}
       <span class="actions">
         {#if canCode && t.status !== 'disabled'}
@@ -152,7 +152,7 @@
             <Button
               size="sm"
               variant="ghost"
-              onclick={() => patch(t, { status: 'enabled' }, `${t.name} enabled — get a code to pair it`)}
+              onclick={() => patch(t, { status: 'enabled' }, `${t.name} enabled - get a code to pair it`)}
             >
               Enable
             </Button>

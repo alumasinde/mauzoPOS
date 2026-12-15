@@ -1,5 +1,18 @@
 const TZ = 'Africa/Nairobi';
 
+/**
+ * "YYYY-MM-DD" of the instant in the business timezone (EAT). The API reads
+ * from/to/until params as business-local days - never send a UTC slice.
+ */
+export function dayISO(d: Date | string = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: TZ,
+  }).format(new Date(d));
+}
+
 /** e.g. "Tue, 27 May 2025" */
 export function formatDate(d: Date | string, timeZone = TZ): string {
   return new Intl.DateTimeFormat('en-KE', {

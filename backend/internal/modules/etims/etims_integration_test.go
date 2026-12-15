@@ -351,7 +351,7 @@ func TestOutageQueuesInOrder(t *testing.T) {
 func TestCounterBehindKRAAdvances(t *testing.T) {
 	f := setup(t)
 	f.activate()
-	f.kra.SetLast(5) // another system used 1–5 on this device
+	f.kra.SetLast(5) // another system used 1-5 on this device
 	id := f.sale(line{"SODA", "1", ""})
 	f.svc.SubmitSale(f.ctx, f.tenantID, f.branchID, id, 5*time.Second)
 	if inv := f.invoice("sale", id); inv["status"] != etims.StatusSigned || inv["no"] != uint64(6) {

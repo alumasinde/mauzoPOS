@@ -79,7 +79,7 @@
     busy = true;
     try {
       await mpesaApi.reverse(txn.public_id, reverseReason);
-      toast.success('Reversal requested — Daraja confirms asynchronously.');
+      toast.success('Reversal requested - Daraja confirms asynchronously.');
       confirmReverse = false;
       onchange();
     } catch (e) {
@@ -109,15 +109,15 @@
     <dl class="grid">
       <div>
         <dt>Code</dt>
-        <dd><code>{txn.trans_id ?? '—'}</code></dd>
+        <dd><code>{txn.trans_id ?? '-'}</code></dd>
       </div>
       <div>
         <dt>Phone</dt>
-        <dd>{txn.phone || '—'}</dd>
+        <dd>{txn.phone || '-'}</dd>
       </div>
       <div>
         <dt>Payer</dt>
-        <dd>{txn.payer_name || '—'}</dd>
+        <dd>{txn.payer_name || '-'}</dd>
       </div>
       <div>
         <dt>Type</dt>
@@ -125,11 +125,11 @@
       </div>
       <div>
         <dt>Account ref</dt>
-        <dd>{txn.account_ref || '—'}</dd>
+        <dd>{txn.account_ref || '-'}</dd>
       </div>
       <div>
         <dt>Shortcode</dt>
-        <dd>{txn.short_code || '—'}</dd>
+        <dd>{txn.short_code || '-'}</dd>
       </div>
       <div>
         <dt>Received</dt>
@@ -168,7 +168,7 @@
       <div class="pick">
         <input
           bind:value={receipt}
-          placeholder="Receipt # — search sales"
+          placeholder="Receipt # - search sales"
           onkeydown={(e) => e.key === 'Enter' && searchSales()}
         />
         <Button variant="secondary" onclick={searchSales} disabled={searching}>

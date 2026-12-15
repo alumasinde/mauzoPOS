@@ -117,7 +117,7 @@ func (a AuthConfig) Argon2Params() security.Argon2Params {
 //
 // Times are read as UTC (loc=UTC), so the session must also store UTC:
 // otherwise NOW() writes server-local time (EAT in Kenya) that Go reads back
-// three hours off — tills look online for hours, codes expire late. The
+// three hours off - tills look online for hours, codes expire late. The
 // session time zone is forced here even when DB_PARAMS overrides the rest.
 func (d DBConfig) DSN(dbName string) string {
 	params := d.Params

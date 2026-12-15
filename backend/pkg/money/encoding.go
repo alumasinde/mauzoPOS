@@ -40,7 +40,7 @@ func (m *Money) Scan(src any) error {
 	return nil
 }
 
-// Format renders a display string like "KSh 1,234.50". Display only — never parse it back.
+// Format renders a display string like "KSh 1,234.50". Display only - never parse it back.
 func (m Money) Format(symbol string) string {
 	s := m.Abs().String()
 	intPart, frac, _ := strings.Cut(s, ".")

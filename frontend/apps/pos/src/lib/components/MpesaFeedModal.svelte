@@ -1,7 +1,7 @@
 <script lang="ts">
   import { errMsg } from '../errors';
   import { Icon } from '@mauzo/ui';
-  // Incoming M-Pesa collections — the live feed of confirmed payments waiting
+  // Incoming M-Pesa collections - the live feed of confirmed payments waiting
   // to fund a sale. "Use" drops the code into the pay modal; "Allocate" links
   // it to a completed receipt at this branch.
   import { desktop, type MpesaTxn } from '../desktop';
@@ -56,7 +56,7 @@
   <p class="muted">Confirmed collections not yet linked to a sale.</p>
 
   {#if mpesafeed.items.length === 0}
-    <p class="empty">Nothing waiting — payments land here the moment they confirm.</p>
+    <p class="empty">Nothing waiting - payments land here the moment they confirm.</p>
   {:else}
     <div class="list">
       {#each mpesafeed.items as t (t.public_id)}

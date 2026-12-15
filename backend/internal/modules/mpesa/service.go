@@ -32,7 +32,7 @@ type Auditor interface {
 	Log(ctx context.Context, e audit.Entry)
 }
 
-// Secrets is the decrypted credential view used internally — never serialized.
+// Secrets is the decrypted credential view used internally - never serialized.
 type Secrets struct {
 	ConsumerKey        string
 	ConsumerSecret     string
@@ -96,7 +96,7 @@ type ConfigView struct {
 	HasPasskey            bool   `json:"has_passkey"`
 	HasSecurityCredential bool   `json:"has_security_credential"`
 	// SecretsUnreadable is true when stored secrets cannot be decrypted under
-	// the current key — the view still renders so credentials can be re-entered.
+	// the current key - the view still renders so credentials can be re-entered.
 	SecretsUnreadable bool `json:"secrets_unreadable"`
 }
 
@@ -132,7 +132,7 @@ func (s *Service) Config(ctx context.Context, tenantID uint64) (*ConfigView, err
 }
 
 // ConfigInput is the settings form payload. Empty secrets keep the stored
-// value — the UI masks them, so we cannot distinguish "unchanged" from
+// value - the UI masks them, so we cannot distinguish "unchanged" from
 // "cleared" without a sentinel: send "" to keep, "-clear-" to erase.
 type ConfigInput struct {
 	Env                string `json:"env"`
@@ -355,7 +355,7 @@ func (s *Service) InitiateSTK(ctx context.Context, tenantID, branchID, byUserID 
 }
 
 // STKStatus returns the transaction's current state, asking Daraja when the
-// callback is overdue — the fallback path the docs recommend.
+// callback is overdue - the fallback path the docs recommend.
 func (s *Service) STKStatus(ctx context.Context, tenantID uint64, publicID string) (*Transaction, error) {
 	t, err := s.repo.ByPublic(ctx, tenantID, publicID)
 	if err != nil || t == nil {
@@ -366,7 +366,7 @@ func (s *Service) STKStatus(ctx context.Context, tenantID uint64, publicID strin
 	}
 	age := time.Since(t.CreatedAt)
 	if age > stkGiveUpAfter {
-		if err := s.repo.UpdateStatus(ctx, t.ID, StTimeout, "No result — prompt expired."); err == nil {
+		if err := s.repo.UpdateStatus(ctx, t.ID, StTimeout, "No result - prompt expired."); err == nil {
 			t.Status = StTimeout
 		}
 		return t, nil
@@ -459,5 +459,5 @@ func truncate(s string, n int) string {
 // mapDarajaErr converts client errors into friendly API errors.
 func mapDarajaErr(err error) error {
 	slog.Warn("daraja call failed", "err", err)
-	return httpx.NewError(502, "mpesa_upstream", "M-Pesa is unreachable or rejected the request — check Daraja credentials.")
+	return httpx.NewError(502, "mpesa_upstream", "M-Pesa is unreachable or rejected the request - check Daraja credentials.")
 }

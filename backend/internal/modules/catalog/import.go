@@ -287,7 +287,7 @@ func (s *Service) exportRecords(ctx context.Context, tenantID uint64) ([][]strin
 	return out, nil
 }
 
-// ExportCSV writes the catalog as CSV with the import header — an export can
+// ExportCSV writes the catalog as CSV with the import header - an export can
 // be edited and re-imported.
 func (s *Service) ExportCSV(ctx context.Context, tenantID uint64, w io.Writer) error {
 	records, err := s.exportRecords(ctx, tenantID)
@@ -345,7 +345,7 @@ func or(v, fallback string) string {
 // number still fails product validation.
 func moneyCell(s string) string {
 	s = strings.TrimSpace(s)
-	// Drop a leading currency code/symbol — everything up to the first digit,
+	// Drop a leading currency code/symbol - everything up to the first digit,
 	// sign or decimal point (KES, Ksh, $, €, £).
 	s = strings.TrimLeftFunc(s, func(r rune) bool {
 		return !unicode.IsDigit(r) && r != '-' && r != '.'
@@ -356,7 +356,7 @@ func moneyCell(s string) string {
 }
 
 // unitAliases maps common spreadsheet unit names to catalog unit codes.
-// Packaging words all mean "sell one of these" — the count unit.
+// Packaging words all mean "sell one of these" - the count unit.
 var unitAliases = map[string]string{
 	"piece": "pc", "pieces": "pc", "pcs": "pc", "each": "pc", "ea": "pc",
 	"unit": "pc", "pack": "pc", "pkt": "pc", "packet": "pc",

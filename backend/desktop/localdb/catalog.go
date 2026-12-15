@@ -20,6 +20,9 @@ type Product struct {
 	Price      string  `db:"price" json:"price"`
 	VatRate    *string `db:"vat_rate" json:"vat_rate"`
 	TrackStock bool    `db:"track_stock" json:"track_stock"`
+	// MinAge is the age restriction resolved server-side (product, else
+	// category); nil = unrestricted.
+	MinAge *int `db:"min_age" json:"min_age"`
 
 	VariantID       uint64 `db:"variant_id" json:"variant_id"`               // 0 = base product
 	VariantName     string `db:"variant_name" json:"variant_name"`           // "" = base product
@@ -36,14 +39,14 @@ type Category struct {
 }
 
 var (
-	// ErrNotFound — barcode/SKU/name matched nothing.
+	// ErrNotFound - barcode/SKU/name matched nothing.
 	ErrNotFound = errors.New("not found")
-	// ErrAmbiguous — the code matched more than one sellable row.
+	// ErrAmbiguous - the code matched more than one sellable row.
 	ErrAmbiguous = errors.New("ambiguous")
 )
 
 const productCols = `id, public_id, sku, name, kind, category_id, unit_code,
-	sell_by, price, vat_rate, track_stock`
+	sell_by, price, vat_rate, track_stock, min_age`
 
 // Categories lists tiles with product counts.
 func (d *DB) Categories(ctx context.Context) ([]Category, error) {
@@ -80,7 +83,7 @@ func (d *DB) Search(ctx context.Context, term string, limit int) ([]Product, err
 		 WHERE (name LIKE ? OR sku LIKE ?) AND kind <> 'service'
 		 UNION ALL
 		 SELECT p.id, p.public_id, p.sku, p.name || ' · ' || v.name, p.kind, p.category_id,
-			p.unit_code, p.sell_by, COALESCE(v.price, p.price) AS price, p.vat_rate, p.track_stock,
+			p.unit_code, p.sell_by, COALESCE(v.price, p.price) AS price, p.vat_rate, p.track_stock, p.min_age,
 			v.id AS variant_id, v.name AS variant_name, v.public_id AS variant_public_id
 		 FROM variants v JOIN products p ON p.id = v.product_id
 		 WHERE (v.name LIKE ? OR v.sku LIKE ?)

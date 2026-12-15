@@ -14,7 +14,7 @@ import (
 )
 
 // Void cancels a completed sale: payments voided, stock restored, audit
-// written — all in one transaction. Requires the sales.sale.void permission
+// written - all in one transaction. Requires the sales.sale.void permission
 // (enforced by route middleware) and a reason.
 func (s *Service) Void(ctx context.Context, tenantID uint64, publicID, reason string, actorID uint64, actorType string) error {
 	sale, err := s.repo.ByPublicID(ctx, tenantID, publicID)
@@ -36,7 +36,7 @@ func (s *Service) Void(ctx context.Context, tenantID uint64, publicID, reason st
 			return err
 		}
 		// Free any M-Pesa transactions this sale claimed so they can be
-		// re-allocated (the money itself stays — reversal is a separate op).
+		// re-allocated (the money itself stays - reversal is a separate op).
 		if err := s.releaseMpesa(ctx, tx, sale.ID); err != nil {
 			return err
 		}
@@ -153,7 +153,7 @@ type ReturnInput struct {
 }
 
 // CreateReturn records a refund: return header + lines, returned_qty bumps,
-// restock movements, refund payment row and audit — one transaction.
+// restock movements, refund payment row and audit - one transaction.
 func (s *Service) CreateReturn(ctx context.Context, in ReturnInput) (SaleReturn, error) {
 	sale, err := s.repo.ByPublicID(ctx, in.TenantID, in.SalePublicID)
 	if err != nil {

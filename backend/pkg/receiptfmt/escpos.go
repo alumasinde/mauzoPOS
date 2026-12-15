@@ -148,7 +148,7 @@ func writeRaster(b *bytes.Buffer, r Raster) {
 
 // clampByte bounds n to [lo, hi] (both ≤ 255) and returns it as a byte.
 func clampByte(n, lo, hi int) byte {
-	return byte(clamp(n, lo, hi)) //nolint:gosec // bounded to 0–255 by clamp
+	return byte(clamp(n, lo, hi)) //nolint:gosec // bounded to 0-255 by clamp
 }
 
 func clamp(n, lo, hi int) int {
@@ -165,7 +165,7 @@ func clamp(n, lo, hi int) int {
 // (é → e), common typographic symbols mapped, anything else becomes "?".
 func ASCII(s string) string {
 	repl := map[rune]string{
-		'–': "-", '—': "-", '‘': "'", '’': "'", '“': "\"", '”': "\"",
+		'\u2013': "-", '\u2014': "-", '‘': "'", '’': "'", '“': "\"", '”': "\"",
 		'…': "...", '·': "-", '•': "*", '×': "x", '€': "EUR", '£': "GBP",
 		' ': " ",
 	}

@@ -17,9 +17,9 @@ import (
 //
 // A sale a till completed while disconnected has already happened: the
 // customer paid and left with the goods. When the server disagrees with the
-// till about it — the price changed in the back office meanwhile, stock ran
+// till about it - the price changed in the back office meanwhile, stock ran
 // out, a supervisor approved a discount with a PIN only the till could
-// check — refusing the upload would lose a real sale. Instead the sale is
+// check - refusing the upload would lose a real sale. Instead the sale is
 // recorded the way it happened and a sync conflict is raised for a manager
 // to review. Only uploads that are wrong in themselves (malformed, payments
 // that cannot add up under any pricing, an unauthorized discount) are
@@ -68,7 +68,7 @@ func archivedConflicts(lines []line) []Conflict {
 }
 
 // applyTillPricing re-prices the resolved lines with the till's own figures.
-// It reports false when the upload carries no usable till pricing — the
+// It reports false when the upload carries no usable till pricing - the
 // caller then keeps the server's verdict.
 func applyTillPricing(till []TillLine, lines []line) bool {
 	if len(till) != len(lines) {
@@ -138,7 +138,7 @@ func (s *Service) oversoldConflicts(ctx context.Context, tx *sqlx.Tx, tenantID, 
 		if left.IsNegative() {
 			out = append(out, Conflict{
 				Kind:    ConflictOversold,
-				Summary: fmt.Sprintf("%s oversold offline — branch stock is now %s", l.name, left.String()),
+				Summary: fmt.Sprintf("%s oversold offline - branch stock is now %s", l.name, left.String()),
 				Details: map[string]any{"product": l.name, "sku": l.sku, "sold": l.qty.String(), "stock_after": left.String()},
 			})
 		}

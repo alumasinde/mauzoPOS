@@ -18,7 +18,7 @@ type Cashier struct {
 	PINHash     string   `db:"pin_hash" json:"-"`
 	Permissions []string `db:"-" json:"permissions"`
 	// MaxDiscount is the role's manual-discount ceiling in percent of a
-	// line's value (nil = no limit) — the server enforces the same rule.
+	// line's value (nil = no limit) - the server enforces the same rule.
 	MaxDiscount *string `db:"-" json:"max_discount_percent,omitempty"`
 }
 
@@ -82,7 +82,7 @@ func (d *DB) CashierByID(ctx context.Context, cashierID string) (Cashier, error)
 	return row.cashier(), nil
 }
 
-// VerifyPIN checks a PIN against the synced argon2 hash — offline sign-in.
+// VerifyPIN checks a PIN against the synced argon2 hash - offline sign-in.
 func (d *DB) VerifyPIN(ctx context.Context, cashierID, pin string) (Cashier, error) {
 	row, err := d.cashierRow(ctx, cashierID)
 	if err != nil {
@@ -94,7 +94,7 @@ func (d *DB) VerifyPIN(ctx context.Context, cashierID, pin string) (Cashier, err
 	return row.cashier(), nil
 }
 
-// AuthorizePIN finds any cashier holding perm whose PIN matches — the offline
+// AuthorizePIN finds any cashier holding perm whose PIN matches - the offline
 // supervisor-override check. Returns the supervisor (id = user public id).
 func (d *DB) AuthorizePIN(ctx context.Context, perm, pin string) (Cashier, error) {
 	cashiers, err := d.Cashiers(ctx)

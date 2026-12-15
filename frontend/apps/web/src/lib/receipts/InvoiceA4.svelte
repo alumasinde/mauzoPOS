@@ -63,7 +63,7 @@
           <td class="r">{qty(it.qty)}</td>
           <td class="r">{money(it.unit_price)}</td>
           <td class="r">{Number(it.discount ?? 0) > 0 ? money(it.discount) : ''}</td>
-          <td class="r">{it.tax_rate != null ? `${Number(it.tax_rate)}%` : '—'}</td>
+          <td class="r">{it.tax_rate != null ? `${Number(it.tax_rate)}%` : '-'}</td>
           <td class="r">{money(it.total)}</td>
         </tr>
       {/each}

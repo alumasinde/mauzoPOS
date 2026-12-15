@@ -38,7 +38,7 @@ func (b *broker) publish(tenantID uint64, ev feedEvent) {
 		}
 		select {
 		case sub.ch <- ev:
-		default: // slow consumer — drop rather than stall the callback
+		default: // slow consumer - drop rather than stall the callback
 		}
 	}
 }
@@ -100,7 +100,7 @@ func writeSSE(w http.ResponseWriter, f http.Flusher, ev feedEvent) {
 	f.Flush()
 }
 
-// publishSTK tells the till that fired a prompt how it ended — instantly,
+// publishSTK tells the till that fired a prompt how it ended - instantly,
 // instead of waiting for its next status poll. A success is also a
 // collection, so it lands in the branch's "received" list if the cashier
 // closed the payment screen meanwhile.

@@ -57,6 +57,13 @@ export interface ShiftSummary {
   closed_today: number;
 }
 
+export interface MovementRow extends ShiftMovement {
+  shift_id: string | null;
+  cashier: string;
+  terminal: string;
+  branch: string;
+}
+
 export interface ShiftList {
   items: Shift[];
   total: number;
@@ -83,6 +90,13 @@ export const shiftsApi = {
   list: (f: ShiftFilters, page = 1) => api.get<ShiftList>(`/api/v1/t/shifts?${qs(f, page)}`),
   report: (id: string) => api.get<ShiftReport>(`/api/v1/t/shifts/${id}`),
   summary: () => api.get<ShiftSummary>('/api/v1/t/shifts/summary'),
+  movements: (limit = 50) => api.get<MovementRow[]>(`/api/v1/t/shifts/movements?limit=${limit}`),
+  methodTotals: async (from: string, to: string): Promise<MethodTotal[]> => {
+    const r = await api.get<{ totals: { method: string; total: string; cnt: number }[] }>(
+      `/api/v1/t/sales/methods?from=${from}&to=${to}`,
+    );
+    return (r.totals ?? []).map((t) => ({ method: t.method, count: t.cnt, total: t.total }));
+  },
   forceClose: (id: string, note: string) => api.post(`/api/v1/t/shifts/${id}/force-close`, { note }),
   review: (id: string, status: 'approved' | 'flagged' | 'pending', note: string) =>
     api.post(`/api/v1/t/shifts/${id}/review`, { status, note }),

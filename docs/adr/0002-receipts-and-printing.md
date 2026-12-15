@@ -1,4 +1,4 @@
-# ADR 0002 — Receipt layouts, issued receipts and printing
+# ADR 0002 - Receipt layouts, issued receipts and printing
 
 Status: accepted (Phase 8)
 
@@ -31,7 +31,7 @@ not change receipts already issued, and extra copies must be controlled
 3. **Versioned layouts, per branch.** Every save bumps `version` and appends
    to `receipt_template_versions`. `receipt_assignments` maps a branch (or
    0 = all branches) to a layout; with no assignment the profile builtin is
-   used. A stored layout that fails to parse falls back to the builtin — a
+   used. A stored layout that fails to parse falls back to the builtin - a
    till must always print.
 
 4. **Issued receipts are snapshots.** On sale completion the API renders

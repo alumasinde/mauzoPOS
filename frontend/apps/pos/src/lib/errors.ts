@@ -1,5 +1,5 @@
 // Errors from the Go bridge arrive as plain strings (Wails rejects a call
-// with the Go error's text), not Error objects — read both.
+// with the Go error's text), not Error objects - read both.
 export function errMsg(e: unknown, fallback: string): string {
   if (typeof e === 'string' && e.trim()) return e.trim();
   if (e instanceof Error && e.message) return e.message;

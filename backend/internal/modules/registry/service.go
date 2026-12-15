@@ -81,6 +81,9 @@ func (s *Service) Enable(ctx context.Context, tenantID uint64, code, source stri
 		if !f.isActive(c) {
 			return nil, ErrModuleUnavailable.WithDetails(map[string]any{"module": c})
 		}
+		if r, ok := f.rows[c]; ok && r.Source == SourcePlatform && !r.Enabled && source == SourceTenant {
+			return nil, ErrPlatformManaged.WithDetails(map[string]any{"module": c})
+		}
 		if source == SourceTenant && !f.inPlan(c) {
 			notInPlan = append(notInPlan, c)
 		}
@@ -109,7 +112,7 @@ func (s *Service) Enable(ctx context.Context, tenantID uint64, code, source stri
 // Disable switches code off. When other enabled modules depend on it the call
 // fails with ErrHasDependents unless cascade is set, in which case those are
 // switched off too. It returns the codes switched off.
-func (s *Service) Disable(ctx context.Context, tenantID uint64, code string, cascade bool) ([]string, error) {
+func (s *Service) Disable(ctx context.Context, tenantID uint64, code, source string, cascade bool) ([]string, error) {
 	m, err := lookup(code)
 	if err != nil {
 		return nil, err
@@ -137,6 +140,13 @@ func (s *Service) Disable(ctx context.Context, tenantID uint64, code string, cas
 		return nil, ErrHasDependents.WithDetails(map[string]any{"dependents": dependents})
 	}
 	off := append(slices.Clone(dependents), code)
+	if source == SourceTenant {
+		for _, c := range off {
+			if sources[c] == SourcePlatform {
+				return nil, ErrPlatformManaged.WithDetails(map[string]any{"module": c})
+			}
+		}
+	}
 	err = s.repo.InTx(ctx, func(r *Repo) error {
 		for _, c := range off {
 			if err := r.SetEnabled(ctx, tenantID, c, false, sources[c]); err != nil {
@@ -208,7 +218,7 @@ func (s *Service) SetModules(ctx context.Context, tenantID uint64, mods []string
 }
 
 // EnableAll enables codes and their dependencies on q (which may be a caller's
-// transaction) without plan gating — used when a business profile is applied.
+// transaction) without plan gating - used when a business profile is applied.
 // The caller must call Invalidate after committing.
 func (s *Service) EnableAll(ctx context.Context, q db.Querier, tenantID uint64, codes []string) error {
 	closure, err := modules.Closure(codes)
@@ -269,4 +279,15 @@ func (s *Service) Config(ctx context.Context, tenantID uint64, code string) (jso
 // EnabledModules is the onboarding view: the tenant's effective modules.
 func (s *Service) EnabledModules(ctx context.Context, tenantID uint64) ([]string, error) {
 	return s.EffectiveModules(ctx, tenantID)
+}
+
+// Enabled reports whether one module is effective-on for the tenant. Feature
+// services (loyalty, liquor) gate their behaviour on this at request time so
+// a module toggle takes effect immediately.
+func (s *Service) Enabled(ctx context.Context, tenantID uint64, code string) (bool, error) {
+	on, err := s.EffectiveModules(ctx, tenantID)
+	if err != nil {
+		return false, err
+	}
+	return slices.Contains(on, code), nil
 }

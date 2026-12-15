@@ -213,7 +213,7 @@ func (r *Repo) List(ctx context.Context, tenantID uint64, f ListFilter, page, pe
 	return rows, total, err
 }
 
-// Unallocated returns successful transactions awaiting allocation — the till
+// Unallocated returns successful transactions awaiting allocation - the till
 // feed and the reconciliation queue read this.
 func (r *Repo) Unallocated(ctx context.Context, tenantID uint64, since time.Time) ([]Transaction, error) {
 	rows := []Transaction{}
@@ -228,11 +228,11 @@ func (r *Repo) Unallocated(ctx context.Context, tenantID uint64, since time.Time
 func (r *Repo) Summary(ctx context.Context, tenantID uint64) (Summary, error) {
 	var s Summary
 	err := r.db.GetContext(ctx, &s, `SELECT
-		COALESCE(SUM(CASE WHEN status='success' AND DATE(created_at)=CURDATE() THEN amount END),0) AS collected_today,
-		COALESCE(SUM(CASE WHEN status='success' AND DATE(created_at)=CURDATE() THEN 1 ELSE 0 END),0) AS count_today,
+		COALESCE(SUM(CASE WHEN status='success' AND DATE(created_at + INTERVAL 3 HOUR)=DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR) THEN amount END),0) AS collected_today,
+		COALESCE(SUM(CASE WHEN status='success' AND DATE(created_at + INTERVAL 3 HOUR)=DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR) THEN 1 ELSE 0 END),0) AS count_today,
 		COALESCE(SUM(CASE WHEN status='success' AND allocated_sale_id IS NULL THEN 1 ELSE 0 END),0) AS unallocated,
 		COALESCE(SUM(CASE WHEN status IN ('initiated','pending') THEN 1 ELSE 0 END),0) AS pending,
-		COALESCE(SUM(CASE WHEN status IN ('failed','cancelled','timeout') AND created_at >= CURDATE()-INTERVAL 7 DAY THEN 1 ELSE 0 END),0) AS failed_7d,
+		COALESCE(SUM(CASE WHEN status IN ('failed','cancelled','timeout') AND DATE(created_at + INTERVAL 3 HOUR) >= DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)-INTERVAL 7 DAY THEN 1 ELSE 0 END),0) AS failed_7d,
 		COALESCE(SUM(CASE WHEN status='reversed' THEN 1 ELSE 0 END),0) AS reversed
 	  FROM mpesa_transactions WHERE tenant_id=?`, tenantID)
 	return s, err
@@ -402,9 +402,9 @@ func (r *Repo) UpdateReversal(ctx context.Context, id uint64, status string, cod
 func (r *Repo) CheckAndBumpSTKCount(ctx context.Context, tenantID uint64, limit int) error {
 	res, err := r.db.ExecContext(ctx,
 		`UPDATE mpesa_credentials SET
-		   stk_pushes_today = IF(stk_pushes_on = CURDATE(), stk_pushes_today + 1, 1),
-		   stk_pushes_on = CURDATE()
-		 WHERE tenant_id = ? AND (stk_pushes_on IS NULL OR stk_pushes_on < CURDATE() OR stk_pushes_today < ?)`,
+		   stk_pushes_today = IF(stk_pushes_on = DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR), stk_pushes_today + 1, 1),
+		   stk_pushes_on = DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)
+		 WHERE tenant_id = ? AND (stk_pushes_on IS NULL OR stk_pushes_on < DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR) OR stk_pushes_today < ?)`,
 		tenantID, limit)
 	if err != nil {
 		return err

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Line discount (F8). Amount or percent, quick percentages, and the
   // cashier's limit shown up front. A discount the cashier may not give on
-  // their own asks for the supervisor PIN right here — never at payment.
+  // their own asks for the supervisor PIN right here - never at payment.
   import { Icon } from '@mauzo/ui';
   import { access, APPROVE } from '../access.svelte';
   import { cart } from '../cart.svelte';
@@ -136,11 +136,11 @@
     <p class="limit" class:warn={overLimit && amount > 0}>
       <Icon name={overLimit && amount > 0 ? 'lock' : 'info'} size={14} />
       {#if !mayDiscount}
-        Your role cannot give discounts — a supervisor approves each one.
+        Your role cannot give discounts - a supervisor approves each one.
       {:else if unlimited}
         No discount limit for your role.
       {:else if overLimit && amount > 0}
-        Above your {limit}% limit — a supervisor PIN is needed.
+        Above your {limit}% limit - a supervisor PIN is needed.
       {:else}
         Your limit: {limit}% of the line.
       {/if}

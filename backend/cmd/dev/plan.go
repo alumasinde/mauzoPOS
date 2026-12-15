@@ -12,7 +12,7 @@ import (
 )
 
 // plan builds the service list. The API and worker are compiled to
-// backend/bin first and run as binaries — never via `go run`, whose child
+// backend/bin first and run as binaries - never via `go run`, whose child
 // process outlives a killed parent and keeps port 8080 busy.
 func plan(p paths, o options) ([]spec, error) {
 	var specs []spec
@@ -42,7 +42,7 @@ func plan(p paths, o options) ([]spec, error) {
 			continue
 		}
 		if !fileExists(filepath.Join(p.frontend, "apps", app, "package.json")) {
-			warn("frontend/apps/%s not found — skipped", app)
+			warn("frontend/apps/%s not found - skipped", app)
 			continue
 		}
 		if err := freePort(context.Background(), servicePorts[app], app); err != nil {
@@ -109,7 +109,7 @@ func posSpec(p paths, o options) (*spec, error) {
 			ready: func() string { return "desktop window (wails dev, live reload)" }}, nil
 	default: // exe
 		if !fileExists(exe) {
-			return nil, fmt.Errorf("-pos exe: %s not built yet — run: dev build", exe)
+			return nil, fmt.Errorf("-pos exe: %s not built yet - run: dev build", exe)
 		}
 		return &spec{name: "pos", dir: filepath.Dir(exe), cmd: exe, env: env, waitAPI: true,
 			ready: func() string { return "desktop window (" + filepath.Base(exe) + ")" }}, nil

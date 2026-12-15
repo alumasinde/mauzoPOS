@@ -5,6 +5,7 @@
   import { onMount } from 'svelte';
   import { ApiError } from '@mauzo/api-client';
   import { Badge, Button, Modal, TextField, toast } from '@mauzo/ui';
+  import { dayISO } from '@mauzo/utils';
   import { api } from '#lib/api.ts';
   import { auth } from '#lib/auth.svelte.ts';
 
@@ -32,7 +33,7 @@
   let errors = $state<Record<string, string>>({});
 
   const canManage = $derived(auth.can('platform.tax.manage'));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dayISO();
 
   async function load() {
     loading = true;
@@ -90,7 +91,7 @@
   <div>
     <h1>Tax rates</h1>
     <p class="sub">
-      KRA tax types A–E. Record a change before it takes effect; it applies to every tenant on that date.
+      KRA tax types A-E. Record a change before it takes effect; it applies to every tenant on that date.
     </p>
   </div>
   {#if canManage}<Button onclick={() => openAdd()}>Record rate change</Button>{/if}
@@ -135,7 +136,7 @@
       <span>Tax type</span>
       <select bind:value={form.code}>
         {#each types.filter((t) => t.charges_vat) as t (t.code)}<option value={t.code}>
-            {t.code} — {t.label}
+            {t.code} - {t.label}
           </option>{/each}
       </select>
     </label>

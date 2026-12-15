@@ -10,7 +10,7 @@ import (
 	"mauzo/internal/modules/shifts"
 )
 
-// ShiftStatus handles GET /pos/shift — the till's open shift (or null).
+// ShiftStatus handles GET /pos/shift - the till's open shift (or null).
 func (h *Handler) ShiftStatus(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
 	if h.svc.shifts == nil {
@@ -63,7 +63,7 @@ func (h *Handler) ShiftOpen(w http.ResponseWriter, r *http.Request) {
 	httpx.Created(w, sh)
 }
 
-// ShiftCashRequest is POST /pos/shift/cash — a manual cash in/out.
+// ShiftCashRequest is POST /pos/shift/cash - a manual cash in/out.
 type ShiftCashRequest struct {
 	CashierID string `json:"cashier_id"`
 	Direction string `json:"direction"` // in | out
@@ -71,7 +71,7 @@ type ShiftCashRequest struct {
 	Reason    string `json:"reason"`
 }
 
-// ShiftCash records a drop or paid-out (pos.cash.in_out — sensitive, and
+// ShiftCash records a drop or paid-out (pos.cash.in_out - sensitive, and
 // bounded by the role's max_cash_out_amount).
 func (h *Handler) ShiftCash(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
@@ -113,7 +113,7 @@ type ShiftDrawerRequest struct {
 	CashierID string `json:"cashier_id"`
 }
 
-// ShiftDrawer audits a no-sale drawer kick (pos.drawer.open — sensitive).
+// ShiftDrawer audits a no-sale drawer kick (pos.drawer.open - sensitive).
 // The physical kick happens client-side; this endpoint only records it.
 func (h *Handler) ShiftDrawer(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
@@ -139,7 +139,7 @@ func (h *Handler) ShiftDrawer(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, map[string]any{"recorded": true})
 }
 
-// ShiftXReport handles GET /pos/shift/report — running totals for the open
+// ShiftXReport handles GET /pos/shift/report - running totals for the open
 // shift (pos.report.x).
 func (h *Handler) ShiftXReport(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
@@ -171,7 +171,7 @@ func (h *Handler) ShiftXReport(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, rep)
 }
 
-// ShiftZReport handles GET /pos/shift/{id}/report — the stored Z-report for
+// ShiftZReport handles GET /pos/shift/{id}/report - the stored Z-report for
 // a closed shift (pos.report.z), or the X for an open one.
 func (h *Handler) ShiftZReport(w http.ResponseWriter, r *http.Request) {
 	d, _ := DeviceFrom(r.Context())
@@ -194,7 +194,7 @@ func (h *Handler) ShiftZReport(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, rep)
 }
 
-// ShiftCloseRequest is POST /pos/shift/close — the blind count.
+// ShiftCloseRequest is POST /pos/shift/close - the blind count.
 type ShiftCloseRequest struct {
 	CashierID string `json:"cashier_id"`
 	Declared  string `json:"declared"` // counted drawer cash

@@ -4,7 +4,7 @@
   import { Badge, Button, DataTable, Modal, TextField, toast } from '@mauzo/ui';
   import { api } from '#lib/api.ts';
 
-  /** Units-of-measure table + the "new unit" modal (units are create-only —
+  /** Units-of-measure table + the "new unit" modal (units are create-only -
    *  built-ins and conversions can't be edited in place). */
   interface Props {
     units: Unit[];
@@ -92,7 +92,7 @@
     <label class="fld">
       <span>Base unit</span>
       <select bind:value={unitBase}>
-        <option value="">— this unit is the base —</option>
+        <option value="">- this unit is the base -</option>
         {#each baseUnits as u (u.id)}<option value={u.code}>{u.name} ({u.code})</option>{/each}
       </select>
     </label>

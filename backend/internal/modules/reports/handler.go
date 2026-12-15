@@ -39,13 +39,13 @@ func (h *Handler) filter(r *http.Request, a identity.Actor) (Filter, error) {
 	var f Filter
 	q := r.URL.Query()
 	if v := q.Get("from"); v != "" {
-		t, err := time.Parse("2006-01-02", v)
+		t, err := httpx.ParseDay(v)
 		if err == nil {
 			f.From = &t
 		}
 	}
 	if v := q.Get("until"); v != "" {
-		t, err := time.Parse("2006-01-02", v)
+		t, err := httpx.ParseDay(v)
 		if err == nil {
 			u := t.Add(24 * time.Hour)
 			f.To = &u
@@ -151,7 +151,7 @@ func (h *Handler) Mpesa(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, rep)
 }
 
-// Branches handles GET /t/reports/branches — consolidated multi-branch view.
+// Branches handles GET /t/reports/branches - consolidated multi-branch view.
 func (h *Handler) Branches(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {

@@ -13,15 +13,18 @@ type CategoryResponse struct {
 	ParentID     *string   `json:"parent_id"`
 	Name         string    `json:"name"`
 	Sort         int       `json:"sort"`
+	MinAge       *int      `json:"min_age"`
 	ProductCount int       `json:"product_count"`
 	CreatedAt    time.Time `json:"created_at"`
 }
 
 // CategoryRequest creates or updates a category. ParentID is a public id.
+// MinAge sets a default age restriction for its products (0 clears it).
 type CategoryRequest struct {
 	ParentID *string `json:"parent_id"`
 	Name     string  `json:"name"`
 	Sort     int     `json:"sort"`
+	MinAge   *int    `json:"min_age"`
 }
 
 // BrandResponse is the API shape of a brand.
@@ -94,17 +97,19 @@ type ProductRequest struct {
 	VatRate     string  `json:"vat_rate"`
 	// Tax and eTIMS fields: nil keeps the stored value (older clients and
 	// imports without these columns), "" clears it.
-	TaxCode        *string            `json:"tax_code"`
-	EtimsItemClass *string            `json:"etims_item_class"`
-	EtimsPkgUnit   *string            `json:"etims_pkg_unit"`
-	EtimsQtyUnit   *string            `json:"etims_qty_unit"`
-	OriginCountry  *string            `json:"origin_country"`
-	Deposit        string             `json:"deposit"`
-	TrackStock     *bool              `json:"track_stock"`
-	Attributes     map[string]string  `json:"attributes"`
-	Variants       []VariantRequest   `json:"variants"`
-	Barcodes       []BarcodeRequest   `json:"barcodes"`
-	Components     []ComponentRequest `json:"components"`
+	TaxCode        *string `json:"tax_code"`
+	EtimsItemClass *string `json:"etims_item_class"`
+	EtimsPkgUnit   *string `json:"etims_pkg_unit"`
+	EtimsQtyUnit   *string `json:"etims_qty_unit"`
+	OriginCountry  *string `json:"origin_country"`
+	Deposit        string  `json:"deposit"`
+	// MinAge: nil keeps the stored value, 0 clears it (unrestricted).
+	MinAge     *int               `json:"min_age"`
+	TrackStock *bool              `json:"track_stock"`
+	Attributes map[string]string  `json:"attributes"`
+	Variants   []VariantRequest   `json:"variants"`
+	Barcodes   []BarcodeRequest   `json:"barcodes"`
+	Components []ComponentRequest `json:"components"`
 }
 
 // VariantResponse is the API shape of a variant.
@@ -158,6 +163,7 @@ type ProductResponse struct {
 	EtimsQtyUnit   *string           `json:"etims_qty_unit"`
 	OriginCountry  *string           `json:"origin_country"`
 	Deposit        *string           `json:"deposit"`
+	MinAge         *int              `json:"min_age"`
 	TrackStock     bool              `json:"track_stock"`
 	Attributes     map[string]string `json:"attributes"`
 	Status         string            `json:"status"`

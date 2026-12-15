@@ -27,7 +27,7 @@
   ];
 
   const fmt = (s?: string | null) =>
-    s ? new Date(s).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    s ? new Date(s).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '-';
 </script>
 
 {#if tab === 'stock'}
@@ -36,13 +36,13 @@
     rows={balances}
     rowKey={(r) => `${r.product_id}:${r.location_id}:${r.batch_id ?? 0}`}
     {loading}
-    empty="No stock yet — receive some to get started."
+    empty="No stock yet - receive some to get started."
   >
     {#snippet cell(row, col)}
       {#if col.key === 'qty'}
         <strong>{row.qty}</strong>{row.batch_id ? ' (batch)' : ''}
       {:else}
-        {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+        {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
       {/if}
     {/snippet}
   </DataTable>
@@ -56,7 +56,7 @@
       {:else if col.key === 'kind'}
         <Badge tone={row.kind === 'waste' ? 'warning' : 'neutral'}>{row.kind}</Badge>
       {:else}
-        {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+        {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
       {/if}
     {/snippet}
   </DataTable>

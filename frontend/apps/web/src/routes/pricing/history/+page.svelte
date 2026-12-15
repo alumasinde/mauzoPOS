@@ -53,7 +53,7 @@
   });
 
   const fmt = (s?: string | null) =>
-    s ? new Date(s).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    s ? new Date(s).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' }) : '-';
 </script>
 
 <PageHeader title="Price history" sub="Every recorded price change, per product." icon="history" />
@@ -82,11 +82,11 @@
     {#if col.key === 'created_at'}
       {fmt(row.created_at)}
     {:else if col.key === 'old_price'}
-      {row.old_price ?? '—'}
+      {row.old_price ?? '-'}
     {:else if col.key === 'new_price'}
       <strong>{row.new_price}</strong>
     {:else}
-      {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+      {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>

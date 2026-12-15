@@ -28,7 +28,7 @@ class Auth {
     this.ready = true;
   }
 
-  /** Returns the login response — when mfa_required the caller shows the code step. */
+  /** Returns the login response - when mfa_required the caller shows the code step. */
   async login(email: string, password: string): Promise<LoginResponse> {
     const res = await api.post<LoginResponse>(`${AUTH_BASE}/login`, { email, password });
     if (res?.token) this.setSession(res);

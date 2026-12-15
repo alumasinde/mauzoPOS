@@ -23,10 +23,15 @@ import (
 	"mauzo/internal/modules/auth"
 	"mauzo/internal/modules/branches"
 	"mauzo/internal/modules/businesstypes"
+	"mauzo/internal/modules/butchery"
 	"mauzo/internal/modules/catalog"
+	"mauzo/internal/modules/credit"
 	"mauzo/internal/modules/customers"
+	"mauzo/internal/modules/delivery"
 	"mauzo/internal/modules/etims"
 	"mauzo/internal/modules/inventory"
+	"mauzo/internal/modules/liquor"
+	"mauzo/internal/modules/loyalty"
 	"mauzo/internal/modules/mpesa"
 	"mauzo/internal/modules/notifications"
 	"mauzo/internal/modules/onboarding"
@@ -105,6 +110,10 @@ type Container struct {
 	Tax           *tax.Handler
 	Etims         *etims.Handler
 	Releases      *releases.Handler
+	Credit        *credit.Handler
+	Loyalty       *loyalty.Handler
+	Delivery      *delivery.Handler
+	Butchery      *butchery.Handler
 
 	// Jobs are the background jobs cmd/worker runs.
 	Jobs []worker.Job
@@ -158,6 +167,8 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 
 	onboardH := onboardingStack(tenantSvc, btSvc, planSvc, registrySvc, branchSvc, userSvc, settingsStore, terminalSvc)
 	purchasingH, reportsH, notifH := opsStack(conn, auditW, invSvc, catalogSvc, branchSvc)
+	growth := growthStack(conn, registrySvc, customerSvc, salesSvc, invSvc, catalogSvc,
+		purchasing.NewRepo(conn))
 
 	return &Container{
 		Config: cfg, Log: log, DB: conn,
@@ -191,7 +202,36 @@ func NewContainer(ctx context.Context, cfg config.Config) (*Container, error) {
 		Purchasing: purchasingH, Reports: reportsH, Notifications: notifH,
 		Sync: syncHandler(conn, auditW, posSvc),
 		Tax:  fiscal.tax, Etims: fiscal.etims, Releases: fiscal.releases, Jobs: fiscal.jobs,
+		Credit: growth.credit, Loyalty: growth.loyalty, Delivery: growth.delivery,
+		Butchery: growth.butchery,
 	}, nil
+}
+
+// growthParts are the Phase 16 optional-module handlers.
+type growthParts struct {
+	credit   *credit.Handler
+	loyalty  *loyalty.Handler
+	delivery *delivery.Handler
+	butchery *butchery.Handler
+}
+
+// growthStack builds the Phase 16 industry modules and binds them into the
+// sales pipeline: loyalty posts movements inside the sale transaction, the
+// liquor gate checks restricted lines before payment validation.
+func growthStack(conn *sqlx.DB, registrySvc *registry.Service, customerSvc *customers.Service,
+	salesSvc *sales.Service, invSvc *inventory.Service, catalogSvc *catalog.Service,
+	purchasingRepo *purchasing.Repo) growthParts {
+	custRepo := customers.NewRepo(conn)
+	loyaltySvc := loyalty.NewService(conn, loyalty.NewRepo(conn), registrySvc, custRepo)
+	salesSvc.BindLoyalty(loyaltySvc)
+	salesSvc.BindAgeGate(liquor.NewService(conn, registrySvc))
+	return growthParts{
+		credit:   credit.NewHandler(credit.NewService(conn, credit.NewRepo(conn), custRepo)),
+		loyalty:  loyalty.NewHandler(loyaltySvc),
+		delivery: delivery.NewHandler(delivery.NewService(conn, delivery.NewRepo(conn), custRepo)),
+		butchery: butchery.NewHandler(butchery.NewService(conn, butchery.NewRepo(conn),
+			catalogSvc, invSvc, purchasingRepo)),
+	}
 }
 
 // fiscalStack builds the tax engine and the KRA eTIMS integration: sales
@@ -272,7 +312,7 @@ func mpesaKey(cfg config.Config) string {
 	if cfg.IsDevelopment() {
 		return "dev-mpesa-key:" + cfg.DB.Name
 	}
-	return "" // NewService errors — a production boot without a key must fail
+	return "" // NewService errors - a production boot without a key must fail
 }
 
 // tenantTooling builds the tenant-scoped services shared by onboarding and the
@@ -326,7 +366,7 @@ func catalogStack(conn *sqlx.DB, cfg config.Config, settings *coresettings.Store
 
 // scaleResolver reads the tenant's pos.scale_barcode_prefix setting so stores
 // can narrow the in-store scale range (e.g. only "21") and reuse the rest of
-// 20–29 for normal barcodes. Falls back to the full default on missing/bad data.
+// 20-29 for normal barcodes. Falls back to the full default on missing/bad data.
 func scaleResolver(settings *coresettings.Store) catalog.ScaleResolver {
 	return func(ctx context.Context, tenantID uint64) barcode.ScaleConfig {
 		cfg := barcode.DefaultScale()

@@ -79,7 +79,7 @@
         {#if d.dirty}
           <span class="unsaved">Unsaved changes</span>
         {:else if d.currentId && d.appliedTo(d.currentId) === 0}
-          <span class="unsaved">Not applied — tills print the default layout</span>
+          <span class="unsaved">Not applied - tills print the default layout</span>
         {/if}
       </div>
     </section>

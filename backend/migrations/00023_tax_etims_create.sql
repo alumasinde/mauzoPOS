@@ -32,7 +32,7 @@ ALTER TABLE products
     ADD COLUMN etims_qty_unit   VARCHAR(5)  NULL AFTER etims_pkg_unit,
     ADD COLUMN origin_country   CHAR(2)     NULL AFTER etims_qty_unit;
 -- 16% and 8% map unambiguously; 0% stays unclassified (exempt and
--- zero-rated look alike) until the owner picks — the eTIMS readiness check
+-- zero-rated look alike) until the owner picks - the eTIMS readiness check
 -- lists those products.
 UPDATE products SET tax_code = CASE
     WHEN vat_rate = 16 THEN 'B'

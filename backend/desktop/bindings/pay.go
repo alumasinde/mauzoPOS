@@ -30,7 +30,7 @@ type PayMethod struct {
 	Reference string `json:"reference,omitempty"`
 }
 
-// salePayload is the POST /pos/sales body — also what pending_sales stores so
+// salePayload is the POST /pos/sales body - also what pending_sales stores so
 // the upload pipeline replays the exact same request.
 type salePayload struct {
 	IdempotencyKey  string      `json:"idempotency_key"`
@@ -56,6 +56,8 @@ type salePayload struct {
 	// invoice (so they can claim the input VAT).
 	BuyerPIN  string `json:"buyer_pin,omitempty"`
 	BuyerName string `json:"buyer_name,omitempty"`
+	// AgeVerified is the cashier's attestation for age-restricted lines.
+	AgeVerified bool `json:"age_verified,omitempty"`
 }
 
 // TillLine is the till's pricing of one line (see sales.TillLine).
@@ -92,9 +94,9 @@ type saleResponse struct {
 }
 
 // buildPayload converts the local cart into the server request. Public ids
-// are resolved from the local mirror — never trusted from the UI.
+// are resolved from the local mirror - never trusted from the UI.
 func (a *App) buildPayload(cartJSON string, payments []PayMethod,
-	orderDiscount, customerID, grant, note string, buyer Buyer) ([]byte, string, error) {
+	orderDiscount, customerID, grant, note string, buyer Buyer, ageVerified bool) ([]byte, string, error) {
 	var lines []CartLine
 	if err := json.Unmarshal([]byte(cartJSON), &lines); err != nil {
 		return nil, "", errors.New("bad cart")
@@ -120,6 +122,7 @@ func (a *App) buildPayload(cartJSON string, payments []PayMethod,
 		OrderDiscount: orderDiscount, DiscountNote: note,
 		SupervisorID: a.grantSupervisor(grant),
 		BuyerPIN:     buyer.PIN, BuyerName: buyer.Name,
+		AgeVerified: ageVerified,
 	}
 	if !strings.HasPrefix(grant, offlineGrantPrefix) {
 		pl.SupervisorGrant = grant // a till-minted grant means nothing to the server
@@ -127,7 +130,7 @@ func (a *App) buildPayload(cartJSON string, payments []PayMethod,
 	for _, l := range lines {
 		pub, ok := refs.Products[l.ProductID]
 		if !ok {
-			return nil, "", errors.New("product missing from local mirror — sync first")
+			return nil, "", errors.New("product missing from local mirror - sync first")
 		}
 		line := PayLine{ProductID: pub, VariantID: refs.Variants[l.VariantID],
 			Qty: l.Qty, PriceOverride: l.PriceOverride, Discount: l.Discount}
@@ -147,7 +150,7 @@ func (a *App) buildPayload(cartJSON string, payments []PayMethod,
 // buyerPIN / buyerName (optional) print a business customer's KRA PIN on the
 // eTIMS invoice.
 func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note,
-	buyerPIN, buyerName string) (PayResult, error) {
+	buyerPIN, buyerName string, ageVerified bool) (PayResult, error) {
 	if a.db == nil {
 		return PayResult{}, errors.New("local database not ready")
 	}
@@ -159,7 +162,7 @@ func (a *App) Pay(paymentsJSON, cartJSON, orderDiscount, customerID, grant, note
 	if err != nil {
 		return PayResult{}, err
 	}
-	payload, key, err := a.buildPayload(cartJSON, payments, orderDiscount, customerID, grant, note, buyer)
+	payload, key, err := a.buildPayload(cartJSON, payments, orderDiscount, customerID, grant, note, buyer, ageVerified)
 	if err != nil {
 		return PayResult{}, err
 	}
@@ -273,7 +276,7 @@ func quoteLines(lines []CartLine) []localdb.QuoteLine {
 // PaymentMethods returns the methods this business accepts, in display order
 // (the payments.methods setting synced from the back office).
 func (a *App) PaymentMethods() []string {
-	order := []string{"cash", "mpesa", "card", "bank", "credit"}
+	order := []string{"cash", "mpesa", "card", "bank", "credit", "loyalty"}
 	allowed := map[string]bool{"cash": true, "mpesa": true, "card": true}
 	if a.db != nil {
 		if raw, _ := a.db.Setting(a.ctx, "payments.methods"); raw != "" {
@@ -312,7 +315,7 @@ func NormalizeBuyer(pin, name string) (Buyer, error) {
 		return Buyer{}, nil
 	}
 	if !kraPIN.MatchString(pin) {
-		return Buyer{}, errors.New("the buyer's KRA PIN looks wrong — it is 11 characters, e.g. P051234567X")
+		return Buyer{}, errors.New("the buyer's KRA PIN looks wrong - it is 11 characters, e.g. P051234567X")
 	}
 	if r := []rune(name); len(r) > 60 {
 		name = string(r[:60])

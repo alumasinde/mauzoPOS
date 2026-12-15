@@ -6,7 +6,7 @@ import (
 	mw "mauzo/internal/core/middleware"
 )
 
-// TenantRoutes wires /t/mpesa — the reconciliation UI and settings.
+// TenantRoutes wires /t/mpesa - the reconciliation UI and settings.
 func TenantRoutes(r chi.Router, h *Handler) {
 	r.Route("/mpesa", func(r chi.Router) {
 		r.With(mw.Can(PermTransactionView)).Get("/transactions", h.List)
@@ -25,7 +25,7 @@ func TenantRoutes(r chi.Router, h *Handler) {
 	})
 }
 
-// HookRoutes wires /api/v1/hooks/mpesa/{token}/… — public Daraja callbacks.
+// HookRoutes wires /api/v1/hooks/mpesa/{token}/… - public Daraja callbacks.
 // No auth middleware: the token is the credential, so unknown tokens get the
 // same 404 as real probes and every body is stored before processing.
 func HookRoutes(r chi.Router, h *Handler) {

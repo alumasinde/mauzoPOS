@@ -1,6 +1,6 @@
 // Package daraja is a thin, production-safe client for the Safaricom Daraja
-// API (M-Pesa Express / C2B / Reversal). It owns OAuth token caching — a
-// token is reused until sixty seconds before expiry — and builds the
+// API (M-Pesa Express / C2B / Reversal). It owns OAuth token caching - a
+// token is reused until sixty seconds before expiry - and builds the
 // timestamped STK password internally so callers never hand-roll base64.
 package daraja
 
@@ -35,7 +35,7 @@ var ResultCodes = map[int]string{
 	1:    "Insufficient funds",
 	1031: "Incorrect mobile number",
 	1032: "Cancelled by customer",
-	1037: "Customer unreachable — prompt timed out",
+	1037: "Customer unreachable - prompt timed out",
 	2001: "Wrong M-Pesa PIN",
 }
 

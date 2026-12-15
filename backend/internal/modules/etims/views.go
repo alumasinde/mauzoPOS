@@ -96,7 +96,7 @@ func (s *Service) Readiness(ctx context.Context, tenantID uint64) (Readiness, er
 		return Readiness{}, err
 	}
 	checks = append(checks, Check{Key: "tax_codes", OK: nTax == 0,
-		Label: "Every product has a tax type (A–E)", Count: nTax, Sample: noTax})
+		Label: "Every product has a tax type (A-E)", Count: nTax, Sample: noTax})
 	noCls, nCls, err := s.repo.UnclassifiedProducts(ctx, tenantID, "item_class", 10)
 	if err != nil {
 		return Readiness{}, err

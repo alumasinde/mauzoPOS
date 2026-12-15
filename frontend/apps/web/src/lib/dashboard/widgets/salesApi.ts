@@ -1,4 +1,5 @@
 import { api } from '#lib/api.ts';
+import { dayISO } from '@mauzo/utils';
 import type { Period } from '../period';
 
 export interface SaleSummary {
@@ -36,7 +37,9 @@ interface MethodsResponse {
 /** Inclusive [from, to] date strings for a period, plus the previous window. */
 export function windowFor(period: Period): { from: string; to: string; prevFrom: string; prevTo: string } {
   const today = new Date();
-  const fmt = (d: Date) => d.toISOString().slice(0, 10);
+  // EAT calendar day - the API reads from/to as business-local days, so a
+  // UTC slice lands one day early before 03:00 Nairobi time.
+  const fmt = dayISO;
   const days = period === 'today' ? 1 : period === '7d' ? 7 : period === '30d' ? 30 : 90;
   const to = new Date(today);
   const from = new Date(today);

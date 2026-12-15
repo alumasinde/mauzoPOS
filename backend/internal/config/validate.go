@@ -31,7 +31,7 @@ func (c Config) Validate() error {
 		bad("DB_PASSWORD must be set to a real password in production")
 	}
 	if len(c.MpesaCredKey) < 32 {
-		bad("ENCRYPTION_KEY (or MPESA_CRED_KEY) must be at least 32 characters in production — generate one with: openssl rand -base64 32")
+		bad("ENCRYPTION_KEY (or MPESA_CRED_KEY) must be at least 32 characters in production - generate one with: openssl rand -base64 32")
 	}
 	if len(c.EtimsKey) < 32 {
 		bad("ENCRYPTION_KEY must be at least 32 characters in production (it protects KRA eTIMS keys)")
@@ -57,7 +57,7 @@ func (c Config) Validate() error {
 		}
 	}
 	if c.Log.Level == "debug" {
-		bad("LOG_LEVEL=debug in production logs request details — use info")
+		bad("LOG_LEVEL=debug in production logs request details - use info")
 	}
 	if c.Auth.Argon2MemoryKB < 19*1024 || c.Auth.Argon2Iterations < 2 {
 		bad("ARGON2_* work factors are below the safe minimum (19 MiB, 2 iterations)")

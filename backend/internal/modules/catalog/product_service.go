@@ -51,7 +51,7 @@ func (s *Service) WatchPrices(w PriceWatcher) { s.prices = w }
 type ScaleResolver func(ctx context.Context, tenantID uint64) barcode.ScaleConfig
 
 // SetScaleResolver wires tenant-configured scale prefixes. Without one the
-// service uses DefaultScale (all of 20–29 reserved).
+// service uses DefaultScale (all of 20-29 reserved).
 func (s *Service) SetScaleResolver(r ScaleResolver) { s.scaleOf = r }
 
 func (s *Service) scaleFor(ctx context.Context, tenantID uint64) barcode.ScaleConfig {
@@ -462,7 +462,7 @@ func (s *Service) buildBarcodes(ctx context.Context, tenantID, selfID uint64, re
 			return nil, ErrBadBarcode
 		}
 		// Reject malformed EAN/UPC (digits with the wrong check digit) and
-		// codes in the scale-label prefix range — those decode to products.
+		// codes in the scale-label prefix range - those decode to products.
 		if isGTIN(code) && !barcode.Valid(code) {
 			return nil, ErrBadBarcode
 		}

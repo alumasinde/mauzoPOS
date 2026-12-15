@@ -62,7 +62,7 @@ func (s *Service) resolveOrderItems(ctx context.Context, tenantID uint64, items 
 			for _, v := range p.Variants {
 				if v.PublicID == in.VariantID {
 					variantID = &v.ID
-					name = p.Name + " — " + v.Name
+					name = p.Name + " - " + v.Name
 					found = true
 					break
 				}
@@ -187,7 +187,7 @@ func (s *Service) UpdateOrder(ctx context.Context, actor identity.Actor, publicI
 	return s.orders.OrderByPublic(ctx, s.conn, actor.TenantID, publicID)
 }
 
-// ApproveOrder moves a draft to approved — the stage a supplier would
+// ApproveOrder moves a draft to approved - the stage a supplier would
 // confirm against.
 func (s *Service) ApproveOrder(ctx context.Context, actor identity.Actor, publicID string) (PurchaseOrder, error) {
 	o, err := s.orders.OrderByPublic(ctx, s.conn, actor.TenantID, publicID)

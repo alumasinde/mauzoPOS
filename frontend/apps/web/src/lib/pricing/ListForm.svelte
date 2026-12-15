@@ -117,7 +117,7 @@
 
   <h4>Items &amp; tiers</h4>
   <p class="hint">
-    Multiple rows per product create quantity tiers — the largest min qty the sale reaches applies.
+    Multiple rows per product create quantity tiers - the largest min qty the sale reaches applies.
   </p>
   <div class="items">
     {#each items as it, i (i)}

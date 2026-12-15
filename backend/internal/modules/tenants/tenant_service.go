@@ -58,7 +58,7 @@ func (s *Service) Create(ctx context.Context, req CreateTenantRequest) (Tenant, 
 	slug := strings.ToLower(strings.TrimSpace(req.Slug))
 	if !slugRe.MatchString(slug) {
 		return Tenant{}, httpx.ErrValidation.WithDetails(map[string]any{
-			"slug": "lowercase letters, digits and hyphens, 2–60 chars",
+			"slug": "lowercase letters, digits and hyphens, 2-60 chars",
 		})
 	}
 	exists, err := s.repo.SlugExists(ctx, slug)

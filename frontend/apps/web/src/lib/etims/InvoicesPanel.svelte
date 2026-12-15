@@ -46,7 +46,7 @@
     retrying = inv.id;
     try {
       await etimsApi.retry(inv.id);
-      toast.success('Queued — it is being sent to KRA now.');
+      toast.success('Queued - it is being sent to KRA now.');
       setTimeout(() => {
         void load();
         onchanged();
@@ -119,7 +119,7 @@
       {formatMoney(r.total)}
     {:else if col.key === 'kra'}
       {#if r.cu_invoice_no}{r.cu_invoice_no}{:else if r.invoice_no}No. {r.invoice_no}{:else}<span class="dim">
-          —
+          -
         </span>{/if}
     {:else if col.key === 'status'}
       <Badge tone={STATUS_TONE[r.status]}>{STATUS_LABEL[r.status]}</Badge>
@@ -150,7 +150,7 @@
 
 <Modal
   bind:open={detailOpen}
-  title={detail ? `${KIND_LABEL[detail.kind]} — receipt #${detail.receipt_no}` : ''}
+  title={detail ? `${KIND_LABEL[detail.kind]} - receipt #${detail.receipt_no}` : ''}
   size="lg"
 >
   {#if detail}
@@ -160,7 +160,7 @@
       <dt>Trader invoice no.</dt>
       <dd>{detail.trader_invoice_no}</dd>
       <dt>KRA invoice no.</dt>
-      <dd>{detail.invoice_no ?? '—'}</dd>
+      <dd>{detail.invoice_no ?? '-'}</dd>
       {#if detail.cu_invoice_no}<dt>CU invoice no.</dt>
         <dd>{detail.cu_invoice_no}</dd>{/if}
       {#if detail.signature}<dt>Signature</dt>

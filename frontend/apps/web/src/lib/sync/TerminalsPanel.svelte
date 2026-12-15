@@ -33,7 +33,7 @@
   {rows}
   rowKey={(t) => t.id}
   {loading}
-  empty="No POS terminals yet — add one under POS terminals."
+  empty="No POS terminals yet - add one under POS terminals."
 >
   {#snippet cell(t: TerminalHealth, col)}
     {#if col.key === 'till'}
@@ -56,11 +56,11 @@
     {:else if col.key === 'review'}
       {#if t.open_dead_letters > 0}<Badge tone="danger">{t.open_dead_letters} refused</Badge>{/if}
       {#if t.open_conflicts > 0}<Badge tone="warning">{t.open_conflicts} conflicts</Badge>{/if}
-      {#if t.open_dead_letters === 0 && t.open_conflicts === 0}<span class="muted">—</span>{/if}
+      {#if t.open_dead_letters === 0 && t.open_conflicts === 0}<span class="muted">-</span>{/if}
     {:else if col.key === 'catalog'}
       {ago(t.catalog_synced_at)}
     {:else if col.key === 'version'}
-      {t.app_version ?? '—'}
+      {t.app_version ?? '-'}
     {/if}
   {/snippet}
 </DataTable>

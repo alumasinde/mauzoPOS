@@ -17,7 +17,7 @@ func TestGrantTTL(t *testing.T) {
 }
 
 // The sale consumes a discount-override grant; a grant minted for another
-// permission (what the till used to request) is refused — the reason the
+// permission (what the till used to request) is refused - the reason the
 // supervisor flow used to fail at payment.
 func TestSaleGrantPermission(t *testing.T) {
 	s := &Service{grants: map[string]grant{}}

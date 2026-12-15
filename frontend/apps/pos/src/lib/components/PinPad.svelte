@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Reusable PIN entry: 4–6 digits, Enter/OK submits. Used for cashier
+  // Reusable PIN entry: 4-6 digits, Enter/OK submits. Used for cashier
   // sign-in, unlock and supervisor authorisation.
   let {
     title = 'Enter PIN',

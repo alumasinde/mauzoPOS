@@ -28,7 +28,7 @@
       await navigator.clipboard.writeText(text);
       toast.success(`${what} copied`);
     } catch {
-      toast.error('Copy failed — select and copy it instead');
+      toast.error('Copy failed - select and copy it instead');
     }
   }
 </script>
@@ -56,7 +56,7 @@
           <Icon name="copy" size={14} />
         </button>
       </li>
-      <li>Device name: anything that identifies the computer, e.g. “{terminal} — front counter”.</li>
+      <li>Device name: anything that identifies the computer, e.g. “{terminal} - front counter”.</li>
       <li>Activation code: type the code above (upper or lower case, the dash is optional).</li>
     </ol>
   {/if}

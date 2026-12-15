@@ -21,7 +21,7 @@ func (s *Service) CurrentPlan(ctx context.Context, tenantID uint64) (Plan, bool,
 }
 
 // PlanModules implements registry.PlanSource: the module allow-list of the
-// tenant's current plan (hasPlan=false when unsubscribed — no gating).
+// tenant's current plan (hasPlan=false when unsubscribed - no gating).
 func (s *Service) PlanModules(ctx context.Context, tenantID uint64) ([]string, bool, error) {
 	p, ok, err := s.CurrentPlan(ctx, tenantID)
 	if err != nil || !ok {

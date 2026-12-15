@@ -99,7 +99,7 @@
     }
   }
 
-  const fmt = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : '—');
+  const fmt = (s?: string | null) => (s ? new Date(s).toLocaleDateString() : '-');
 </script>
 
 <div class="bar">
@@ -140,7 +140,7 @@
         <Button size="sm" disabled={busy !== null} onclick={() => act(row, 'receive')}>Receive</Button>
       {/if}
     {:else}
-      {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+      {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>

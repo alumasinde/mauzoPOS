@@ -4,7 +4,7 @@
   import { SvelteDate } from 'svelte/reactivity';
   import { ApiError } from '@mauzo/api-client';
   import { DataTable, PageHeader, StatCard, toast } from '@mauzo/ui';
-  import { formatMoney } from '@mauzo/utils';
+  import { dayISO, formatMoney } from '@mauzo/utils';
   import type { Branch } from '@mauzo/types';
   import { api } from '#lib/api.ts';
   import { branch } from '#lib/branch.svelte.ts';
@@ -31,8 +31,8 @@
     const u = new SvelteDate();
     const f = new SvelteDate();
     f.setDate(1); // VAT periods run per calendar month
-    until = u.toISOString().slice(0, 10);
-    from = f.toISOString().slice(0, 10);
+    until = dayISO(u);
+    from = dayISO(f);
   }
 
   async function load() {

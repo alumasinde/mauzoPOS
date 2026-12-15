@@ -14,12 +14,12 @@ var (
 	schemas = map[string]json.RawMessage{}
 )
 
-// ErrUnknownKey is returned when a setting has no registered schema — unlisted
+// ErrUnknownKey is returned when a setting has no registered schema - unlisted
 // keys are rejected rather than silently stored.
 var ErrUnknownKey = fmt.Errorf("settings: unknown key")
 
 // RegisterSchema binds a JSON schema to a settings key. It panics on a
-// duplicate key or invalid JSON — a programming error caught at boot.
+// duplicate key or invalid JSON - a programming error caught at boot.
 func RegisterSchema(key string, schema any) {
 	b, err := json.Marshal(schema)
 	if err != nil {

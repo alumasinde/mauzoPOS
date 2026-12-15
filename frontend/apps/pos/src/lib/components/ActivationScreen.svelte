@@ -54,7 +54,7 @@
     </label>
     <label>
       Device name
-      <input bind:value={deviceName} placeholder="Till 1 — front counter" />
+      <input bind:value={deviceName} placeholder="Till 1 - front counter" />
     </label>
     <label>
       Activation code

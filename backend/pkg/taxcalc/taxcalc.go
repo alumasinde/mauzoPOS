@@ -1,7 +1,7 @@
 // Package taxcalc is the VAT arithmetic shared by the sales pipeline, receipts
 // and eTIMS. Kenyan shelf prices include VAT, so tax is always extracted from
 // a VAT-inclusive amount. Every amount is rounded half-up to the cent per
-// line, and totals are sums of rounded lines — the rule KRA eTIMS checks
+// line, and totals are sums of rounded lines - the rule KRA eTIMS checks
 // (line taxable + header totals must tie exactly).
 package taxcalc
 
@@ -118,7 +118,7 @@ func (b Bucket) Net() decimal.Decimal { return b.Taxable.Sub(b.Tax) }
 
 // Summary is a sale's tax breakdown.
 type Summary struct {
-	Buckets  map[string]Bucket // every code A–E, zero when unused
+	Buckets  map[string]Bucket // every code A-E, zero when unused
 	Taxable  decimal.Decimal
 	Tax      decimal.Decimal
 	LineSize int

@@ -94,11 +94,11 @@ export class Designer {
   created(t: ReceiptTemplate): void {
     this.templates = [t, ...this.templates];
     this.open(t, true);
-    // A first-ever layout almost always means "use this everywhere" — apply
+    // A first-ever layout almost always means "use this everywhere" - apply
     // it to all branches so it isn't silently ignored.
     if (this.assignments.length === 0) {
       void this.applyTo(t.id, '').then((ok) => {
-        if (ok) toast.success(`"${t.name}" now prints on all branches — tills update on their next sync.`);
+        if (ok) toast.success(`"${t.name}" now prints on all branches - tills update on their next sync.`);
       });
     }
   }
@@ -214,6 +214,6 @@ export class Designer {
     this.body = $state.snapshot(v.body) as ReceiptTemplateBody;
     this.selected = 0;
     this.schedulePreview(0);
-    toast.info(`Version ${v.version} loaded — save to make it current`);
+    toast.info(`Version ${v.version} loaded - save to make it current`);
   }
 }

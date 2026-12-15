@@ -255,7 +255,7 @@ func (h *Handler) Preview(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, PreviewResponse{Output: out, HasLogo: logo != nil})
 }
 
-// LogoPNG handles GET /t/receipts/logo — the stored 1-bit logo as PNG.
+// LogoPNG handles GET /t/receipts/logo - the stored 1-bit logo as PNG.
 func (h *Handler) LogoPNG(w http.ResponseWriter, r *http.Request) {
 	a, ok := actor(r)
 	if !ok {

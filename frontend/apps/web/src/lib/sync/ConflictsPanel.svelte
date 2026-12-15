@@ -98,7 +98,7 @@
   {rows}
   rowKey={(c) => c.id}
   {loading}
-  empty={status === 'open' ? 'Nothing to review — offline sales matched the server.' : 'No conflicts.'}
+  empty={status === 'open' ? 'Nothing to review - offline sales matched the server.' : 'No conflicts.'}
   onrowclick={(c) => (open = open === c.id ? null : c.id)}
 >
   {#snippet cell(c: SyncConflict, col)}
@@ -114,7 +114,7 @@
           {#each detailLines(c) as line, i (i)}<li>{line}</li>{/each}
           {#if c.status === 'resolved'}
             <li class="res">
-              Resolved by {c.resolved_by || '—'}
+              Resolved by {c.resolved_by || '-'}
               {c.resolved_at ? formatDate(c.resolved_at) : ''}: {c.resolution_note}
             </li>
           {/if}
@@ -123,8 +123,8 @@
     {:else if col.key === 'sale'}
       {#if c.receipt_no}<strong>#{c.receipt_no}</strong><small>
           {formatMoney(c.sale_total)}
-        </small>{:else}—{/if}
-    {:else if col.key === 'till'}{c.terminal_name || '—'}<small>{c.branch_name}</small>
+        </small>{:else}-{/if}
+    {:else if col.key === 'till'}{c.terminal_name || '-'}<small>{c.branch_name}</small>
     {:else if col.key === 'action'}
       {#if c.status === 'open' && canManage}
         <Button

@@ -88,7 +88,7 @@
           <option value="none">No printer</option>
           <option value="windows">Installed in Windows (USB / Bluetooth)</option>
           <option value="network">Network (Ethernet / Wi-Fi)</option>
-          <option value="pdf">No receipt printer — save receipts as PDF</option>
+          <option value="pdf">No receipt printer - save receipts as PDF</option>
           {#if s.printer_kind === 'file'}<option value="file">File (support)</option>{/if}
         </select>
       </label>
@@ -106,7 +106,7 @@
         {#if /pdf|xps|onenote|fax|document writer/i.test(s.printer_name)}
           <p class="hint warn">
             “{s.printer_name}” makes files, not paper. Receipts will be saved as PDF in Documents\Mauzo
-            Receipts and opened — choose your thermal receipt printer to print on paper.
+            Receipts and opened - choose your thermal receipt printer to print on paper.
           </p>
         {:else}
           <p class="hint">
@@ -153,7 +153,7 @@
     </label>
     <dl>
       <dt>Business type</dt>
-      <dd>{s.business_type || '—'}</dd>
+      <dd>{s.business_type || '-'}</dd>
       <dt>Last sync</dt>
       <dd>{s.sync_cursor || 'never'}</dd>
     </dl>

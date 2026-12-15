@@ -25,7 +25,7 @@ export interface Status {
   last_sync: string;
   printer: string; // ready | offline | not_configured
   pending_sales: number;
-  /** Offline sales the server refused — need a supervisor. */
+  /** Offline sales the server refused - need a supervisor. */
   failed_sales: number;
   /** RFC3339 UTC of the oldest sale waiting to upload ('' when none). */
   oldest_pending_at?: string;
@@ -76,6 +76,8 @@ export interface Product {
   price: string;
   vat_rate: string | null;
   track_stock: boolean;
+  /** Resolved age restriction (product, else category); null = none. */
+  min_age?: number | null;
   variant_id: number;
   variant_name: string;
 }
@@ -102,7 +104,7 @@ export interface QuoteLine {
   variant_id: number;
   category_id: number;
   qty: string;
-  /** Embedded/authorized price — replaces the resolved price. */
+  /** Embedded/authorized price - replaces the resolved price. */
   price_override?: string;
   /** Cashier's manual amount off the line. */
   line_discount?: string;
@@ -291,8 +293,12 @@ interface DesktopApp {
     /** Business buyer's KRA PIN / name for the eTIMS invoice ('' = none). */
     buyerPIN: string,
     buyerName: string,
+    /** Cashier attested the buyer meets the restricted lines' min age. */
+    ageVerified: boolean,
   ): Promise<PayResult>;
   SyncPending(): Promise<number>;
+  /** One weight read off the configured serial scale. */
+  ReadScale(): Promise<{ kg: number; stable: boolean }>;
   PendingSales(): Promise<number>;
   Heartbeat(): Promise<boolean>;
   SaleDetail(ref: string): Promise<unknown>;
@@ -316,7 +322,7 @@ interface DesktopApp {
   PaymentMethods(): Promise<string[]>;
   FailedSales(): Promise<FailedSale[]>;
   RetryFailedSale(id: string): Promise<number>;
-  /** Exits the app — the frameless kiosk build has no window chrome. */
+  /** Exits the app - the frameless kiosk build has no window chrome. */
   Quit(): Promise<void>;
   /** Opens the newer build's installer download in the browser. */
   OpenUpdate(): Promise<void>;

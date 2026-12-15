@@ -219,7 +219,7 @@
         {@const late = o.expected_date !== null && new Date(o.expected_date) < new Date()}
         {#if o.expected_date}<Badge tone={late ? 'danger' : 'neutral'}>
             {formatDate(o.expected_date)}
-          </Badge>{:else}—{/if}
+          </Badge>{:else}-{/if}
       {:else if col.key === 'progress'}
         {@const p = progress(o)}
         <Badge tone={p.got === 0 ? 'neutral' : 'warning'}>{p.got}/{p.want} units</Badge>
@@ -238,7 +238,7 @@
           </Button>
         {/if}
       {:else}
-        {(o as unknown as Record<string, string>)[col.key] ?? '—'}
+        {(o as unknown as Record<string, string>)[col.key] ?? '-'}
       {/if}
     {/snippet}
   </DataTable>
@@ -255,9 +255,9 @@
       {#if col.key === 'grn_no'}<strong>#{g.grn_no}</strong>
       {:else if col.key === 'order_no'}#{g.order_no}
       {:else if col.key === 'received_at'}{formatDate(g.received_at)}
-      {:else if col.key === 'by'}{g.created_by_name || '—'}
+      {:else if col.key === 'by'}{g.created_by_name || '-'}
       {:else}
-        {(g as unknown as Record<string, string>)[col.key] ?? '—'}
+        {(g as unknown as Record<string, string>)[col.key] ?? '-'}
       {/if}
     {/snippet}
   </DataTable>
@@ -275,7 +275,7 @@
       {:else if col.key === 'created_at'}{formatDate(r.created_at)}
       {:else if col.key === 'total'}{formatMoney(r.total)}
       {:else}
-        {(r as unknown as Record<string, string>)[col.key] ?? '—'}
+        {(r as unknown as Record<string, string>)[col.key] ?? '-'}
       {/if}
     {/snippet}
   </DataTable>
@@ -294,7 +294,7 @@
   >
     <p class="muted">
       PO #{grnDetail.order_no} · {grnDetail.branch} · received {formatDate(grnDetail.received_at)}
-      by {grnDetail.created_by_name || '—'}
+      by {grnDetail.created_by_name || '-'}
       {#if grnDetail.note}· “{grnDetail.note}”{/if}
     </p>
     <DataTable
@@ -311,8 +311,8 @@
     >
       {#snippet cell(i, col)}
         {#if col.key === 'unit_cost'}{formatMoney(i.unit_cost)}
-        {:else if col.key === 'expiry_date'}{i.expiry_date ? formatDate(i.expiry_date) : '—'}
-        {:else}{i[col.key as 'name' | 'qty' | 'batch_no'] ?? '—'}{/if}
+        {:else if col.key === 'expiry_date'}{i.expiry_date ? formatDate(i.expiry_date) : '-'}
+        {:else}{i[col.key as 'name' | 'qty' | 'batch_no'] ?? '-'}{/if}
       {/snippet}
     </DataTable>
     {#snippet footer()}<Button variant="ghost" onclick={() => (grnDetail = null)}>Close</Button>{/snippet}
@@ -328,7 +328,7 @@
   >
     <p class="muted">
       {returnDetail.branch} · posted {formatDate(returnDetail.created_at)}
-      by {returnDetail.created_by_name || '—'}
+      by {returnDetail.created_by_name || '-'}
       {#if returnDetail.reason}· {returnDetail.reason}{/if}
     </p>
     <DataTable
@@ -344,7 +344,7 @@
     >
       {#snippet cell(i, col)}
         {#if col.key === 'unit_cost'}{formatMoney(i.unit_cost)}
-        {:else}{i[col.key as 'name' | 'qty' | 'batch_no'] ?? '—'}{/if}
+        {:else}{i[col.key as 'name' | 'qty' | 'batch_no'] ?? '-'}{/if}
       {/snippet}
     </DataTable>
     <div class="total">Credit note: <strong>{formatMoney(returnDetail.total)}</strong></div>

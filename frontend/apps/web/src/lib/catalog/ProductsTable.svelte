@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Products table — thumbnail, category chip, stock count and status badge.
+  // Products table - thumbnail, category chip, stock count and status badge.
   import type { Product } from '@mauzo/types';
   import { Badge, DataTable, Icon } from '@mauzo/ui';
   import { categoryIcon, formatMoney } from '@mauzo/utils';
@@ -34,7 +34,7 @@
   {rows}
   rowKey={(r) => r.id}
   {loading}
-  empty="No products yet — import a CSV or create one."
+  empty="No products yet - import a CSV or create one."
   onrowclick={canManage ? onedit : undefined}
 >
   {#snippet cell(row, col)}
@@ -53,7 +53,7 @@
       {#if row.category_name}
         <span class="cat"><Icon name={categoryIcon(row.category_name)} size={15} />{row.category_name}</span>
       {:else}
-        —
+        -
       {/if}
     {:else if col.key === 'kind'}
       <Badge tone={row.kind === 'composite' ? 'info' : 'neutral'}>{row.kind}</Badge>
@@ -65,7 +65,7 @@
       {#if row.stock !== null}
         <span class="stocknum" class:low={row.low_stock}>{Number(row.stock)}</span>
       {:else}
-        —
+        -
       {/if}
     {:else if col.key === 'status'}
       {#if row.status === 'archived'}
@@ -78,7 +78,7 @@
     {:else if col.key === 'actions'}
       <ProductActions row={row as Product} {canManage} {canDelete} {busy} {onedit} {onarchive} />
     {:else}
-      {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+      {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>

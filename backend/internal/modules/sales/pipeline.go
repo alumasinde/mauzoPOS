@@ -264,7 +264,7 @@ func (s *Service) creditOverLimit(ctx context.Context, tenantID uint64, customer
 	in []PaymentInput) (decimal.Decimal, error) {
 	credit := decimal.Zero
 	for _, pi := range in {
-		if methods[pi.Method].RequiresCustomer {
+		if pi.Method == "credit" {
 			if amt, err := decimal.NewFromString(pi.Amount); err == nil {
 				credit = credit.Add(amt)
 			}
@@ -325,7 +325,9 @@ func (s *Service) paymentRows(ctx context.Context, tenantID uint64, customer *cu
 			if customer == nil {
 				return nil, change, ErrNeedCustomer
 			}
-			credit = credit.Add(amt)
+			if err := s.checkBoundTender(ctx, tenantID, customer.ID, pi, amt, &credit); err != nil {
+				return nil, change, err
+			}
 		}
 		sum = sum.Add(amt)
 		out = append(out, p)
@@ -349,6 +351,23 @@ func (s *Service) paymentRows(ctx context.Context, tenantID uint64, customer *cu
 		}
 	}
 	return out, change.Round(2), nil
+}
+
+// checkBoundTender runs the extra rule a customer-bound method carries:
+// credit accrues against the account limit; loyalty draws on the points
+// balance (refused when the loyalty module is off or points run short).
+func (s *Service) checkBoundTender(ctx context.Context, tenantID, customerID uint64,
+	pi PaymentInput, amt decimal.Decimal, credit *decimal.Decimal) error {
+	switch pi.Method {
+	case "credit":
+		*credit = credit.Add(amt)
+	case "loyalty":
+		if s.loyalty == nil {
+			return ErrMethodDisabled
+		}
+		return s.loyalty.ValidateRedeem(ctx, tenantID, customerID, amt)
+	}
+	return nil
 }
 
 // scalePriceMatches reports whether a line's price comes from a

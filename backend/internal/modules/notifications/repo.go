@@ -70,7 +70,7 @@ func (r *Repo) LowStock(ctx context.Context, tenantID uint64, branchIDs []uint64
 	for _, row := range rows {
 		name := row.Product
 		if row.Variant != "" {
-			name += " — " + row.Variant
+			name += " - " + row.Variant
 		}
 		out = append(out, Notification{
 			Key:      fmt.Sprintf("low-stock:%d:%d:%d", row.BranchID, row.ProductID, row.VariantID),
@@ -97,14 +97,14 @@ func (r *Repo) Expiring(ctx context.Context, tenantID uint64, branchIDs []uint64
 	}
 	err := r.db.SelectContext(ctx, &rows,
 		`SELECT pb.id AS batch_id, p.name AS product, pb.batch_no, br.name AS branch,
-			pb.expiry_date AS expiry, COALESCE(DATEDIFF(pb.expiry_date, CURDATE()), 0) AS days
+			pb.expiry_date AS expiry, COALESCE(DATEDIFF(pb.expiry_date, DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)), 0) AS days
 		 FROM stock_balances b
 		 JOIN product_batches pb ON pb.id = b.batch_id
 		 JOIN products p ON p.id = b.product_id
 		 JOIN branches br ON br.id = b.branch_id
 		 WHERE b.tenant_id = ? AND b.qty > 0 AND pb.expiry_date IS NOT NULL
 		   AND pb.expiry_date > '1000-01-01'
-		   AND pb.expiry_date <= DATE_ADD(CURDATE(), INTERVAL ? DAY)`+bw+`
+		   AND pb.expiry_date <= DATE_ADD(DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR), INTERVAL ? DAY)`+bw+`
 		 GROUP BY pb.id, p.name, pb.batch_no, br.name, pb.expiry_date
 		 ORDER BY pb.expiry_date LIMIT 50`,
 		append([]any{tenantID, days}, bargs...)...)
@@ -195,7 +195,7 @@ func (r *Repo) OverdueInvoices(ctx context.Context, tenantID uint64) ([]Notifica
 		`SELECT i.public_id, i.invoice_no, s.name AS supplier, i.due_date
 		 FROM supplier_invoices i JOIN suppliers s ON s.id = i.supplier_id
 		 WHERE i.tenant_id = ? AND i.status IN ('unpaid','partial')
-		   AND i.due_date IS NOT NULL AND i.due_date < CURDATE()
+		   AND i.due_date IS NOT NULL AND i.due_date < DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)
 		 ORDER BY i.due_date LIMIT 50`, tenantID)
 	if err != nil {
 		return nil, err
@@ -231,7 +231,7 @@ func (r *Repo) Dismissed(ctx context.Context, tenantID, userID uint64) (map[stri
 	return out, nil
 }
 
-// Dismiss marks keys read (INSERT IGNORE — re-reading is a no-op).
+// Dismiss marks keys read (INSERT IGNORE - re-reading is a no-op).
 func (r *Repo) Dismiss(ctx context.Context, tenantID, userID uint64, keys []string) error {
 	for _, k := range keys {
 		if _, err := r.db.ExecContext(ctx,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Held-sales modal — park the current cart, recall or drop parked sales.
+  // Held-sales modal - park the current cart, recall or drop parked sales.
   import { desktop, type Held } from '../desktop';
   import { cart } from '../cart.svelte';
 

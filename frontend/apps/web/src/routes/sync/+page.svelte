@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Offline sync — what every till holds that has not reached the server,
+  // Offline sync - what every till holds that has not reached the server,
   // offline sales flagged for review, and uploads the server refused.
   import { page } from '$app/state';
   import { goto } from '$app/navigation';
@@ -62,7 +62,7 @@
 <div class="cards">
   <StatCard
     label="Tills online"
-    value={overview ? `${overview.online} of ${overview.terminals}` : '—'}
+    value={overview ? `${overview.online} of ${overview.terminals}` : '-'}
     icon="monitor"
     tone={overview && overview.online < overview.terminals ? 'orange' : 'green'}
   />

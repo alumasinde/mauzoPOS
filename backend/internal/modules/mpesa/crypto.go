@@ -14,7 +14,7 @@ import (
 // secretbox encrypts Daraja credentials at rest with AES-256-GCM. The key
 // comes from MPESA_CRED_KEY (falling back to ENCRYPTION_KEY); in development
 // it falls back to a derived key so the config still works out of the box
-// (production requires the env var — config validation enforces that).
+// (production requires the env var - config validation enforces that).
 type secretbox struct{ aead cipher.AEAD }
 
 func newSecretbox(key string) (*secretbox, error) {
@@ -60,7 +60,7 @@ func (s *secretbox) open(blob []byte) (string, error) {
 	nonce, ct := blob[:s.aead.NonceSize()], blob[s.aead.NonceSize():]
 	plain, err := s.aead.Open(nil, nonce, ct, nil)
 	if err != nil {
-		return "", fmt.Errorf("mpesa: credential decrypt failed — wrong MPESA_CRED_KEY?")
+		return "", fmt.Errorf("mpesa: credential decrypt failed - wrong MPESA_CRED_KEY?")
 	}
 	return string(plain), nil
 }

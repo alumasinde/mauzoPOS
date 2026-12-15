@@ -13,7 +13,7 @@ import (
 // suggestionWindow is how far back we look for sales a collection might fund.
 const suggestionWindow = 14 * 24 * time.Hour
 
-// SalesDep is what the mpesa module needs from sales — one direction only
+// SalesDep is what the mpesa module needs from sales - one direction only
 // (sales never imports mpesa; it consumes the MpesaConsumer interface).
 type SalesDep interface {
 	Get(ctx context.Context, tenantID uint64, publicID string) (sales.SaleDetail, error)
@@ -27,7 +27,7 @@ type SalesDep interface {
 func (s *Service) BindSales(dep SalesDep) { s.sales = dep }
 
 // verifyAllocation enforces the rules from the design: a collection can only
-// fund a sale when the money lines up — never on amount alone.
+// fund a sale when the money lines up - never on amount alone.
 //   - txn is a confirmed success, not already allocated
 //   - sale exists, completed (or partially returned), same tenant
 //   - branch matches when the txn carries one
@@ -83,7 +83,7 @@ func (s *Service) Allocate(ctx context.Context, tenantID, actorID uint64,
 	return nil
 }
 
-// Reallocate moves a collection between sales — a sensitive, separately-
+// Reallocate moves a collection between sales - a sensitive, separately-
 // permissioned op used to fix mis-keyed allocations.
 func (s *Service) Reallocate(ctx context.Context, tenantID, actorID uint64,
 	txnPublicID, salePublicID string) error {
@@ -123,7 +123,7 @@ type Suggestion struct {
 }
 
 // Suggestions returns, per unallocated transaction, the sales it probably
-// funded. Amount matches are surfaced as weak — a human always confirms.
+// funded. Amount matches are surfaced as weak - a human always confirms.
 func (s *Service) Suggestions(ctx context.Context, tenantID uint64) ([]Suggestion, error) {
 	txns, err := s.repo.Unallocated(ctx, tenantID, time.Now().Add(-suggestionWindow))
 	if err != nil {

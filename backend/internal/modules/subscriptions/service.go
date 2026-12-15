@@ -86,7 +86,7 @@ func (s *Service) Update(ctx context.Context, publicID string, req PlanRequest) 
 }
 
 // Assign subscribes a tenant to a plan: the open subscription is cancelled and
-// a trialing one starts. Idempotent — re-assigning the same plan is a no-op.
+// a trialing one starts. Idempotent - re-assigning the same plan is a no-op.
 func (s *Service) Assign(ctx context.Context, tenantID uint64, planPublicID string) (Subscription, error) {
 	p, err := s.repo.PlanByPublicID(ctx, planPublicID)
 	if err != nil {

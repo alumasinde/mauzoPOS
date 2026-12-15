@@ -1,4 +1,4 @@
-# ADR 0003 — Tax engine and KRA eTIMS (OSCU)
+# ADR 0003 - Tax engine and KRA eTIMS (OSCU)
 
 Status: accepted (Phase 10)
 
@@ -11,7 +11,7 @@ problem that cannot be undone.
 
 ## Decisions
 
-1. **Tax types, not free rates.** Products carry a KRA tax type (A–E). Rates are
+1. **Tax types, not free rates.** Products carry a KRA tax type (A-E). Rates are
    effective-dated rows (`tax_rates`); a sale stores the code and rate it was charged
    (`sale_items.tax_code`, `tax_rate`). An hourly job moves `products.vat_rate` (what tills
    price with, also offline) to the rate in force. Prices are VAT-inclusive; tax is computed
@@ -30,7 +30,7 @@ problem that cannot be undone.
    - 994 on a resend → KRA has it; marked *review*; 994 on a first send → our counter was
      behind; skip ahead;
    - rejected (data) → number released and reused by the next invoice;
-   - device refused (900–903) → device in error, retried every 10 min, recovers by itself.
+   - device refused (900-903) → device in error, retried every 10 min, recovers by itself.
    An unsettled numbered invoice blocks the ones behind it, so numbers stay in order.
 5. **Credit notes, never deletions.** Refunds and voids become `rcptTyCd = R` invoices
    pointing at the original's number and wait until the original is signed. A sale voided
@@ -42,7 +42,7 @@ problem that cannot be undone.
 
 ## Consequences
 
-- One slow or broken invoice holds a branch's queue until it is settled — by design, since
+- One slow or broken invoice holds a branch's queue until it is settled - by design, since
   numbers must stay in order. The eTIMS page surfaces it with the KRA answer.
 - Rotating `ENCRYPTION_KEY` requires re-initialising devices.
 - Everything is tested against `etims/etimstest`, a fake OSCU that enforces headers,

@@ -5,7 +5,7 @@
   // view: amount due (big), method cards, the method's panel, Complete.
   // Cash is one tap on the note given and the sale completes; M-Pesa opens on
   // the payments that just reached this till. A refusal a supervisor can
-  // clear asks for the PIN and pays again. Keys: F1–F4 method, Enter
+  // clear asks for the PIN and pays again. Keys: F1-F4 method, Enter
   // complete, Esc back.
   import { Icon } from '@mauzo/ui';
   import { onMount, untrack } from 'svelte';
@@ -46,9 +46,13 @@
   let busy = $state(false);
   let error = $state('');
   let cash = $state<CashPanel | null>(null);
+  // Age gate: restricted lines need a confirm before the sale posts.
+  let ageAsk = $state(false);
 
   const online = $derived(pulse.status?.online ?? true);
-  const needsCustomer = $derived(tender.lines.some((l) => l.method === 'credit') && !cart.customerID);
+  const needsCustomer = $derived(
+    tender.lines.some((l) => l.method === 'credit' || l.method === 'loyalty') && !cart.customerID,
+  );
 
   onMount(async () => {
     await paymethods.load();
@@ -70,6 +74,10 @@
 
   async function complete() {
     if (!bridge || busy || !tender.settled || needsCustomer) return;
+    if (cart.minAge > 0 && !cart.ageVerified) {
+      ageAsk = true;
+      return;
+    }
     busy = true;
     error = '';
     // At most one supervisor round per press: approve, then pay again.
@@ -84,6 +92,7 @@
           '',
           cart.buyerPIN,
           cart.buyerName,
+          cart.ageVerified,
         );
         for (const l of tender.lines)
           if (l.method === 'mpesa' && l.reference) mpesafeed.dropByTrans(l.reference);
@@ -172,6 +181,27 @@
     <footer>
       {#if needsCustomer}<p class="err">Pick the customer to charge their account.</p>{/if}
       {#if error}<p class="err">{error}</p>{/if}
+      {#if ageAsk}
+        <div class="ageask">
+          <p>
+            <Icon name="alert" size={20} /> Confirm the customer is <strong>{cart.minAge} or older</strong> - this
+            sale has age-restricted items.
+          </p>
+          <div class="agerow">
+            <button class="back" onclick={() => (ageAsk = false)}>Cancel</button>
+            <button
+              class="complete"
+              onclick={() => {
+                cart.ageVerified = true;
+                ageAsk = false;
+                void complete();
+              }}
+            >
+              <Icon name="check" size={20} /> Age confirmed - complete sale
+            </button>
+          </div>
+        </div>
+      {/if}
       <button class="complete" disabled={!tender.settled || busy || needsCustomer} onclick={complete}>
         {#if busy}
           Completing…
@@ -229,6 +259,24 @@
     padding: 12px 18px 16px;
     background: var(--color-surface);
     border-top: 1px solid var(--color-border);
+  }
+  .ageask {
+    padding: 10px 12px;
+    border: 1px solid var(--color-warn, #b45309);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, #f59e0b 12%, transparent);
+  }
+  .ageask p {
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .agerow {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 8px;
   }
   .err {
     margin: 0;

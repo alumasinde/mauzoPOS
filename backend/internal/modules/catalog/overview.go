@@ -115,7 +115,7 @@ func (s *Service) lowStock(ctx context.Context, o *Overview, tenantID uint64) er
 // day by day backwards from the current balance to get each day's close.
 func (s *Service) lowStockTrend(ctx context.Context, o *Overview, tenantID uint64,
 	low func(map[pb]decimal.Decimal) int, cur map[pb]decimal.Decimal) error {
-	since := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, -overviewWindowDays+1)
+	since := time.Now().UTC().Add(3*time.Hour).Truncate(24*time.Hour).AddDate(0, 0, -overviewWindowDays+1)
 	type deltaRow struct {
 		BranchID  uint64          `db:"branch_id"`
 		ProductID uint64          `db:"product_id"`
@@ -124,9 +124,9 @@ func (s *Service) lowStockTrend(ctx context.Context, o *Overview, tenantID uint6
 	}
 	var deltas []deltaRow
 	if err := s.db.SelectContext(ctx, &deltas,
-		`SELECT branch_id, product_id, DATE(created_at) AS d, SUM(qty) AS qty
+		`SELECT branch_id, product_id, DATE(created_at + INTERVAL 3 HOUR) AS d, SUM(qty) AS qty
 		 FROM stock_movements WHERE tenant_id = ? AND created_at >= ?
-		 GROUP BY branch_id, product_id, DATE(created_at)`, tenantID, since); err != nil {
+		 GROUP BY branch_id, product_id, DATE(created_at + INTERVAL 3 HOUR)`, tenantID, since); err != nil {
 		return err
 	}
 	byDay := map[string]map[pb]decimal.Decimal{}
@@ -139,7 +139,7 @@ func (s *Service) lowStockTrend(ctx context.Context, o *Overview, tenantID uint6
 		byDay[key][k] = byDay[key][k].Add(d.Qty)
 	}
 	counts := map[string]int{}
-	day := time.Now().UTC().Truncate(24 * time.Hour)
+	day := time.Now().UTC().Add(3 * time.Hour).Truncate(24 * time.Hour)
 	for i := 0; i < overviewWindowDays; i++ {
 		key := day.Format("2006-01-02")
 		counts[key] = low(cur)
@@ -158,7 +158,7 @@ func (s *Service) lowStockTrend(ctx context.Context, o *Overview, tenantID uint6
 }
 
 // statusTrends replays the cumulative catalogue size per current status over
-// the window — i.e. on day D, how many of today's active (or archived)
+// the window - i.e. on day D, how many of today's active (or archived)
 // products had been created. Archive dates are not tracked, so this is the
 // honest per-status history we can derive.
 func (s *Service) statusTrends(ctx context.Context, o *Overview, tenantID uint64) error {
@@ -168,10 +168,10 @@ func (s *Service) statusTrends(ctx context.Context, o *Overview, tenantID uint64
 		N      int       `db:"n"`
 	}
 	var rows []row
-	since := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, -overviewWindowDays+1)
+	since := time.Now().UTC().Add(3*time.Hour).Truncate(24*time.Hour).AddDate(0, 0, -overviewWindowDays+1)
 	if err := s.db.SelectContext(ctx, &rows,
-		`SELECT status, DATE(created_at) AS d, COUNT(*) AS n FROM products
-		 WHERE tenant_id = ? AND created_at >= ? GROUP BY status, DATE(created_at)`,
+		`SELECT status, DATE(created_at + INTERVAL 3 HOUR) AS d, COUNT(*) AS n FROM products
+		 WHERE tenant_id = ? AND created_at >= ? GROUP BY status, DATE(created_at + INTERVAL 3 HOUR)`,
 		tenantID, since); err != nil {
 		return err
 	}
@@ -201,7 +201,7 @@ func (s *Service) statusTrends(ctx context.Context, o *Overview, tenantID uint64
 }
 
 // cumulative walks the window from `since`, adding each day's new rows to a
-// running baseline — the series ends at the current count.
+// running baseline - the series ends at the current count.
 func cumulative(days int, since time.Time, base int, added map[string]int) []int {
 	trend := make([]int, 0, days)
 	day := since

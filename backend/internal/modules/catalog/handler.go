@@ -25,7 +25,7 @@ func NewHandler(svc *Service, tax *TaxonomyService) *Handler {
 	return &Handler{svc: svc, tax: tax}
 }
 
-// Overview handles GET /t/catalog/overview — KPI cards on the products page.
+// Overview handles GET /t/catalog/overview - KPI cards on the products page.
 func (h *Handler) Overview(w http.ResponseWriter, r *http.Request) {
 	a, ok := identity.ActorFrom(r.Context())
 	if !ok || a.TenantID == 0 {

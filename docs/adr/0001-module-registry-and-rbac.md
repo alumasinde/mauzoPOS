@@ -1,4 +1,4 @@
-# ADR 0001 — Module registry, roles & permissions
+# ADR 0001 - Module registry, roles & permissions
 
 - **Status:** accepted (Phase 3)
 - **Date:** 2026-11-23

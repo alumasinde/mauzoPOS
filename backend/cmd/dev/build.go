@@ -93,12 +93,12 @@ func runDoctor() error {
 	tool("node", "install Node 20+", "--version")
 	tool("pnpm", "npm i -g pnpm", "--version")
 	_, werr := exec.LookPath("wails")
-	check("wails (optional)", werr == nil, map[bool]string{true: "installed — POS live reload",
-		false: "not installed — go install github.com/wailsapp/wails/v2/cmd/wails@latest"}[werr == nil])
+	check("wails (optional)", werr == nil, map[bool]string{true: "installed - POS live reload",
+		false: "not installed - go install github.com/wailsapp/wails/v2/cmd/wails@latest"}[werr == nil])
 	check("frontend deps", fileExists(filepath.Join(p.frontend, "node_modules")), "frontend/node_modules (dev installs it)")
 
 	envOK := fileExists(filepath.Join(p.backend, ".env"))
-	check("backend/.env", envOK, map[bool]string{true: "present", false: "missing — dev creates it from .env.example"}[envOK])
+	check("backend/.env", envOK, map[bool]string{true: "present", false: "missing - dev creates it from .env.example"}[envOK])
 	if envOK {
 		cfg, err := loadConfig(p)
 		if err == nil {
@@ -107,7 +107,7 @@ func runDoctor() error {
 			conn, cerr := db.Open(ctx, cfg.DB, cfg.DB.Name)
 			detail := fmt.Sprintf("%s@%s:%d/%s", cfg.DB.User, cfg.DB.Host, cfg.DB.Port, cfg.DB.Name)
 			if cerr != nil {
-				detail += " — " + cerr.Error()
+				detail += " - " + cerr.Error()
 			} else {
 				_ = conn.Close()
 			}
@@ -121,7 +121,7 @@ func runDoctor() error {
 		detail := "free"
 		if !free {
 			pid, image := portOwner(port)
-			detail = fmt.Sprintf("in use by %s (PID %d) — dev stops it if it is a previous run", orDash(image), pid)
+			detail = fmt.Sprintf("in use by %s (PID %d) - dev stops it if it is a previous run", orDash(image), pid)
 		}
 		fmt.Printf("  %s %-22s %s\n", map[bool]string{true: paint("1;32", "✓"), false: paint("1;33", "!")}[free],
 			fmt.Sprintf("port %d (%s)", port, svc), detail)

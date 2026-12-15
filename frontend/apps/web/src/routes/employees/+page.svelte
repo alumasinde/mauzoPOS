@@ -133,7 +133,7 @@
       {#if row.all_branches}
         <Badge tone="info">All branches</Badge>
       {:else}
-        {row.branches.map((b) => b.name).join(', ') || '—'}
+        {row.branches.map((b) => b.name).join(', ') || '-'}
       {/if}
     {:else if col.key === 'status'}
       <StatusDot status={row.status === 'active' ? 'ok' : 'error'} label={row.status} />

@@ -183,7 +183,7 @@ func TestEncodeESCPOS(t *testing.T) {
 	// Text is always 7-bit (no mojibake). Drawer-kick timings and raster
 	// bits are binary, so check a job without them.
 	plain := SampleDoc()
-	plain.Items[0].Name = "Café – Jambo"
+	plain.Items[0].Name = "Café - Jambo"
 	for _, c := range EncodeESCPOS(Render(b.Template, plain), PrintOptions{Cut: true}) {
 		if c >= 0x80 {
 			t.Fatalf("non-ASCII byte 0x%X in printer stream", c)
@@ -209,7 +209,7 @@ func TestQRCommand(t *testing.T) {
 }
 
 func TestASCII(t *testing.T) {
-	if got := ASCII("Café – “Jambo” × 2 · ok"); got != `Cafe - "Jambo" x 2 - ok` {
+	if got := ASCII("Café - “Jambo” × 2 · ok"); got != `Cafe - "Jambo" x 2 - ok` {
 		t.Errorf("ASCII: %q", got)
 	}
 	if got := ASCII("中"); got != "?" {

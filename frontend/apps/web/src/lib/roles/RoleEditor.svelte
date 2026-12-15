@@ -52,7 +52,7 @@
     try {
       if (role) await api.patch(`/api/v1/t/roles/${role.id}`, body);
       else await api.post('/api/v1/t/roles', body);
-      toast.success(role ? 'Role updated — affected users are updated immediately' : 'Role created');
+      toast.success(role ? 'Role updated - affected users are updated immediately' : 'Role created');
       open = false;
       onsaved();
     } catch (e) {
@@ -63,7 +63,7 @@
   }
 </script>
 
-<Modal bind:open title={role ? `Role — ${role.name}` : 'New role'} locked={saving} size="lg">
+<Modal bind:open title={role ? `Role - ${role.name}` : 'New role'} locked={saving} size="lg">
   <div class="grid">
     {#if readonly}
       <p class="note">The owner role always holds every permission and cannot be changed.</p>

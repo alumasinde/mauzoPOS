@@ -1,4 +1,4 @@
-// Package tax owns the KRA tax types (A–E) and their effective-dated rates.
+// Package tax owns the KRA tax types (A-E) and their effective-dated rates.
 // Rates are set by law, so they are platform-wide: platform admins record a
 // change with the date it takes effect; sales use the rate in force on the
 // day they were made.
@@ -57,7 +57,7 @@ type TypeView struct {
 var (
 	ErrBadCode   = httpx.NewError(422, "tax_code_invalid", "Tax type must be one of A, B, C, D, E.")
 	ErrBadRate   = httpx.NewError(422, "tax_rate_invalid", "The rate must be between 0 and 100.")
-	ErrPastDate  = httpx.NewError(422, "tax_rate_past", "A rate change cannot take effect before today — past sales keep the rate they were charged.")
+	ErrPastDate  = httpx.NewError(422, "tax_rate_past", "A rate change cannot take effect before today - past sales keep the rate they were charged.")
 	ErrNotFuture = httpx.NewError(409, "tax_rate_in_force", "Only a change that has not taken effect yet can be removed.")
 	ErrNotFound  = httpx.ErrNotFound
 )

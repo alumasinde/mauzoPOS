@@ -170,7 +170,7 @@ func TestOutboxUploadDeadLettersAndReview(t *testing.T) {
 	unknown := f.sale("1", "", "100.00", func(m map[string]any) {
 		m["lines"] = []map[string]any{{"product_id": security.NewPublicID(), "qty": "1"}}
 	})
-	// 50 off a 200 line is 25 % — above the cashier's 5 %.
+	// 50 off a 200 line is 25 % - above the cashier's 5 %.
 	supervised := f.sale("2", "50", "150.00", func(m map[string]any) {
 		m["supervisor_id"] = f.super
 		m["supervisor_grant"] = "expired-or-unknown-grant"

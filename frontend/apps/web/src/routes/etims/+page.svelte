@@ -1,5 +1,5 @@
 <script lang="ts">
-  // KRA eTIMS — set up each branch's OSCU device and watch every fiscal
+  // KRA eTIMS - set up each branch's OSCU device and watch every fiscal
   // invoice. Sales are signed at checkout; anything KRA could not take right
   // away is resent in order by the background worker.
   import { page } from '$app/state';
@@ -50,7 +50,7 @@
       counts = await etimsApi.sendNow();
       toast.success(
         counts.pending
-          ? `${counts.pending} still waiting — KRA may be slow; the worker keeps trying.`
+          ? `${counts.pending} still waiting - KRA may be slow; the worker keeps trying.`
           : 'All invoices sent.',
       );
       reloadKey++;

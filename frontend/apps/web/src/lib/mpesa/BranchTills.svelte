@@ -31,7 +31,7 @@
     try {
       const out = await mpesaApi.saveBranchTills(rows.filter((r) => r.short_code.trim() && r.branch_id));
       rows = out.map((x) => ({ short_code: x.short_code, branch_id: x.branch_id }));
-      toast.success('Till numbers saved — tills only see their own branch’s payments');
+      toast.success('Till numbers saved - tills only see their own branch’s payments');
     } catch (e) {
       toast.error(e instanceof ApiError ? e.message : 'Could not save');
     } finally {

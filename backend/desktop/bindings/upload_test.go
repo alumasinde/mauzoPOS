@@ -81,7 +81,7 @@ func queueOffline(t *testing.T, app *App, n int) {
 	url := app.settings.APIBaseURL
 	app.settings.APIBaseURL = "http://127.0.0.1:1"
 	for i := 0; i < n; i++ {
-		if res, err := app.Pay(cashPay, cart, "", "", "", "", "", ""); err != nil || !res.Offline {
+		if res, err := app.Pay(cashPay, cart, "", "", "", "", "", "", false); err != nil || !res.Offline {
 			t.Fatalf("queue: %+v %v", res, err)
 		}
 	}
@@ -264,7 +264,7 @@ func TestOfflineSupervisorAndHeartbeatReport(t *testing.T) {
 	srv := newFakeServer(t)
 	app, _ := newPrintApp(t, "http://127.0.0.1:1", false)
 	app.rememberGrant(offlineGrantPrefix+"abc", "sup-1")
-	if _, err := app.Pay(cashPay, cart, "", "", offlineGrantPrefix+"abc", "manager ok", "", ""); err != nil {
+	if _, err := app.Pay(cashPay, cart, "", "", offlineGrantPrefix+"abc", "manager ok", "", "", false); err != nil {
 		t.Fatal(err)
 	}
 	app.settings.APIBaseURL = srv.URL
@@ -330,12 +330,12 @@ func TestBackoffBounds(t *testing.T) {
 func TestBuyerPINCheckedAndCarried(t *testing.T) {
 	srv := newFakeServer(t)
 	app, _ := newPrintApp(t, srv.URL, false)
-	if _, err := app.Pay(cashPay, cart, "", "", "", "", "P05123", "Acme"); err == nil {
+	if _, err := app.Pay(cashPay, cart, "", "", "", "", "P05123", "Acme", false); err == nil {
 		t.Fatal("a malformed PIN was accepted")
 	}
 	url := app.settings.APIBaseURL
 	app.settings.APIBaseURL = "http://127.0.0.1:1"
-	if res, err := app.Pay(cashPay, cart, "", "", "", "", " p051234567x ", "Acme Ltd"); err != nil || !res.Offline {
+	if res, err := app.Pay(cashPay, cart, "", "", "", "", " p051234567x ", "Acme Ltd", false); err != nil || !res.Offline {
 		t.Fatalf("pay: %+v %v", res, err)
 	}
 	app.settings.APIBaseURL = url

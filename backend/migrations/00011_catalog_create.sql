@@ -145,7 +145,7 @@ CREATE TABLE product_components (
     CONSTRAINT fk_components_component FOREIGN KEY (component_id) REFERENCES products (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Product images. `path` is opaque to the DB — the service's ImageStore
+-- Product images. `path` is opaque to the DB - the service's ImageStore
 -- interface decides where bytes live (local disk now, object storage later).
 CREATE TABLE product_images (
     id         BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

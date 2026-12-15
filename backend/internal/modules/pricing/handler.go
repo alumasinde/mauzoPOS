@@ -117,7 +117,7 @@ func (h *Handler) DeleteList(w http.ResponseWriter, r *http.Request) {
 
 // ---- quote + history -------------------------------------------------------------
 
-// Quote handles POST /t/pricing/quote — resolves list prices and applies
+// Quote handles POST /t/pricing/quote - resolves list prices and applies
 // live promotions to a basket.
 func (h *Handler) Quote(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)

@@ -1,4 +1,4 @@
-// Phase 5 — pricing & promotions types (mirror backend DTOs).
+// Phase 5 - pricing & promotions types (mirror backend DTOs).
 
 export interface PriceList {
   id: string;

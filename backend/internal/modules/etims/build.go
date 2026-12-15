@@ -73,7 +73,7 @@ func lineRate(l SaleLine, rates map[string]decimal.Decimal) decimal.Decimal {
 
 // buildDocument turns a document into the saveTrnsSalesOsdc body. Every
 // amount is rounded per line and the header totals are the sums of the
-// rounded lines — KRA checks that they tie exactly.
+// rounded lines - KRA checks that they tie exactly.
 func buildDocument(dev Device, h docHead, lines []docLine, rates map[string]decimal.Decimal) (map[string]any, decimal.Decimal, error) {
 	if len(lines) == 0 {
 		return nil, decimal.Zero, fmt.Errorf("the document has no lines")

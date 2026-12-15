@@ -65,7 +65,7 @@ func setup(t *testing.T) fixture {
 		t.Fatal(err)
 	}
 
-	// Cashier role — pos perms, no discount/refund limits.
+	// Cashier role - pos perms, no discount/refund limits.
 	if _, err := conn.ExecContext(ctx,
 		`INSERT INTO roles (tenant_id, public_id, code, name, is_system) VALUES (?, ?, 'cashier', 'Cashier', 0)`,
 		tenantID, security.NewPublicID()); err != nil {
@@ -162,7 +162,7 @@ func baseInput(f fixture) sales.CompleteInput {
 }
 
 // A cash sale: totals recomputed server-side, change computed, stock
-// decremented, receipt numbered — all atomically.
+// decremented, receipt numbered - all atomically.
 func TestCompleteCashSale(t *testing.T) {
 	f := setup(t)
 	d, dup, err := f.svc.Complete(f.ctx, baseInput(f))
@@ -196,7 +196,7 @@ func TestCompleteCashSale(t *testing.T) {
 	}
 }
 
-// A retry with the same idempotency key returns the original sale — no
+// A retry with the same idempotency key returns the original sale - no
 // second row, no second stock decrement.
 func TestIdempotentRetry(t *testing.T) {
 	f := setup(t)
@@ -218,7 +218,7 @@ func TestIdempotentRetry(t *testing.T) {
 		t.Fatalf("sales rows %d", n)
 	}
 	if got := f.balance(t); !got.Equal(decimal.NewFromInt(48)) {
-		t.Fatalf("stock %s want 48 — double decrement", got)
+		t.Fatalf("stock %s want 48 - double decrement", got)
 	}
 }
 
@@ -278,7 +278,7 @@ func TestCreditSaleAndLimit(t *testing.T) {
 	if _, _, err := f.svc.Complete(f.ctx, in); !errors.Is(err, sales.ErrCreditExceeded) {
 		t.Fatalf("over limit: %v", err)
 	}
-	// Raise the limit — sale goes through, balance tracked.
+	// Raise the limit - sale goes through, balance tracked.
 	if _, err := f.conn.ExecContext(f.ctx,
 		`UPDATE customers SET credit_limit = 500.00 WHERE public_id = ?`, custPub); err != nil {
 		t.Fatal(err)
@@ -299,7 +299,7 @@ func TestCreditSaleAndLimit(t *testing.T) {
 	}
 }
 
-// Void: payments voided, stock restored, status + audit — one transaction.
+// Void: payments voided, stock restored, status + audit - one transaction.
 func TestVoidSale(t *testing.T) {
 	f := setup(t)
 	d, _, err := f.svc.Complete(f.ctx, baseInput(f))
@@ -315,7 +315,7 @@ func TestVoidSale(t *testing.T) {
 		t.Fatalf("status %v", got.Sale.Status)
 	}
 	if b := f.balance(t); !b.Equal(decimal.NewFromInt(50)) {
-		t.Fatalf("stock %s want 50 — void did not restock", b)
+		t.Fatalf("stock %s want 50 - void did not restock", b)
 	}
 	var voided int
 	if err := f.conn.GetContext(f.ctx, &voided,
@@ -403,14 +403,14 @@ func TestAtomicRollback(t *testing.T) {
 		var n int
 		if err := f.conn.GetContext(f.ctx, &n,
 			`SELECT COUNT(*) FROM `+tbl+` WHERE tenant_id = ?`, f.tenantID); err != nil || n != 0 {
-			t.Fatalf("%s rows %d — partial write leaked", tbl, n)
+			t.Fatalf("%s rows %d - partial write leaked", tbl, n)
 		}
 	}
 	var saleMoves int
 	if err := f.conn.GetContext(f.ctx, &saleMoves,
 		`SELECT COUNT(*) FROM stock_movements WHERE tenant_id = ? AND kind = 'sale'`,
 		f.tenantID); err != nil || saleMoves != 0 {
-		t.Fatalf("sale movements %d — partial write leaked", saleMoves)
+		t.Fatalf("sale movements %d - partial write leaked", saleMoves)
 	}
 	if b := f.balance(t); !b.Equal(decimal.NewFromInt(50)) {
 		t.Fatalf("stock %s", b)

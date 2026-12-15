@@ -48,6 +48,7 @@ type Category struct {
 	ParentID  *uint64   `db:"parent_id"`
 	Name      string    `db:"name"`
 	Sort      int       `db:"sort"`
+	MinAge    *int      `db:"min_age"` // age restriction for every product without its own
 	CreatedAt time.Time `db:"created_at"`
 	// ProductCount is populated by ListCategories only.
 	ProductCount int `db:"product_count"`
@@ -102,11 +103,14 @@ type Product struct {
 	EtimsQtyUnit   *string          `db:"etims_qty_unit"`
 	OriginCountry  *string          `db:"origin_country"`
 	Deposit        *decimal.Decimal `db:"deposit"`
-	TrackStock     bool             `db:"track_stock"`
-	Attributes     *json.RawMessage `db:"attributes"`
-	Status         string           `db:"status"`
-	CreatedAt      time.Time        `db:"created_at"`
-	UpdatedAt      time.Time        `db:"updated_at"`
+	// MinAge restricts the sale to buyers at least this old (liquor module);
+	// nil falls back to the category's min_age, both nil = unrestricted.
+	MinAge     *int             `db:"min_age"`
+	TrackStock bool             `db:"track_stock"`
+	Attributes *json.RawMessage `db:"attributes"`
+	Status     string           `db:"status"`
+	CreatedAt  time.Time        `db:"created_at"`
+	UpdatedAt  time.Time        `db:"updated_at"`
 
 	// Hydrated on single-product reads only.
 	Variants   []Variant   `db:"-"`

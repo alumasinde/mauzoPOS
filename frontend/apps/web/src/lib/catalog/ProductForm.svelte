@@ -42,6 +42,7 @@
   let taxCode = $state('');
   let etims = $state<EtimsAttrs>(etimsOf(null));
   let deposit = $state('');
+  let minAge = $state('');
   let trackStock = $state(true);
   let variants = $state<VariantRow[]>([]);
   let barcodes = $state<BarcodeRow[]>([]);
@@ -71,6 +72,7 @@
     taxCode = p ? (p.tax_code ?? '') : 'B'; // new products default to standard VAT
     etims = etimsOf(p);
     deposit = p?.deposit ?? '';
+    minAge = p?.min_age != null ? String(p.min_age) : '';
     trackStock = p?.track_stock ?? true;
     variants = p?.variants.map((v) => ({ name: v.name, sku: v.sku ?? '', price: v.price ?? '' })) ?? [];
     barcodes =
@@ -103,6 +105,7 @@
       tax_code: taxCode,
       ...etims,
       deposit,
+      min_age: minAge === '' ? null : Number(minAge),
       track_stock: trackStock,
       attributes: Object.keys(attributes).length ? attributes : undefined,
       variants: variants
@@ -112,7 +115,7 @@
         .filter((b) => b.code.trim())
         .map((b) => ({
           code: b.code.trim(),
-          variant_id: b.variant || null, // name during create — server resolves
+          variant_id: b.variant || null, // name during create - server resolves
           pack_qty: b.pack_qty || '1',
         })),
       components: isComposite
@@ -158,21 +161,21 @@
     <label class="field">
       <span>Category</span>
       <select bind:value={categoryId}>
-        <option value="">—</option>
+        <option value="">-</option>
         {#each categories as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
       </select>
     </label>
     <label class="field">
       <span>Brand</span>
       <select bind:value={brandId}>
-        <option value="">—</option>
+        <option value="">-</option>
         {#each brands as b (b.id)}<option value={b.id}>{b.name}</option>{/each}
       </select>
     </label>
     <label class="field">
       <span>Unit{weighted ? ' *' : ''}</span>
       <select bind:value={unitCode}>
-        <option value="">—</option>
+        <option value="">-</option>
         {#each units as u (u.id)}<option value={u.code}>{u.name} ({u.code})</option>{/each}
       </select>
       {#if errors.unit_code}<small class="err">{errors.unit_code}</small>{/if}
@@ -189,6 +192,12 @@
       <TextField label="VAT rate %" bind:value={vatRate} placeholder="16" error={errors.vat_rate} />
     {/if}
     <TextField label="Deposit (e.g. bottle)" bind:value={deposit} placeholder="0.00" />
+    <TextField
+      label="Min buyer age (liquor)"
+      bind:value={minAge}
+      placeholder="blank = inherit category"
+      error={errors.min_age}
+    />
     <div class="switch">
       <Switch
         checked={trackStock}

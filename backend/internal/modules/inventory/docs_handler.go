@@ -78,7 +78,7 @@ func (h *DocsHandler) GetAdjustment(w http.ResponseWriter, r *http.Request) {
 }
 
 // DecideAdjustment handles POST /t/inventory/adjustments/{id}/approve and
-// .../reject — the approval gate before posting.
+// .../reject - the approval gate before posting.
 func (h *DocsHandler) DecideAdjustment(approve bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		a, ok := actor(r)
@@ -95,7 +95,7 @@ func (h *DocsHandler) DecideAdjustment(approve bool) http.HandlerFunc {
 	}
 }
 
-// PostAdjustment handles POST /t/inventory/adjustments/{id}/post — writes the
+// PostAdjustment handles POST /t/inventory/adjustments/{id}/post - writes the
 // ledger movements and balances for an approved adjustment.
 func (h *DocsHandler) PostAdjustment(w http.ResponseWriter, r *http.Request) {
 	a, ok := actor(r)
@@ -168,7 +168,7 @@ func (h *DocsHandler) GetTransfer(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, trResponse(row))
 }
 
-// SendTransfer handles POST /t/inventory/transfers/{id}/send — deducts stock
+// SendTransfer handles POST /t/inventory/transfers/{id}/send - deducts stock
 // at the source branch.
 func (h *DocsHandler) SendTransfer(w http.ResponseWriter, r *http.Request) {
 	a, ok := actor(r)
@@ -247,7 +247,7 @@ func (h *DocsHandler) ListCounts(w http.ResponseWriter, r *http.Request) {
 	httpx.List(w, out, page.Meta(total))
 }
 
-// CreateCount handles POST /t/inventory/counts — snapshots expected stock.
+// CreateCount handles POST /t/inventory/counts - snapshots expected stock.
 func (h *DocsHandler) CreateCount(w http.ResponseWriter, r *http.Request) {
 	a, ok := actor(r)
 	if !ok {
@@ -282,7 +282,7 @@ func (h *DocsHandler) GetCount(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, cntResponse(row))
 }
 
-// SetCounted handles PUT /t/inventory/counts/{id}/items — records physical
+// SetCounted handles PUT /t/inventory/counts/{id}/items - records physical
 // counts keyed by item public id.
 func (h *DocsHandler) SetCounted(w http.ResponseWriter, r *http.Request) {
 	a, ok := actor(r)
@@ -305,7 +305,7 @@ func (h *DocsHandler) SetCounted(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, cntResponse(row))
 }
 
-// PostCount handles POST /t/inventory/counts/{id}/post — writes variance
+// PostCount handles POST /t/inventory/counts/{id}/post - writes variance
 // adjustments to the ledger.
 func (h *DocsHandler) PostCount(w http.ResponseWriter, r *http.Request) {
 	a, ok := actor(r)

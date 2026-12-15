@@ -3,7 +3,7 @@
 //	go run ./cmd/migrate up|down|status|seed|create <name> [-test]
 //	go run ./cmd/migrate admin <email> <name>
 //
-// "admin" creates a platform super-admin — how a production install gets its
+// "admin" creates a platform super-admin - how a production install gets its
 // first one (the development seed's demo admin is never created there). The
 // password comes from ADMIN_PASSWORD or, when unset, the first line of stdin.
 package main

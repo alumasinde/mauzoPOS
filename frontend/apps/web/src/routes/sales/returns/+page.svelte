@@ -54,8 +54,8 @@
     {:else if col.key === 'when'}{formatDate(r.created_at)}
     {:else if col.key === 'method'}<span class="cap">{r.refund_method}</span>
     {:else if col.key === 'amount'}<span class="num">{formatMoney(r.refund_amount)}</span>
-    {:else if col.key === 'cashier'}{r.cashier || '—'}
-    {:else if col.key === 'reason'}{r.reason || '—'}
+    {:else if col.key === 'cashier'}{r.cashier || '-'}
+    {:else if col.key === 'reason'}{r.reason || '-'}
     {/if}
   {/snippet}
 </DataTable>

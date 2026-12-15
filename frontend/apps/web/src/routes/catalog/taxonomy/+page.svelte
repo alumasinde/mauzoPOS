@@ -25,6 +25,7 @@
   let catName = $state('');
   let catParent = $state('');
   let catSort = $state('0');
+  let catMinAge = $state('');
   let saving = $state(false);
 
   // ---- brand modal state ----------------------------------------------------
@@ -34,7 +35,7 @@
 
   const parentName = $derived.by(() => {
     const m = new Map(categories.map((c) => [c.id, c.name]));
-    return (id: string | null) => (id ? (m.get(id) ?? '—') : '—');
+    return (id: string | null) => (id ? (m.get(id) ?? '-') : '-');
   });
 
   async function load() {
@@ -57,13 +58,19 @@
     catName = c?.name ?? '';
     catParent = c?.parent_id ?? '';
     catSort = String(c?.sort ?? 0);
+    catMinAge = c?.min_age != null ? String(c.min_age) : '';
     catOpen = true;
   }
 
   async function saveCat() {
     saving = true;
     try {
-      const body = { name: catName, parent_id: catParent || null, sort: Number(catSort) || 0 };
+      const body = {
+        name: catName,
+        parent_id: catParent || null,
+        sort: Number(catSort) || 0,
+        min_age: catMinAge === '' ? null : Number(catMinAge),
+      };
       if (catTarget) await api.patch(`/api/v1/t/catalog/categories/${catTarget.id}`, body);
       else await api.post('/api/v1/t/catalog/categories', body);
       toast.success('Category saved');
@@ -128,7 +135,7 @@
   ];
 </script>
 
-<svelte:head><title>Catalogue settings — Mauzo</title></svelte:head>
+<svelte:head><title>Catalogue settings - Mauzo</title></svelte:head>
 
 <div class="taxset">
   <PageHeader
@@ -218,13 +225,14 @@
     <label class="fld">
       <span>Parent category</span>
       <Select bind:value={catParent}>
-        <option value="">— none (top level) —</option>
+        <option value="">- none (top level) -</option>
         {#each categories.filter((c) => c.id !== catTarget?.id) as c (c.id)}<option value={c.id}>
             {c.name}
           </option>{/each}
       </Select>
     </label>
     <TextField label="Sort order" type="number" bind:value={catSort} />
+    <TextField label="Min buyer age (liquor)" type="number" bind:value={catMinAge} placeholder="blank = no restriction" />
     {#snippet footer()}
       <Button variant="ghost" onclick={() => (catOpen = false)}>Cancel</Button>
       <Button onclick={saveCat} disabled={saving || !catName.trim()}>Save</Button>

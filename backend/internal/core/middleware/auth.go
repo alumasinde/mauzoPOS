@@ -22,7 +22,7 @@ var ErrUnauthenticated = httpx.ErrUnauthorized
 
 // Authenticate resolves the Authorization: Bearer token through a and stores
 // the actor (and tenant, for user actors) in the request context. It does not
-// check the actor type — pair it with RequireActor per route group.
+// check the actor type - pair it with RequireActor per route group.
 func Authenticate(a SessionAuthenticator) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

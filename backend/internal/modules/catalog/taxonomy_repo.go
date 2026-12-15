@@ -16,7 +16,7 @@ type TaxonomyRepo struct {
 // NewTaxonomyRepo builds a TaxonomyRepo.
 func NewTaxonomyRepo(conn *sqlx.DB) *TaxonomyRepo { return &TaxonomyRepo{db: conn} }
 
-const catCols = `id, tenant_id, public_id, parent_id, name, sort, created_at`
+const catCols = `id, tenant_id, public_id, parent_id, name, sort, min_age, created_at`
 
 // ListCategories returns a tenant's categories ordered for display.
 func (r *TaxonomyRepo) ListCategories(ctx context.Context, tenantID uint64) ([]Category, error) {
@@ -62,8 +62,8 @@ func (r *TaxonomyRepo) CategoryByID(ctx context.Context, tenantID, id uint64) (C
 // CreateCategory inserts a category.
 func (r *TaxonomyRepo) CreateCategory(ctx context.Context, c *Category) error {
 	res, err := r.db.ExecContext(ctx,
-		`INSERT INTO categories (tenant_id, public_id, parent_id, name, sort) VALUES (?, ?, ?, ?, ?)`,
-		c.TenantID, c.PublicID, c.ParentID, c.Name, c.Sort)
+		`INSERT INTO categories (tenant_id, public_id, parent_id, name, sort, min_age) VALUES (?, ?, ?, ?, ?, ?)`,
+		c.TenantID, c.PublicID, c.ParentID, c.Name, c.Sort, c.MinAge)
 	if err != nil {
 		return err
 	}
@@ -83,8 +83,8 @@ func (r *TaxonomyRepo) CreateCategory(ctx context.Context, c *Category) error {
 // UpdateCategory renames/reparents/sorts a category.
 func (r *TaxonomyRepo) UpdateCategory(ctx context.Context, c *Category) error {
 	_, err := r.db.ExecContext(ctx,
-		`UPDATE categories SET parent_id = ?, name = ?, sort = ? WHERE id = ?`,
-		c.ParentID, c.Name, c.Sort, c.ID)
+		`UPDATE categories SET parent_id = ?, name = ?, sort = ?, min_age = ? WHERE id = ?`,
+		c.ParentID, c.Name, c.Sort, c.MinAge, c.ID)
 	return err
 }
 

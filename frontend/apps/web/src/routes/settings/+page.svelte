@@ -76,7 +76,7 @@
     {rows}
     rowKey={(e) => e.key}
     {loading}
-    empty="No settings yet — run onboarding to apply profile defaults."
+    empty="No settings yet - run onboarding to apply profile defaults."
   >
     {#snippet cell(e: SettingEntry, col)}
       {#if col.key === 'key'}

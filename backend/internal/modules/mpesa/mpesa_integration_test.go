@@ -105,7 +105,7 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 
-	// sales service — only repo-backed methods are exercised here.
+	// sales service - only repo-backed methods are exercised here.
 	f.salesSvc = sales.NewService(conn, sales.NewRepo(conn), nil, nil, nil, nil, nil)
 
 	f.repo = mpesa.NewRepo(conn)
@@ -114,11 +114,11 @@ func newFixture(t *testing.T) *fixture {
 		t.Fatal(err)
 	}
 	f.svc = svc
-	mpesaSvc := svc // BindSales dep — satisfies mpesa.SalesDep
+	mpesaSvc := svc // BindSales dep - satisfies mpesa.SalesDep
 	mpesaSvc.BindSales(f.salesSvc)
 	f.salesSvc.BindMpesa(mpesaSvc)
 
-	// Daraja stub — oauth plus whatever /mpesa/* paths the test installs.
+	// Daraja stub - oauth plus whatever /mpesa/* paths the test installs.
 	f.stub = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Path == "/oauth/v1/generate" {
@@ -225,7 +225,7 @@ func TestSaveConfigMasksAndPreserves(t *testing.T) {
 		t.Fatal("callback URLs not generated")
 	}
 
-	// Re-save with masked values — stored secrets must survive.
+	// Re-save with masked values - stored secrets must survive.
 	if err := f.svc.SaveConfig(f.ctx, f.tenantID, mpesa.ConfigInput{
 		Env: "sandbox", ShortCode: "600999", ShortCodeKind: "till",
 		ConsumerKey: v.ConsumerKey, ConsumerSecret: v.ConsumerSecret, Passkey: v.Passkey,
@@ -362,7 +362,7 @@ func TestC2BConfirmInsertsAndDedupes(t *testing.T) {
 		got.PayerName != "JANE DOE" || got.Amount.String() != "1500" {
 		t.Fatalf("c2b txn: %+v", got)
 	}
-	// Same TransID again — no second row.
+	// Same TransID again - no second row.
 	f.svc.HandleC2BConfirmation(f.ctx, f.tenantID, body)
 	var n int
 	if err := f.conn.GetContext(f.ctx, &n,
@@ -386,7 +386,7 @@ func TestC2BMergesSTKRow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Daraja fires C2B for STK payments too — the pending row must merge, not
+	// Daraja fires C2B for STK payments too - the pending row must merge, not
 	// duplicate. But the C2B carries the same TransID only when the STK
 	// callback already stamped it; without it the confirmation is its own row.
 	f.svc.HandleC2BConfirmation(f.ctx, f.tenantID, c2bBody("QKR7M1", "800.00", "254712345678", "acct"))
@@ -395,7 +395,7 @@ func TestC2BMergesSTKRow(t *testing.T) {
 		`SELECT COUNT(*) FROM mpesa_transactions WHERE tenant_id=?`, f.tenantID); err != nil {
 		t.Fatal(err)
 	}
-	if n != 2 { // STK row + C2B row — distinct because no shared trans_id
+	if n != 2 { // STK row + C2B row - distinct because no shared trans_id
 		t.Fatalf("rows = %d", n)
 	}
 	_ = txn
@@ -439,7 +439,7 @@ func TestAllocateRefCited(t *testing.T) {
 	f.saveCreds(t)
 	f.svc.HandleC2BConfirmation(f.ctx, f.tenantID, c2bBody("QKR7RF", "700.00", "254700000003", ""))
 	txn, _ := f.repo.ByTransID(f.ctx, f.tenantID, "QKR7RF")
-	// Payment line already cites this code — verification passes.
+	// Payment line already cites this code - verification passes.
 	_, salePub := f.sale(t, "700", "QKR7RF")
 	if err := f.svc.Allocate(f.ctx, f.tenantID, f.cashierID, txn.PublicID, salePub); err != nil {
 		t.Fatal(err)
@@ -462,7 +462,7 @@ func TestConsumeAndReleaseInTx(t *testing.T) {
 	saleID, _ := f.sale(t, "500", "QKR7CS")
 	amt, _ := decimal.NewFromString("500")
 
-	// Consume inside a committed tx — row becomes allocated.
+	// Consume inside a committed tx - row becomes allocated.
 	err := db.WithTx(f.ctx, f.conn, func(tx *sqlx.Tx) error {
 		_, err := f.svc.ConsumeInTx(f.ctx, tx, f.tenantID, "QKR7CS", amt, saleID, false)
 		return err

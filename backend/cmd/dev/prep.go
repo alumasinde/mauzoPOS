@@ -68,7 +68,7 @@ func loadConfig(p paths) (config.Config, error) {
 		if err := os.WriteFile(envPath, raw, 0o600); err != nil {
 			return config.Config{}, err
 		}
-		warn("created backend/.env from .env.example — set DB_USER / DB_PASSWORD there if the database refuses")
+		warn("created backend/.env from .env.example - set DB_USER / DB_PASSWORD there if the database refuses")
 	}
 	if err := os.Chdir(p.backend); err != nil { // config and uploads resolve relative to backend/
 		return config.Config{}, err
@@ -132,7 +132,7 @@ func ensureDatabase(ctx context.Context, cfg config.Config) error {
 	_, err = server.ExecContext(ctx,
 		"CREATE DATABASE IF NOT EXISTS `"+name+"` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
 	if err != nil {
-		return fmt.Errorf("database %q is missing and could not be created (%w) — create it or grant CREATE to %s", name, err, cfg.DB.User)
+		return fmt.Errorf("database %q is missing and could not be created (%w) - create it or grant CREATE to %s", name, err, cfg.DB.User)
 	}
 	return nil
 }
@@ -155,7 +155,7 @@ func freePort(ctx context.Context, port int, service string) error {
 	}
 	pid, image := portOwner(port)
 	if (service == "api" && looksLikeOurAPI(ctx)) || ownProcess(image) {
-		warn("port %d is held by a previous run (%s, PID %d) — stopping it", port, orDash(image), pid)
+		warn("port %d is held by a previous run (%s, PID %d) - stopping it", port, orDash(image), pid)
 		if err := killPID(pid); err != nil {
 			return fmt.Errorf("could not stop PID %d on port %d: %w", pid, port, err)
 		}
@@ -166,7 +166,7 @@ func freePort(ctx context.Context, port int, service string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("port %d (%s) is in use by %s (PID %d) — stop it and run again", port, service, orDash(image), pid)
+	return fmt.Errorf("port %d (%s) is in use by %s (PID %d) - stop it and run again", port, service, orDash(image), pid)
 }
 
 func orDash(s string) string {
@@ -215,7 +215,7 @@ func ownProcess(image string) bool {
 // than the lockfile.
 func ensureFrontendDeps(ctx context.Context, p paths) error {
 	if _, err := exec.LookPath("pnpm"); err != nil {
-		return errors.New("pnpm not found — install Node 20+ then: npm i -g pnpm")
+		return errors.New("pnpm not found - install Node 20+ then: npm i -g pnpm")
 	}
 	mods := filepath.Join(p.frontend, "node_modules", ".modules.yaml")
 	lock := filepath.Join(p.frontend, "pnpm-lock.yaml")

@@ -14,7 +14,7 @@ import (
 	"mauzo/pkg/pricecalc"
 )
 
-// Dependencies — interfaces keep the module testable and the wiring explicit.
+// Dependencies - interfaces keep the module testable and the wiring explicit.
 
 // Catalog resolves products by public id (with variants).
 type Catalog interface {
@@ -58,6 +58,8 @@ type Service struct {
 	mpesa     MpesaConsumer
 	shifts    Shifts
 	rates     Rates
+	loyalty   Loyalty
+	ageGate   AgeGate
 }
 
 // NewService builds a Service.
@@ -74,7 +76,7 @@ func (s *Service) Get(ctx context.Context, tenantID uint64, publicID string) (Sa
 	return s.detail(ctx, sale)
 }
 
-// GetByReceipt returns a sale by receipt number or public id — the POS
+// GetByReceipt returns a sale by receipt number or public id - the POS
 // transaction lookup (device calls are already branch-scoped).
 func (s *Service) GetByReceipt(ctx context.Context, tenantID, branchID uint64, ref string) (SaleDetail, error) {
 	sale, err := s.repo.ByReceipt(ctx, tenantID, branchID, ref)
@@ -126,7 +128,7 @@ func (s *Service) Held(ctx context.Context, tenantID uint64) ([]HeldCart, error)
 	return s.repo.Held(ctx, tenantID)
 }
 
-// Authz loads a user's role permissions and limits — used by the POS sale
+// Authz loads a user's role permissions and limits - used by the POS sale
 // endpoint to re-check pos.sale.create server-side.
 func (s *Service) Authz(ctx context.Context, tenantID, userID uint64) (*CashierAuthz, error) {
 	return s.repo.CashierAuthz(ctx, tenantID, userID)

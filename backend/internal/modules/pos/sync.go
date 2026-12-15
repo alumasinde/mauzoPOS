@@ -65,8 +65,8 @@ const syncOverlap = 2 * time.Minute
 // (categories, units, cashiers, pricing) is small and always full.
 func (s *Service) Sync(ctx context.Context, d Device, since time.Time, modules ModuleLister) (SyncBundle, error) {
 	now := time.Now()
-	// The cursor comes from the database clock — products.updated_at is
-	// written by it — so an API host whose clock drifts cannot skip changes.
+	// The cursor comes from the database clock - products.updated_at is
+	// written by it - so an API host whose clock drifts cannot skip changes.
 	cursor, err := s.repo.DBNow(ctx)
 	if err != nil {
 		return SyncBundle{}, err

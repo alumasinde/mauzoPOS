@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS products (
     price       TEXT NOT NULL,
     vat_rate    TEXT,
     track_stock INTEGER NOT NULL DEFAULT 0,
+    min_age     INTEGER,
     updated_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS ix_products_name ON products(name COLLATE NOCASE);

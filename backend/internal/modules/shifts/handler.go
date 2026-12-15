@@ -54,12 +54,12 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if v := q.Get("since"); v != "" {
-		if t, err := time.Parse("2006-01-02", v); err == nil {
+		if t, err := httpx.ParseDay(v); err == nil {
 			f.Since = &t
 		}
 	}
 	if v := q.Get("until"); v != "" {
-		if t, err := time.Parse("2006-01-02", v); err == nil {
+		if t, err := httpx.ParseDay(v); err == nil {
 			u := t.Add(24 * time.Hour)
 			f.Until = &u
 		}
@@ -83,7 +83,7 @@ func containsID(ids []uint64, id uint64) bool {
 	return false
 }
 
-// Detail handles GET /t/shifts/{id} — the shift plus its report.
+// Detail handles GET /t/shifts/{id} - the shift plus its report.
 func (h *Handler) Detail(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {
@@ -98,7 +98,7 @@ func (h *Handler) Detail(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, rep)
 }
 
-// Summary handles GET /t/shifts/summary — StatCards rollup.
+// Summary handles GET /t/shifts/summary - StatCards rollup.
 func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {
@@ -113,13 +113,30 @@ func (h *Handler) Summary(w http.ResponseWriter, r *http.Request) {
 	httpx.OK(w, out)
 }
 
+// Movements handles GET /t/shifts/movements - the drawer-activity feed behind
+// the cash-management page.
+func (h *Handler) Movements(w http.ResponseWriter, r *http.Request) {
+	a, ok := actorOf(r)
+	if !ok {
+		httpx.WriteError(w, r, httpx.ErrUnauthorized)
+		return
+	}
+	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+	rows, err := h.svc.RecentMovements(r.Context(), a.TenantID, branchScope(a), limit)
+	if err != nil {
+		httpx.WriteError(w, r, err)
+		return
+	}
+	httpx.OK(w, rows)
+}
+
 // ForceCloseRequest is POST /t/shifts/{id}/force-close.
 type ForceCloseRequest struct {
 	Note string `json:"note"`
 }
 
 // ForceClose ends a stuck open shift without a blind count
-// (shifts.shift.close_others — sensitive).
+// (shifts.shift.close_others - sensitive).
 func (h *Handler) ForceClose(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {
@@ -142,7 +159,7 @@ type ReviewRequest struct {
 	Note   string `json:"note"`
 }
 
-// Review records the variance verdict (shifts.variance.approve — sensitive).
+// Review records the variance verdict (shifts.variance.approve - sensitive).
 func (h *Handler) Review(w http.ResponseWriter, r *http.Request) {
 	a, ok := actorOf(r)
 	if !ok {

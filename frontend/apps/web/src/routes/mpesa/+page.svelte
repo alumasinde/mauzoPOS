@@ -1,5 +1,5 @@
 <script lang="ts">
-  // M-Pesa reconciliation — the feed of collections, their allocation state,
+  // M-Pesa reconciliation - the feed of collections, their allocation state,
   // and the tools to link, dispute or reverse them.
   import { onMount } from 'svelte';
   import { ApiError } from '@mauzo/api-client';
@@ -66,7 +66,7 @@
     try {
       const f = filters();
       if (f.status?.includes(',')) {
-        // The API takes one status — fetch both sets for the reversals tab.
+        // The API takes one status - fetch both sets for the reversals tab.
         const [pend, rev] = await Promise.all([
           mpesaApi.list({ ...f, status: 'reversal_pending' }, page),
           mpesaApi.list({ ...f, status: 'reversed' }, page),
@@ -152,7 +152,7 @@
 {#if offlineSugg > 0}
   <div class="sugg">
     <Icon name="alert" size={16} /><span>
-      <b>{offlineSugg}</b> offline sale(s) cite an M-Pesa code that has not matched yet — allocate the right payment
+      <b>{offlineSugg}</b> offline sale(s) cite an M-Pesa code that has not matched yet - allocate the right payment
       below.
     </span>
   </div>
@@ -162,7 +162,7 @@
     <Icon name="info" size={16} />
     <span>
       <b>{strongSugg.length}</b> payment{strongSugg.length === 1 ? '' : 's'} look
-      {strongSugg.length === 1 ? 's' : ''} like exact matches — codes already cited on receipts. Review them in
+      {strongSugg.length === 1 ? 's' : ''} like exact matches - codes already cited on receipts. Review them in
       the Awaiting allocation tab.
     </span>
   </div>
@@ -211,10 +211,10 @@
     {#if col.key === 'when'}
       <span class="when">{when(row)}</span>
     {:else if col.key === 'code'}
-      {#if row.trans_id}<code class="code">{row.trans_id}</code>{:else}<span class="muted">—</span>{/if}
+      {#if row.trans_id}<code class="code">{row.trans_id}</code>{:else}<span class="muted">-</span>{/if}
     {:else if col.key === 'payer'}
       <div class="payer">
-        <b>{row.payer_name || row.phone || '—'}</b>
+        <b>{row.payer_name || row.phone || '-'}</b>
         {#if row.account_ref}<small>ref {row.account_ref}</small>{/if}
       </div>
     {:else if col.key === 'amount'}
@@ -228,7 +228,7 @@
         <Badge tone="success"><Icon name="check" size={12} /> linked</Badge>
       {:else if row.status === 'success'}
         <Badge tone="warning">unallocated</Badge>
-      {:else}<span class="muted">—</span>{/if}
+      {:else}<span class="muted">-</span>{/if}
     {/if}
   {/snippet}
 </DataTable>

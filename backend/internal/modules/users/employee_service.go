@@ -339,7 +339,7 @@ func (s *UserService) invalidate(userID uint64) {
 	}
 }
 
-// validPIN accepts 4–6 digits that are not all the same or a straight run.
+// validPIN accepts 4-6 digits that are not all the same or a straight run.
 func validPIN(pin string) bool {
 	if len(pin) < 4 || len(pin) > 6 {
 		return false

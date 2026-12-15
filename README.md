@@ -131,7 +131,7 @@ mauzoPOS/
 │       ├── platform/            # Platform Admin dashboard
 │       ├── web/                 # Tenant back-office
 │       └── pos/                 # POS UI (built into the Wails .exe)
-└── deploy/                      # (later) Dockerfiles, compose, nginx — see §9
+└── deploy/                      # (later) Dockerfiles, compose, nginx - see §9
 ```
 
 ---
@@ -144,7 +144,7 @@ Every module in `backend/internal/modules/<name>/` has the same shape. Files are
 ```
 catalog/
 ├── module.go              # Module descriptor: ID, deps, permissions, Register(container)
-├── routes.go              # func Routes(r chi.Router, h *Handlers) — ONLY route wiring
+├── routes.go              # func Routes(r chi.Router, h *Handlers) - ONLY route wiring
 ├── permissions.go         # const PermProductView = "catalog.product.view" ... + Register()
 ├── errors.go              # module-specific sentinel errors
 ├── product_model.go       # Product struct + domain methods
@@ -324,7 +324,7 @@ GRANT ALL ON mauzo_test.* TO 'mauzo'@'localhost';
 ### Run everything (one command)
 
 ```powershell
-.\dev.cmd                   # Windows (from the repo root)   — ./dev.sh on macOS/Linux
+.\dev.cmd                   # Windows (from the repo root)   - ./dev.sh on macOS/Linux
 ```
 
 It creates `backend/.env` from `.env.example` if needed, creates the database if it is
@@ -401,7 +401,7 @@ cd frontend; pnpm -r test
 
 ## 9. Production deployment
 
-`deploy/` holds the production stack — see **[deploy/README.md](deploy/README.md)**:
+`deploy/` holds the production stack - see **[deploy/README.md](deploy/README.md)**:
 `Dockerfile` (api, worker, migrate on distroless; web on nginx), `docker-compose.yml`
 (MariaDB, migrate, api, worker, nginx, nightly backups, optional Prometheus), nginx config
 (TLS, the two static apps, `/api` proxy, M-Pesa SSE), backup / restore / restore-check
@@ -412,7 +412,7 @@ scripts, `update.sh` (backup → build → migrate → restart → health wait) 
 - `GET /healthz` (liveness), `GET /readyz` (database reachable), `GET /metrics`
   (Prometheus; internal network only, optional `METRICS_TOKEN`).
 - `TRUSTED_PROXIES` names the reverse proxy whose `X-Forwarded-For` is believed, so rate
-  limits, audit rows and logs see the real client — never the proxy.
+  limits, audit rows and logs see the real client - never the proxy.
 - Migrations run as a separate command (`migrate up`) and never on API boot.
 - Graceful shutdown on SIGTERM. Run a single API replica until sessions/grants move to Redis.
 - **KRA eTIMS**: the integration is complete; going live needs only each branch's KRA
@@ -428,7 +428,7 @@ scripts, `update.sh` (backup → build → migrate → restart → health wait) 
 ## 10. Reference material
 
 - `docs/reference/pos-checkout-reference.webp` is the target POS checkout layout: cart on the
-  left, category tiles and product grid on the right, function keys (Esc/F5–F10) along the
+  left, category tiles and product grid on the right, function keys (Esc/F5-F10) along the
   bottom, payment method buttons, and the big **Pay** button.
 - `docs/reference/receipts/` is for the three receipt photographs (supermarket, minimart with
   M-Pesa, restaurant fiscal/eTIMS). **They still need to be added.**

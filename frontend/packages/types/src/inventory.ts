@@ -1,4 +1,4 @@
-// Phase 5 — inventory & stock types (mirror backend DTOs).
+// Phase 5 - inventory & stock types (mirror backend DTOs).
 
 export interface StockLocation {
   id: string;

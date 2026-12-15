@@ -104,7 +104,7 @@
       </Button>
       <Button size="sm" variant="ghost" disabled={busy !== null} onclick={() => remove(row)}>Delete</Button>
     {:else}
-      {(row as unknown as Record<string, unknown>)[col.key] ?? '—'}
+      {(row as unknown as Record<string, unknown>)[col.key] ?? '-'}
     {/if}
   {/snippet}
 </DataTable>

@@ -32,7 +32,7 @@ func productIDs(b pos.SyncBundle) []uint64 {
 	return out
 }
 
-// The delta download: a full bundle first, then only what changed — with
+// The delta download: a full bundle first, then only what changed - with
 // archived products listed for removal and changes committed "late" (an
 // updated_at just before the cursor) still delivered.
 func TestSyncDeltaContract(t *testing.T) {

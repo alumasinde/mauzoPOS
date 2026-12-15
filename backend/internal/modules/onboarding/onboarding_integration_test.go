@@ -38,7 +38,7 @@ func setup(t *testing.T) (*onboarding.Service, *sqlx.DB, uint64) {
 		"user_branches", "users", "roles", "tenants")
 	ctx := context.Background()
 
-	// Reference data normally seeded by seeds/catalogue.go (INSERT IGNORE — the
+	// Reference data normally seeded by seeds/catalogue.go (INSERT IGNORE - the
 	// row may persist from a prior suite run on the shared test database).
 	if _, err := conn.ExecContext(ctx,
 		`INSERT IGNORE INTO business_types (code, name, sort) VALUES ('butchery','Butchery',1)`); err != nil {
@@ -301,7 +301,7 @@ func TestSettingsValidation(t *testing.T) {
 	var tenantID uint64
 	if err := conn.GetContext(ctx, &tenantID,
 		`SELECT id FROM tenants LIMIT 1`); err != nil {
-		// no tenant — create a stub row so the FK is satisfied
+		// no tenant - create a stub row so the FK is satisfied
 		if _, err := conn.ExecContext(ctx,
 			`INSERT INTO tenants (public_id, name, slug, status) VALUES (?, 'S', 's1', 'active')`,
 			security.NewPublicID()); err != nil {

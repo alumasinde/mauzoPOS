@@ -91,7 +91,7 @@
     close();
   }
 
-  /** A modal is showing — checkout shortcuts (Esc = cancel sale) must not fire. */
+  /** A modal is showing - checkout shortcuts (Esc = cancel sale) must not fire. */
   export function isOpen(): boolean {
     return which !== 'none';
   }
@@ -139,7 +139,7 @@
       <PriceCheck code={pcCode} {currency} onclose={close} />
     {:else if which === 'quantity'}
       <ValuePrompt
-        title="Quantity — {cart.rows[cart.selected]?.name ?? ''}"
+        title="Quantity - {cart.rows[cart.selected]?.name ?? ''}"
         bind:value={qtyValue}
         submitLabel="Set quantity"
         onsubmit={applyQty}

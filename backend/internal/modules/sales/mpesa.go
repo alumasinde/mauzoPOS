@@ -14,7 +14,7 @@ import (
 type MpesaConsumer interface {
 	// ConsumeInTx marks a confirmed M-Pesa transaction as funding this sale.
 	// received is what the customer sent (≥ applied; the excess was given
-	// back as change). It fails — rolling the sale back — when the
+	// back as change). It fails - rolling the sale back - when the
 	// transaction is missing, unconfirmed, already allocated or a different
 	// amount; with lenient set (offline uploads) those cases return
 	// verified=false instead so the sale is kept and reconciled later.
@@ -65,7 +65,7 @@ func (s *Service) releaseMpesa(ctx context.Context, tx *sqlx.Tx, saleID uint64) 
 	return s.mpesa.ReleaseInTx(ctx, tx, saleID)
 }
 
-// MpesaCandidate is a sale carrying mpesa tender — the reconciliation screen
+// MpesaCandidate is a sale carrying mpesa tender - the reconciliation screen
 // matches unallocated collections against these. MpesaAmount is what the
 // customer sent (tendered), which is what the transaction carries.
 type MpesaCandidate struct {

@@ -38,7 +38,7 @@ func (a *App) ShiftCash(direction, amount, reason string) (json.RawMessage, erro
 }
 
 // ShiftDrawer audits a no-sale drawer open server-side, then kicks the
-// drawer through the receipt printer. The audit is best-effort when offline —
+// drawer through the receipt printer. The audit is best-effort when offline -
 // the till still opens.
 func (a *App) ShiftDrawer() error {
 	_ = a.request("POST", "/api/v1/pos/shift/drawer",

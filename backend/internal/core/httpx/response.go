@@ -39,7 +39,7 @@ func List(w http.ResponseWriter, items any, meta PageMeta) {
 }
 
 // fixNullSlices rewrites nil slices to empty ones so list payloads encode as
-// [] rather than null — clients index and iterate these fields unconditionally.
+// [] rather than null - clients index and iterate these fields unconditionally.
 // Handles the Data slice itself, map payloads, and slices nested inside DTO
 // structs (e.g. detail responses built by append into nil fields).
 func fixNullSlices(v any) any {
@@ -52,7 +52,7 @@ func fixNullSlices(v any) any {
 }
 
 // normValue returns rv with nil slices replaced by empty slices, recursively.
-// Nil pointers stay nil — a null reference is meaningful, a null list is not.
+// Nil pointers stay nil - a null reference is meaningful, a null list is not.
 func normValue(rv reflect.Value) reflect.Value {
 	switch rv.Kind() {
 	case reflect.Slice:
@@ -85,7 +85,7 @@ func normValue(rv reflect.Value) reflect.Value {
 			normStruct(rv.Elem())
 		}
 	case reflect.Struct:
-		// Rebuild only plain DTOs — types with no exported fields (time.Time,
+		// Rebuild only plain DTOs - types with no exported fields (time.Time,
 		// decimal.Decimal) are returned untouched.
 		if hasNoExported(rv.Type()) {
 			return rv

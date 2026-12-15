@@ -1,4 +1,4 @@
-// CSV/XLSX catalog transfer — raw fetch because the api client JSON-stringifies
+// CSV/XLSX catalog transfer - raw fetch because the api client JSON-stringifies
 // bodies, and export needs blob handling.
 import type { ImportReport } from '@mauzo/types';
 import { auth } from '#lib/auth.svelte.ts';

@@ -15,7 +15,7 @@ class BranchStore {
   loaded = $state(false);
 
   current = $derived(this.list.find((b) => b.id === this.id) ?? null);
-  label = $derived(this.current?.name ?? (this.allowAll ? 'All branches' : '—'));
+  label = $derived(this.current?.name ?? (this.allowAll ? 'All branches' : '-'));
 
   /** Suppresses the header while the list loads (see header()). */
   private loading = false;

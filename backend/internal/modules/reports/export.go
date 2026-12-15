@@ -190,14 +190,14 @@ var nairobi = func() *time.Location {
 func exportTitle(name, groupBy, invReport string) string {
 	switch name {
 	case "sales":
-		return "Sales report — by " + strings.ReplaceAll(groupBy, "_", " ")
+		return "Sales report - by " + strings.ReplaceAll(groupBy, "_", " ")
 	case "tax":
 		return "VAT report"
 	case "inventory":
 		if invReport == "" {
 			invReport = "valuation"
 		}
-		return "Inventory report — " + strings.ReplaceAll(invReport, "_", " ")
+		return "Inventory report - " + strings.ReplaceAll(invReport, "_", " ")
 	case "mpesa":
 		return "M-Pesa reconciliation"
 	case "branches":
@@ -211,7 +211,7 @@ func periodLabel(f Filter) string {
 	const layout = "02 Jan 2006"
 	switch {
 	case f.From != nil && f.To != nil:
-		return f.From.In(nairobi).Format(layout) + " – " + f.To.Add(-time.Second).In(nairobi).Format(layout)
+		return f.From.In(nairobi).Format(layout) + " - " + f.To.Add(-time.Second).In(nairobi).Format(layout)
 	case f.From != nil:
 		return "From " + f.From.In(nairobi).Format(layout)
 	case f.To != nil:

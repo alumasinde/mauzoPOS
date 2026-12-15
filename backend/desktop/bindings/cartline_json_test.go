@@ -6,7 +6,7 @@ import (
 )
 
 // The checkout screen sends qty as a number and the discount as
-// line_discount — this used to fail every payment with "bad cart".
+// line_discount - this used to fail every payment with "bad cart".
 func TestCartLineAcceptsScreenShape(t *testing.T) {
 	var lines []CartLine
 	in := `[{"product_id":10,"variant_id":0,"category_id":2,"name":"Sugar","sku":"S1","unit":"pc",

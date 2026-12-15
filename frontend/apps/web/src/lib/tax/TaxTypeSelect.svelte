@@ -1,5 +1,5 @@
 <script lang="ts">
-  // KRA tax type picker (A–E) with today's rates; '' = a custom VAT rate
+  // KRA tax type picker (A-E) with today's rates; '' = a custom VAT rate
   // (legacy products, not eTIMS-ready).
   import { DEFAULT_TAX_TYPES, taxApi, taxTypeLabel, type TaxType } from './api.ts';
 

@@ -86,7 +86,7 @@ func (l *lockout) succeed(key string) {
 	delete(l.entries, key)
 }
 
-// prune drops expired entries, then — if still oversized — every entry that
+// prune drops expired entries, then - if still oversized - every entry that
 // is not currently locked. Caller holds l.mu.
 func (l *lockout) prune(now time.Time) {
 	for k, e := range l.entries {

@@ -62,17 +62,17 @@ func TestEnableResolvesDependencies(t *testing.T) {
 		}
 	}
 
-	if _, err := svc.Disable(ctx, tid, "catalog", false); code(err) != "module_has_dependents" {
+	if _, err := svc.Disable(ctx, tid, "catalog", registry.SourceTenant, false); code(err) != "module_has_dependents" {
 		t.Fatalf("expected module_has_dependents, got %v", err)
 	}
-	off, err := svc.Disable(ctx, tid, "catalog", true)
+	off, err := svc.Disable(ctx, tid, "catalog", registry.SourceTenant, true)
 	if err != nil || len(off) != 3 {
 		t.Fatalf("cascade disable = %v, %v", off, err)
 	}
 	if eff, _ := svc.EffectiveModules(ctx, tid); slices.Contains(eff, "inventory") {
 		t.Fatal("cache must be invalidated after disable")
 	}
-	if _, err := svc.Disable(ctx, tid, "users", false); code(err) != "module_core" {
+	if _, err := svc.Disable(ctx, tid, "users", registry.SourceTenant, false); code(err) != "module_core" {
 		t.Fatalf("core modules cannot be disabled: %v", err)
 	}
 }
@@ -128,6 +128,27 @@ func TestPlatformSwitch(t *testing.T) {
 	}
 	if err := svc.SetPlatformActive(ctx, "users", false); code(err) != "module_core" {
 		t.Fatalf("core modules cannot be switched off: %v", err)
+	}
+}
+
+func TestPlatformManagedRows(t *testing.T) {
+	svc, _, tid := setup(t)
+	ctx := context.Background()
+
+	// Platform-enabled rows cannot be touched by the tenant.
+	if _, err := svc.Enable(ctx, tid, "mpesa", registry.SourcePlatform); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Disable(ctx, tid, "mpesa", registry.SourceTenant, true); code(err) != "module_platform_managed" {
+		t.Fatalf("tenant disable of platform row: %v", err)
+	}
+	// The platform itself still can.
+	if _, err := svc.Disable(ctx, tid, "mpesa", registry.SourcePlatform, false); err != nil {
+		t.Fatalf("platform disable of its own row: %v", err)
+	}
+	// And a platform-disabled row cannot be re-enabled by the tenant.
+	if _, err := svc.Enable(ctx, tid, "mpesa", registry.SourceTenant); code(err) != "module_platform_managed" {
+		t.Fatalf("tenant enable of platform row: %v", err)
 	}
 }
 

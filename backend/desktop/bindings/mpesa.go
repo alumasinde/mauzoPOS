@@ -32,7 +32,7 @@ func (a *App) MpesaStatus(id string) (json.RawMessage, error) {
 	return out, err
 }
 
-// MpesaRecent lists unallocated collections — feed hydration on (re)connect.
+// MpesaRecent lists unallocated collections - feed hydration on (re)connect.
 func (a *App) MpesaRecent() (json.RawMessage, error) {
 	var out json.RawMessage
 	err := a.request("GET", "/api/v1/pos/mpesa/recent", nil, &out)

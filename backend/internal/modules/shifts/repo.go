@@ -175,7 +175,7 @@ func (r *Repo) List(ctx context.Context, tenantID uint64, f ListFilter) ([]Shift
 }
 
 // InsertMovement records a drawer movement. Accepts either the pool or an
-// open transaction — inside Open the float movement must share the shift's
+// open transaction - inside Open the float movement must share the shift's
 // tx, otherwise the FK check deadlocks on the uncommitted parent row.
 func (r *Repo) InsertMovement(ctx context.Context, ex sqlx.ExtContext, m *Movement) error {
 	res, err := ex.ExecContext(ctx,
@@ -202,6 +202,48 @@ func (r *Repo) Movements(ctx context.Context, shiftID uint64) ([]Movement, error
 		`SELECT m.*, u.name AS created_by_name
 		 FROM cash_movements m JOIN users u ON u.id = m.created_by
 		 WHERE m.shift_id = ? ORDER BY m.created_at, m.id`, shiftID)
+	return items, err
+}
+
+// MovementRow is a drawer movement hydrated with its shift and branch names
+// for the cash-management feed.
+type MovementRow struct {
+	Movement
+	ShiftPublic  *string `db:"shift_public_id" json:"shift_id"`
+	Cashier      string  `db:"cashier" json:"cashier"`
+	TerminalName string  `db:"terminal_name" json:"terminal"`
+	BranchName   string  `db:"branch_name" json:"branch"`
+}
+
+// RecentMovements lists the latest drawer movements across the actor's
+// branches - drawer kicks included (they have no shift).
+func (r *Repo) RecentMovements(ctx context.Context, tenantID uint64, branchIDs []uint64, limit int) ([]MovementRow, error) {
+	if limit < 1 || limit > 200 {
+		limit = 50
+	}
+	where := ` WHERE m.tenant_id = ?`
+	args := []any{tenantID}
+	if len(branchIDs) > 0 {
+		where += ` AND m.branch_id IN (?)`
+		args = append(args, branchIDs)
+	}
+	items := []MovementRow{}
+	q, qArgs, err := sqlx.In(
+		`SELECT m.*, u.name AS created_by_name, s.public_id AS shift_public_id,
+			COALESCE(uc.name, '') AS cashier, t.name AS terminal_name, b.name AS branch_name
+		 FROM cash_movements m
+		 JOIN users u ON u.id = m.created_by
+		 LEFT JOIN cash_shifts s ON s.id = m.shift_id
+		 LEFT JOIN users uc ON uc.id = s.opened_by
+		 LEFT JOIN pos_terminals t ON t.id = m.terminal_id
+		 LEFT JOIN branches b ON b.id = m.branch_id`+where+
+			` AND m.kind <> 'drawer_open'
+		 ORDER BY m.created_at DESC, m.id DESC LIMIT ?`,
+		append(args, limit)...)
+	if err != nil {
+		return nil, err
+	}
+	err = r.db.SelectContext(ctx, &items, q, qArgs...)
 	return items, err
 }
 
@@ -332,9 +374,9 @@ func (r *Repo) Summary(ctx context.Context, tenantID uint64, branchIDs []uint64)
 			  AND m.kind <> 'drawer_open'),0)
 		AS expected_open,
 		(SELECT COALESCE(SUM(v.variance),0) FROM cash_shifts v
-			WHERE v.tenant_id=? AND v.status='closed' AND DATE(v.closed_at)=CURDATE()` + branchClause("v") + `) AS variance_today,
+			WHERE v.tenant_id=? AND v.status='closed' AND DATE(v.closed_at + INTERVAL 3 HOUR)=DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)` + branchClause("v") + `) AS variance_today,
 		(SELECT COUNT(*) FROM cash_shifts c
-			WHERE c.tenant_id=? AND c.status='closed' AND DATE(c.closed_at)=CURDATE()` + branchClause("c") + `) AS closed_today
+			WHERE c.tenant_id=? AND c.status='closed' AND DATE(c.closed_at + INTERVAL 3 HOUR)=DATE(UTC_TIMESTAMP() + INTERVAL 3 HOUR)` + branchClause("c") + `) AS closed_today
 		FROM cash_shifts s WHERE s.tenant_id=? AND s.status='open'` + branchClause("s")
 	args := []any{tenantID, tenantID, tenantID, tenantID, tenantID}
 	if len(branchIDs) > 0 {

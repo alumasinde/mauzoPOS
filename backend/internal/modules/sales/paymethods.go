@@ -26,6 +26,9 @@ var methods = map[string]MethodSpec{
 	// Tendered is what the customer actually sent: customers often round up
 	// (1,100 for a 1,090 bill), and the excess is handed back as cash change.
 	"mpesa": {Label: "M-Pesa", RequiresReference: true, Tendered: true},
+	// loyalty: tendered in points converted to KES at the tenant's
+	// point_value_kes; the balance check runs in validatePayments.
+	"loyalty": {Label: "Loyalty points", RequiresCustomer: true},
 }
 
 // DefaultMethods are offered when a tenant has not chosen its own list.
@@ -55,13 +58,14 @@ var (
 	ErrNotVoidable     = httpx.NewError(422, "not_voidable", "Only completed sales can be voided.")
 	ErrNotReturnable   = httpx.NewError(422, "not_returnable", "This sale has nothing left to return.")
 	ErrOverReturn      = httpx.NewError(422, "over_return", "Return quantity exceeds what was sold.")
-	ErrRefundTooLarge  = httpx.NewError(422, "refund_over_limit", "Refund is above this role's limit — a supervisor must authorize it.")
-	ErrDiscountOver    = httpx.NewError(422, "discount_over_limit", "Discount is above this role's limit — a supervisor must authorize it.")
+	ErrRefundTooLarge  = httpx.NewError(422, "refund_over_limit", "Refund is above this role's limit - a supervisor must authorize it.")
+	ErrDiscountOver    = httpx.NewError(422, "discount_over_limit", "Discount is above this role's limit - a supervisor must authorize it.")
 	ErrPriceOverride   = httpx.NewError(403, "price_override_denied", "This cashier may not override prices.")
 	ErrCashierNotFound = httpx.NewError(422, "cashier_invalid", "The cashier is not active on this tenant.")
 	ErrCreditExceeded  = httpx.NewError(422, "credit_limit", "This sale would exceed the customer's credit limit.")
+	ErrAgeVerify       = httpx.NewError(422, "age_verification_required", "This sale includes age-restricted items - confirm the buyer's age.")
 )
 
-// ErrDuplicateSale flags an idempotency-key collision inside the transaction —
+// ErrDuplicateSale flags an idempotency-key collision inside the transaction -
 // Complete converts it into the deduplicated response.
 var ErrDuplicateSale = errors.New("duplicate sale")

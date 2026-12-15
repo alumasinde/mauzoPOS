@@ -30,7 +30,12 @@
 
   async function submit() {
     error = '';
-    if (Number(amount) < 0 || (mode !== 'cash' && amount === '')) {
+    const n = Number(amount);
+    const okAmount =
+      mode === 'open'
+        ? amount === '' || (Number.isFinite(n) && n >= 0)
+        : amount !== '' && Number.isFinite(n) && (mode === 'cash' ? n > 0 : n >= 0);
+    if (!okAmount) {
       error = 'Enter an amount';
       return;
     }
@@ -60,7 +65,7 @@
   {#if mode === 'open'}
     <p class="muted">Count the float in the drawer to start the shift.</p>
   {:else if mode === 'close'}
-    <p class="muted">Count the cash in the drawer — don't look at the expected figure first.</p>
+    <p class="muted">Count the cash in the drawer - don't look at the expected figure first.</p>
     {#if shift.current}
       <p class="muted">
         Shift by {shift.current.opened_by_name} · float {currency}

@@ -104,7 +104,7 @@
     {#if col.key === 'role'}
       {row.role.replace('_', ' ')}
     {:else if col.key === 'mfa'}
-      {row.mfa_enabled ? 'on' : '—'}
+      {row.mfa_enabled ? 'on' : '-'}
     {:else if col.key === 'status'}
       <StatusDot status={row.status === 'active' ? 'ok' : 'error'} label={row.status} />
     {:else if col.key === 'actions'}
@@ -165,7 +165,7 @@
   {/snippet}
 </Modal>
 
-<Modal bind:open={pwOpen} title="Set password — {pwTarget?.email ?? ''}" locked={saving}>
+<Modal bind:open={pwOpen} title="Set password - {pwTarget?.email ?? ''}" locked={saving}>
   <form
     class="form"
     onsubmit={(e) => {
