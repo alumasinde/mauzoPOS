@@ -212,6 +212,13 @@ export interface SettingEntry {
   key: string;
   value: unknown;
   updated_at: string;
+  /** JSON schema registered for the key; drives a typed editor. */
+  schema?: {
+    type?: string;
+    enum?: unknown[];
+    items?: { type?: string; enum?: unknown[] };
+    maxLength?: number;
+  } | null;
 }
 
 export interface OnboardingState {

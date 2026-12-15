@@ -28,6 +28,8 @@ type EntryResponse struct {
 	Key       string          `json:"key"`
 	Value     json.RawMessage `json:"value"`
 	UpdatedAt time.Time       `json:"updated_at"`
+	// Schema lets clients render a proper editor instead of raw JSON.
+	Schema json.RawMessage `json:"schema,omitempty"`
 }
 
 // SetRequest is PUT /t/settings/{key}; the value is arbitrary JSON validated
@@ -49,7 +51,10 @@ func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
 	}
 	out := make([]EntryResponse, len(rows))
 	for i, e := range rows {
-		out[i] = EntryResponse{Key: e.Key, Value: e.Value, UpdatedAt: e.UpdatedAt}
+		out[i] = EntryResponse{
+			Key: e.Key, Value: e.Value, UpdatedAt: e.UpdatedAt,
+			Schema: coresettings.SchemaFor(e.Key),
+		}
 	}
 	httpx.OK(w, out)
 }

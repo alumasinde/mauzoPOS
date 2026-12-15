@@ -135,7 +135,7 @@
 <div class="stats">
   <StatCard
     label="Collected today"
-    value="KSh {formatMoney(summary?.collected_today ?? '0')}"
+    value={formatMoney(summary?.collected_today ?? '0')}
     icon="banknote"
     tone="green"
   />

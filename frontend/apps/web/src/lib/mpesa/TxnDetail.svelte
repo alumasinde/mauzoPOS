@@ -103,7 +103,7 @@
 <Modal {open} title="M-Pesa transaction" size="lg" onclose={close}>
   {#if txn}
     <div class="head">
-      <div class="amt">KSh {formatMoney(txn.amount)}</div>
+      <div class="amt">{formatMoney(txn.amount)}</div>
       <Badge>{txn.status.replace('_', ' ')}</Badge>
     </div>
     <dl class="grid">
@@ -156,7 +156,7 @@
             <div class="srow">
               <span>
                 <b>Receipt #{s.candidate.receipt_no}</b> · {s.candidate.branch_name} ·
-                {s.candidate.cashier_name || 'till'} · KSh {formatMoney(s.candidate.mpesa_amount)}
+                {s.candidate.cashier_name || 'till'} · {formatMoney(s.candidate.mpesa_amount)}
               </span>
               {#if s.strength === 'weak'}<Badge>amount only</Badge>{/if}
               {#if s.strength === 'unverified'}<Badge tone="warning">offline code</Badge>{/if}
@@ -178,7 +178,7 @@
       {#each matches as s (s.id)}
         <div class="srow">
           <span>
-            <b>#{s.receipt_no}</b> · {s.branch} · KSh {formatMoney(s.total)} · {s.sold_at
+            <b>#{s.receipt_no}</b> · {s.branch} · {formatMoney(s.total)} · {s.sold_at
               .slice(0, 16)
               .replace('T', ' ')}
           </span>

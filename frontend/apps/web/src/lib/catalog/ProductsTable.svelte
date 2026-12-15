@@ -60,7 +60,7 @@
     {:else if col.key === 'unit'}
       {row.sell_by === 'weight' ? `per ${row.unit_code ?? 'unit'}` : (row.unit_code ?? 'unit')}
     {:else if col.key === 'price'}
-      KSh {formatMoney(row.price)}
+      {formatMoney(row.price)}
     {:else if col.key === 'stock'}
       {#if row.stock !== null}
         <span class="stocknum" class:low={row.low_stock}>{Number(row.stock)}</span>

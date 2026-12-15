@@ -33,6 +33,19 @@ func RegisterSchema(key string, schema any) {
 	schemas[key] = b
 }
 
+// SchemaFor returns the registered schema for key, or nil when unregistered.
+func SchemaFor(key string) json.RawMessage {
+	mu.RLock()
+	defer mu.RUnlock()
+	s, ok := schemas[key]
+	if !ok {
+		return nil
+	}
+	out := make(json.RawMessage, len(s))
+	copy(out, s)
+	return out
+}
+
 // Validate checks raw JSON against the schema registered for key.
 func Validate(key string, raw json.RawMessage) error {
 	mu.RLock()
